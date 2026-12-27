@@ -155,8 +155,8 @@ html,body{touch-action:manipulation}
 form.card input{max-width:none}form.card .start{width:100%}.card>button{width:100%}[role=alert]{color:#b3261e;font-weight:700}[role=alert]:empty{display:none}
 </style>
 <main id="app"></main>
-<script src="config.js?v=2.7"></script>
-<script src="firebase.js?v=2.7"></script>
+<script src="config.js?v=2.8"></script>
+<script src="firebase.js?v=2.8"></script>
 <script>
 const WORLDS={
  dino:{title:'Dinosaurs',face:'🦖',c:'#187a4b',icons:['🦖','🦕','🧱','💎','🥚','🦴'],
@@ -276,7 +276,7 @@ async function send(k){clearTimeout(waiting[k]);delete waiting[k];if(!data[k]||!
  catch(e){saveNote='Could not save to your account just now. Scores are safe on this device.'}}
 const flush=()=>Promise.all(Object.keys(waiting).map(send));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else if(me&&screen==='home')freshen().then(gone=>gone||loadKids()).then(()=>{if(screen==='home')home()}).catch(()=>{})});
-const count=p=>FB.inc('stats/'+today()+'/'+p).catch(()=>{});
+const count=p=>{if(trial&&!me){if(p==='games')trial.n++;return}return FB.inc('stats/'+today()+'/'+p).catch(()=>{})};
 
 function wait(text){show('wait');put(app,el('h1','','Star School'),put(el('div','card'),el('div','big','🌟'),el('div','',text||'Loading...')))}
 async function start(){
@@ -292,6 +292,24 @@ function form(on){const f=el('form','card');f.onsubmit=e=>{e.preventDefault();on
 function listen(){
  FB.onUser(u=>{if(u)enter(u);else{me=null;isAdmin=false;pinHash=null;for(const k in KIDS){delete KIDS[k];delete data[k]}team.ids=[];login()}})}
 const privacyLink=()=>{const a=el('a','plink','Privacy: what we keep and why');a.href='privacy.html';return a};
+/* ---------- try it now: play with no account. The player is a guest, so nothing is saved anywhere ---------- */
+let trial=null,carried=null;const trying=()=>!!trial&&!me;
+function tryIt(){
+ if(trial)return hub('trial');
+ show('try');const ages=el('div','ages');
+ [3,4,5,6,7,8,9,10,11,12].forEach(n=>ages.append(el('button','',String(n),()=>{
+  Object.defineProperty(KIDS,'trial',{configurable:true,value:{...makeKid('Star Player',n,pick(Object.keys(WORLDS))),guest:true}});
+  data.trial=blank(n);trial={n:0,next:3};hub('trial')})));
+ put(app,el('button','','⬅ Back',()=>login()),el('h1','','Try it now'),put(el('div','card'),el('div','big','🎮'),el('h2','','How old is the player?'),ages,el('div','note','This sets the questions. Nothing is saved unless you sign in.')));
+}
+const keepText=()=>INAPP?'Sign in to save stars and stickers. You will start fresh in your normal browser.':'Sign in to save stars and stickers. If you are new, the ones you have won come with you.';
+const keepCard=()=>put(el('div','card'),el('b','','You are trying Star School'),el('div','',keepText()),el('button','','⭐ Save my stars',()=>login()));
+/* after every three games, a page that asks */
+function keepPage(){
+ trial.next=trial.n+3;show('keep');
+ put(app,el('h1','','Having fun?'),put(el('div','card'),el('div','big','⭐'),el('h2','',data.trial.stars+' stars so far!'),el('div','',keepText()),el('div','','It is free, with no ads.'),el('button','start','Save my stars',()=>login()),el('button','','Keep playing',()=>hub('trial'))));
+}
+const tryButton=cls=>el('button',cls,trial?'▶ Keep playing':'▶ Try it now',tryIt);
 /* Google sign-in fails inside the browsers built into Messenger, Facebook, Instagram and similar apps, so send people to their real browser */
 const UA=navigator.userAgent,ANDROID=/Android/i.test(UA),INAPP=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Snapchat|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Pinterest|Twitter|\bLine\/|; wv\)/i.test(UA);
 function openOutside(){
@@ -299,7 +317,7 @@ function openOutside(){
  const go=el('a','golink',ANDROID?'Open in Chrome':'Open in Safari');
  go.href=ANDROID?'intent://'+at+'#Intent;scheme=https;package=com.android.chrome;end':'x-safari-https://'+at;
  const copy=el('button','','Copy the link',async()=>{try{await navigator.clipboard.writeText('https://'+at);m.textContent='Copied! Now paste it into '+(ANDROID?'Chrome':'Safari')+'.'}catch(e){m.textContent='Type this into '+(ANDROID?'Chrome':'Safari')+': '+at}});
- put(app,el('h1','','Star School'),put(el('div','card'),el('div','big','👋'),el('h2','','One quick step'),el('div','','Google sign-in does not work inside apps like Messenger, Facebook and Instagram. Open Star School in your normal browser to play.'),go,
+ put(app,el('h1','','Star School'),put(el('div','card'),el('div','big','👋'),el('h2','',trial?'Save your stars':'Learning games for ages 3 to 12'),el('div','','Free, with no ads.'),tryButton('start'),el('div','note','No sign-in needed to try it.'),el('h3','','Want to save stars and stickers?'),el('div','','Google sign-in does not work inside apps like Messenger, Facebook and Instagram, so open Star School in your normal browser.'),go,
   el('div','note','Button not working? Tap the ••• menu at the top or bottom of this screen, then “Open in browser”.'),copy,m,privacyLink()));
 }
 function login(note){
@@ -307,10 +325,11 @@ function login(note){
  show('login');const m=el('div','',note||'');m.setAttribute('role','alert');
  const b=el('button','start','Continue with Google',async()=>{m.textContent='';try{await FB.login()}catch(e){
   const c=e&&e.code||'';m.textContent=/closed|cancelled/.test(c)?'Sign-in was closed. Tap the button to try again.':/blocked/.test(c)?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':'Sign-in did not work. Check your internet and try again.'}});
- put(app,el('h1','','Star School'),put(el('div','card'),el('div','big','👋'),el('h2','','Grown-ups, sign in'),el('div','','Use your Gmail. If you are new, this makes your account.'),b,m,
+ put(app,el('h1','','Star School'),put(el('div','card'),el('div','big','👋'),el('h2','','Grown-ups, sign in'),el('div','','Use your Gmail. If you are new, this makes your account.'),b,m,tryButton(''),el('div','note','Try a few games first, with no sign-in.'),
   el('div','note','Only your Gmail and your children’s nicknames, ages and scores are stored, by Google, so the questions suit them and their progress can be tracked 🙂'),el('div','note','🔑 The parents’ area is locked with your own PIN.'),privacyLink()));
 }
 async function enter(u){
+ if(trial){carried=data.trial.stars?{age:KIDS.trial.age,d:data.trial}:null;trial=null;delete KIDS.trial;delete data.trial}
  me=u;wait('Getting your children...');
  try{
   const mine=await FB.get('users/'+u.uid);
@@ -323,6 +342,7 @@ async function enter(u){
   await loadKids();
   FB.set('stats/'+today()+'/who/'+u.uid,true).catch(()=>{});
   isAdmin=await FB.get('isadmin').then(()=>true,()=>false);
+  if(Object.keys(KIDS).length)carried=null;
   const go=()=>Object.keys(KIDS).length?home():kidForm();
   !mine&&!pinHash?setPin(go):go();
  }catch(e){show('oops');put(app,el('h1','','Star School'),put(el('div','card'),el('div','',denied(e)?'This account could not be opened.':'Could not connect. Check your internet.'),el('button','','Try again',()=>enter(u)),el('button','','Sign out',leave)))}
@@ -341,9 +361,9 @@ function kidForm(k){
  const f=form(async()=>{
   const n=name.value.trim();if(!n||!age){m.textContent='Type a nickname and tap an age first.';return}if(busy)return;busy=true;go.disabled=true;
   const id=k||'k'+Date.now().toString(36)+rnd(1296).toString(36);
-  const d=old?data[k]:blank(age);if(old&&old.age!==age){d.at=startAt(age);if(d.draw)d.draw.l=drawStart(age)}d.v++;
+  const won=!old&&!Object.keys(KIDS).length&&carried,d=old?data[k]:won?carried.d:blank(age);if(old?old.age!==age:won&&carried.age!==age){d.at=startAt(age);if(d.draw)d.draw.l=drawStart(age)}d.v++;
   try{await FB.update('kids/'+me.uid+'/'+id,{n,age,w,v:d.v,p:JSON.stringify(d)});
-   KIDS[id]=makeKid(n,age,w);data[id]=d;store.set(slot(id),JSON.stringify(d));tally();old?parents(n+' has been updated.'):home()}
+   KIDS[id]=makeKid(n,age,w);data[id]=d;store.set(slot(id),JSON.stringify(d));carried=null;tally();old?parents(n+' has been updated.'):home()}
   catch(e){busy=false;go.disabled=false;m.textContent='That did not save. Check your internet and try again.'}});
  put(app,Object.keys(KIDS).length?el('button','','⬅ Back',()=>old?parents():home()):null,el('h1','',old?'Change '+old.name:Object.keys(KIDS).length?'Add a child':'Add your first child'),
   put(f,name,el('div','note','A nickname is all we need. Please leave out surnames.'),el('h3','','How old are they?'),ages,el('div','note','Age sets the questions. You can make them easier or harder later.'),el('h3','','Pick a world'),worlds,m,go));
@@ -475,6 +495,7 @@ let screen='home',timer=null;
 function show(name){screen=name;delete document.body.dataset.world;clearTimeout(timer);app.replaceChildren();scrollTo(0,0)}
 
 function home(){
+ if(trying())return hub('trial');
  show('home');
  const two=el('div','two');
  for(const k in KIDS){const c=KIDS[k],b=el('button','kid',null,()=>{say('Hello '+c.name);hub(k)});b.style.setProperty('--c',c.c);
@@ -485,12 +506,13 @@ function home(){
 function topbar(k,back){document.body.dataset.world=KIDS[k].world;return put(el('div','bar'),el('button','','⬅ Back',back),el('span','pill',face(k)+' ⭐ '+data[k].stars))}
 
 function hub(k){
+ const free=trying();if(free&&trial.n>=trial.next)return keepPage();
  show('hub');
- put(app,topbar(k,home),el('h1','',KIDS[k].name+"'s games"));
+ put(app,topbar(k,free?()=>login():home),el('h1','',KIDS[k].name+"'s games"));
  const two=tiles(k);
  const st=albumCard(k);
  const me=put(el('div','card'),avatar(k),el('button','','🎨 Change my picture',()=>icons(k)));
- put(app,me,two,st,el('button','','📈 My record',()=>record(k)));
+ put(app,me,two,st,el('button','','📈 My record',()=>record(k)),free&&keepCard());
 }
 
 function levels(k,s){
@@ -1779,6 +1801,7 @@ function record(k){
 
 /* take turns: saved players use their own level, visitors get one that suits their age */
 const RELEASES=[
+ ['2.8','27 Dec 2026','Try it now: play a few games before signing in, even inside Messenger, Facebook or Instagram'],
  ['2.7','27 Dec 2026','Links opened in Messenger, Facebook or Instagram now send people to their normal browser to sign in'],
  ['2.6','27 Dec 2026','Contact email removed'],
  ['2.5','27 Dec 2026','Sign-in screen says what is in the parents’ area'],
