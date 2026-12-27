@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star School</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#171450">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⭐%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* one bright world: sky page, white play card, big chunky buttons */
+:root{color-scheme:light;--sky:#cfeaff;--card:#fff;--ink:#1d2b53;--soft:#5b6b94;--sun:#ffc93c;--go:#1f9d63;--no:#e4572e;--a:#7b4dd8;--m:#d6407a;--display:'Fredoka',system-ui,sans-serif;--body:'Andika','Comic Sans MS',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--ink);font-family:var(--body);min-height:100%}
+h1,h2,h3{font-family:var(--display);margin:0;text-align:center;text-wrap:balance}
+button{font:inherit;color:inherit;border:0;border-radius:18px;background:var(--card);box-shadow:0 5px 0 rgba(29,43,83,.22);cursor:pointer;min-height:56px;padding:8px 14px;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(29,43,83,.22)}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:620px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--card);border-radius:99px;padding:8px 16px;font:700 20px var(--display)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kid{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 8px;border-top:12px solid var(--c)}
+.kid b{font:700 30px var(--display);color:var(--c)}
+.big{font-size:64px;line-height:1.2}
+.levels{display:grid;gap:10px}
+.level{display:flex;align-items:center;gap:12px;text-align:left}
+.level i{font:700 24px var(--display);font-style:normal;background:var(--sun);border-radius:50%;width:42px;height:42px;display:grid;place-items:center;flex:none}
+.level span{flex:1}.level small{display:block;color:var(--soft)}
+.card{background:var(--card);border-radius:26px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.pics{font-size:34px;letter-spacing:2px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.group{max-width:190px;line-height:1.35;background:var(--sky);border-radius:14px;padding:4px 8px}
+.sum{font:700 48px var(--display);font-variant-numeric:tabular-nums}
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.slot{min-width:52px;height:64px;border-bottom:6px solid var(--ink);font-size:44px;line-height:58px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.choices button{font-size:36px;font-weight:700;min-height:86px}
+.pad{display:grid;gap:8px;grid-template-columns:repeat(var(--n),1fr)}
+.pad button{font-size:28px;font-weight:700;padding:4px 0;border-radius:12px}
+.right{background:var(--go)!important;color:#fff}.wrong{background:var(--no)!important;color:#fff;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.msg{min-height:32px;font:700 22px var(--display);text-align:center}
+.chart{display:flex;align-items:flex-end;gap:5px;height:140px;width:100%}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;font-variant-numeric:tabular-nums}
+.col div{width:100%;background:var(--sun);border-radius:6px 6px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 2px;border-bottom:1px solid var(--sky);text-align:left}
+.note{font-size:13px;color:var(--soft);text-align:center}
+.party{display:flex;gap:14px;font-size:44px}.party span{animation:dance .7s ease-in-out 8 alternate}@keyframes dance{from{transform:rotate(-15deg)}to{transform:translateY(-14px) rotate(15deg)}}
+.pop{font-size:80px;animation:pop .6s}@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.25)}}
+</style>
+<style>
+body{background:#171450}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20800%22%20preserveAspectRatio%3D%22xMidYMax%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23171450%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236b4fc8%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22400%22%20height%3D%22800%22%20fill%3D%22url%28%23g%29%22/%3E%3Ccircle%20cx%3D%22125%22%20cy%3D%22315%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22207%22%20cy%3D%22495%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2225%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22153%22%20cy%3D%2265%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22279%22%20cy%3D%22373%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2259%22%20cy%3D%22273%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22333%22%20cy%3D%22271%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2289%22%20cy%3D%22322%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22379%22%20cy%3D%22386%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22177%22%20cy%3D%22402%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2296%22%20cy%3D%22258%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%22312%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22298%22%20cy%3D%22324%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22216%22%20cy%3D%22438%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22467%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22161%22%20cy%3D%22270%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%22478%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22270%22%20cy%3D%22487%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%2279%22%20cy%3D%22205%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22108%22%20cy%3D%22456%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22187%22%20cy%3D%22451%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22169%22%20cy%3D%22208%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%22239%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22248%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%2295%22%20cy%3D%22302%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%22370%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22151%22%20cy%3D%22339%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22152%22%20cy%3D%22334%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%2284%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22103%22%20cy%3D%22459%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22133%22%20cy%3D%22395%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22174%22%20cy%3D%2214%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22237%22%20cy%3D%22178%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22153%22%20cy%3D%22104%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22222%22%20cy%3D%22217%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2261%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22309%22%20cy%3D%22158%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22284%22%20cy%3D%22507%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22169%22%20cy%3D%2241%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22154%22%20cy%3D%22424%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22249%22%20cy%3D%22211%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22508%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22220%22%20cy%3D%22459%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22224%22%20cy%3D%22225%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2242%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22129%22%20cy%3D%22218%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22138%22%20cy%3D%22150%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%22124%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22339%22%20cy%3D%2246%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%22445%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%2289%22%20cy%3D%22349%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22246%22%20cy%3D%22327%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22115%22%20cy%3D%22279%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22259%22%20cy%3D%2281%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22347%22%20cy%3D%22200%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22322%22%20cy%3D%22135%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%2235%22%20cy%3D%22176%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22242%22%20cy%3D%22488%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22204%22%20cy%3D%22228%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2285%22%20cy%3D%2218%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22330%22%20cy%3D%2290%22%20r%3D%2234%22%20fill%3D%22%23fff3b0%22/%3E%3Ccircle%20cx%3D%22316%22%20cy%3D%2280%22%20r%3D%2230%22%20fill%3D%22%23211c60%22/%3E%3Cpath%20d%3D%22M0%20700Q100%20630%20210%20700T400%20680V800H0Z%22%20fill%3D%22%2343308f%22/%3E%3Cpath%20d%3D%22M0%20750Q130%20690%20250%20750T400%20740V800H0Z%22%20fill%3D%22%232b1f66%22/%3E%3C/svg%3E") center bottom/cover}
+body[data-world=dino]::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20800%22%20preserveAspectRatio%3D%22xMidYMax%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230b4f6c%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f6a04d%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22400%22%20height%3D%22800%22%20fill%3D%22url%28%23g%29%22/%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%22410%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22286%22%20cy%3D%2259%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22348%22%20cy%3D%22343%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22274%22%20cy%3D%22455%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%22120%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22136%22%20cy%3D%22147%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%2215%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2292%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22215%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22124%22%20cy%3D%22503%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%22122%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22267%22%20cy%3D%22449%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22232%22%20cy%3D%2273%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22331%22%20cy%3D%22314%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%2265%22%20cy%3D%22176%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2295%22%20cy%3D%22157%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22178%22%20cy%3D%22269%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22368%22%20cy%3D%22177%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22164%22%20cy%3D%22128%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22254%22%20cy%3D%22500%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Cpath%20d%3D%22M190%20720%20280%20560h30l90%20160Z%22%20fill%3D%22%235a3b4f%22/%3E%3Cpath%20d%3D%22M280%20560h30l12%2022-14-6-9%2014-9-13-20%207Z%22%20fill%3D%22%23ff6b35%22/%3E%3Ccircle%20cx%3D%22292%22%20cy%3D%22530%22%20r%3D%2216%22%20fill%3D%22%23fff%22%20opacity%3D%22.35%22/%3E%3Ccircle%20cx%3D%22314%22%20cy%3D%22505%22%20r%3D%2222%22%20fill%3D%22%23fff%22%20opacity%3D%22.25%22/%3E%3Cpath%20d%3D%22M0%20700Q90%20640%20200%20705T400%20690V800H0Z%22%20fill%3D%22%231f7a54%22/%3E%3Cpath%20d%3D%22M0%20755Q140%20700%20260%20755T400%20735V800H0Z%22%20fill%3D%22%23125238%22/%3E%3Cpath%20d%3D%22M45%20720q-5-60%208-95%20M53%20625q-35-12-45%2014%20M53%20625q30-22%2052%200%20M53%20625q-12-30-38-28%20M53%20625q14-32%2040-24%22%20stroke%3D%22%230d3b29%22%20stroke-width%3D%229%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E")}
+body[data-world=ocean]::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20800%22%20preserveAspectRatio%3D%22xMidYMax%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230a2a66%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2327b5c4%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22400%22%20height%3D%22800%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20opacity%3D%22.4%22%20stroke-width%3D%222%22%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%22520%22%20r%3D%229%22/%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%22480%22%20r%3D%225%22/%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22430%22%20r%3D%2212%22/%3E%3Ccircle%20cx%3D%22342%22%20cy%3D%22380%22%20r%3D%226%22/%3E%3Ccircle%20cx%3D%22370%22%20cy%3D%22120%22%20r%3D%228%22/%3E%3C/g%3E%3Cpath%20d%3D%22M30%20800q-20-60%205-110t0-90M60%20800q25-50%205-90t15-70M350%20800q-25-70%205-120t-5-80%22%20stroke%3D%22%230e7c6b%22%20stroke-width%3D%2210%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M0%20745Q100%20705%20200%20750T400%20735V800H0Z%22%20fill%3D%22%23f2d7a0%22/%3E%3C/svg%3E")}
+body[data-world=meadow]::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20800%22%20preserveAspectRatio%3D%22xMidYMax%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2335207a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%238fd3f4%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22400%22%20height%3D%22800%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M0%20690Q110%20620%20230%20700T400%20670V800H0Z%22%20fill%3D%22%2352b36b%22/%3E%3Cpath%20d%3D%22M0%20745Q130%20690%20260%20750T400%20730V800H0Z%22%20fill%3D%22%232f8f52%22/%3E%3Ccircle%20cx%3D%22247%22%20cy%3D%22763%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22770%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22252%22%20cy%3D%22780%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22242%22%20cy%3D%22780%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22238%22%20cy%3D%22770%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22247%22%20cy%3D%22772%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22739%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%2289%22%20cy%3D%22746%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%2285%22%20cy%3D%22756%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%22756%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%2271%22%20cy%3D%22746%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22748%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%22183%22%20cy%3D%22780%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22192%22%20cy%3D%22787%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22188%22%20cy%3D%22797%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22178%22%20cy%3D%22797%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22174%22%20cy%3D%22787%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22183%22%20cy%3D%22789%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%22319%22%20cy%3D%22726%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22328%22%20cy%3D%22733%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22324%22%20cy%3D%22743%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22314%22%20cy%3D%22743%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22310%22%20cy%3D%22733%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22319%22%20cy%3D%22735%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%22293%22%20cy%3D%22721%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22302%22%20cy%3D%22728%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22298%22%20cy%3D%22738%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22288%22%20cy%3D%22738%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22284%22%20cy%3D%22728%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22293%22%20cy%3D%22730%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%2296%22%20cy%3D%22773%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22105%22%20cy%3D%22780%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22101%22%20cy%3D%22790%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%2291%22%20cy%3D%22790%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%2287%22%20cy%3D%22780%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%2296%22%20cy%3D%22782%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%22737%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2299%22%20cy%3D%22744%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2295%22%20cy%3D%22754%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2285%22%20cy%3D%22754%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2281%22%20cy%3D%22744%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%22746%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%22730%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%22737%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2241%22%20cy%3D%22747%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%22747%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%22737%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%22739%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%22269%22%20cy%3D%22724%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22278%22%20cy%3D%22731%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22274%22%20cy%3D%22741%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22264%22%20cy%3D%22741%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22731%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22269%22%20cy%3D%22733%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%22753%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2271%22%20cy%3D%22760%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2267%22%20cy%3D%22770%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2257%22%20cy%3D%22770%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%22760%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%22762%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%22355%22%20cy%3D%22744%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22364%22%20cy%3D%22751%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22761%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22761%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22346%22%20cy%3D%22751%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22355%22%20cy%3D%22753%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%22750%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2263%22%20cy%3D%22757%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2259%22%20cy%3D%22767%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%22767%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%22757%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%22759%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%22213%22%20cy%3D%22751%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22222%22%20cy%3D%22758%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22218%22%20cy%3D%22768%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22208%22%20cy%3D%22768%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22204%22%20cy%3D%22758%22%20r%3D%227%22%20fill%3D%22%23c9a6ff%22/%3E%3Ccircle%20cx%3D%22213%22%20cy%3D%22760%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%22741%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%2241%22%20cy%3D%22748%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%2237%22%20cy%3D%22758%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%22758%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%22748%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%22750%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%22220%22%20cy%3D%22723%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22229%22%20cy%3D%22730%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22740%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22740%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22211%22%20cy%3D%22730%22%20r%3D%227%22%20fill%3D%22%23ff9f5a%22/%3E%3Ccircle%20cx%3D%22220%22%20cy%3D%22732%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%22261%22%20cy%3D%22733%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22270%22%20cy%3D%22740%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22266%22%20cy%3D%22750%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22750%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22252%22%20cy%3D%22740%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22261%22%20cy%3D%22742%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%22131%22%20cy%3D%22770%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22140%22%20cy%3D%22777%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22136%22%20cy%3D%22787%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%22787%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22122%22%20cy%3D%22777%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22131%22%20cy%3D%22779%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%22315%22%20cy%3D%22716%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22324%22%20cy%3D%22723%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22733%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22310%22%20cy%3D%22733%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22306%22%20cy%3D%22723%22%20r%3D%227%22%20fill%3D%22%23ff7aa8%22/%3E%3Ccircle%20cx%3D%22315%22%20cy%3D%22725%22%20r%3D%225%22%20fill%3D%22%23ffd23f%22/%3E%3C/svg%3E")}
+body[data-world=rainbow]::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20800%22%20preserveAspectRatio%3D%22xMidYMax%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%234b1d7a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff8fc7%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22400%22%20height%3D%22800%22%20fill%3D%22url%28%23g%29%22/%3E%3Ccircle%20cx%3D%22271%22%20cy%3D%22256%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22187%22%20cy%3D%22239%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%225%22%20cy%3D%2259%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22283%22%20cy%3D%22483%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22264%22%20cy%3D%22456%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22231%22%20cy%3D%22406%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22310%22%20cy%3D%22375%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%2273%22%20cy%3D%22448%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%22186%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%22363%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2283%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%2296%22%20cy%3D%22342%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22172%22%20cy%3D%22183%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22314%22%20cy%3D%2225%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22188%22%20cy%3D%22105%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22304%22%20cy%3D%22512%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%22124%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22250%22%20cy%3D%22232%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22420%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22255%22%20cy%3D%22231%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22122%22%20cy%3D%22339%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22276%22%20cy%3D%22467%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22210%22%20cy%3D%22325%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%2218%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22281%22%20cy%3D%22474%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22319%22%20cy%3D%22378%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22324%22%20cy%3D%2233%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%22474%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22314%22%20cy%3D%22324%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22252%22%20cy%3D%22232%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22314%22%20cy%3D%2272%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%22311%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2288%22%20cy%3D%22412%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22322%22%20cy%3D%22273%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%22166%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%22329%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22143%22%20cy%3D%2267%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22317%22%20cy%3D%22181%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22340%22%20cy%3D%22429%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22373%22%20cy%3D%2288%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%227%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%22519%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22115%22%20cy%3D%22310%22%20r%3D%221.5%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%22389%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%220.4%22/%3E%3Ccircle%20cx%3D%22136%22%20cy%3D%22405%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22800%22%20r%3D%22300%22%20fill%3D%22none%22%20stroke%3D%22%23ff5c8a%22%20stroke-width%3D%2218%22%20opacity%3D%22.55%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22800%22%20r%3D%22282%22%20fill%3D%22none%22%20stroke%3D%22%23ffb347%22%20stroke-width%3D%2218%22%20opacity%3D%22.55%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22800%22%20r%3D%22264%22%20fill%3D%22none%22%20stroke%3D%22%23ffe66d%22%20stroke-width%3D%2218%22%20opacity%3D%22.55%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22800%22%20r%3D%22246%22%20fill%3D%22none%22%20stroke%3D%22%236ee7a8%22%20stroke-width%3D%2218%22%20opacity%3D%22.55%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22800%22%20r%3D%22228%22%20fill%3D%22none%22%20stroke%3D%22%236cc7ff%22%20stroke-width%3D%2218%22%20opacity%3D%22.55%22/%3E%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%22770%22%20r%3D%2255%22/%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22790%22%20r%3D%2250%22/%3E%3Ccircle%20cx%3D%22310%22%20cy%3D%22790%22%20r%3D%2250%22/%3E%3Ccircle%20cx%3D%22375%22%20cy%3D%22765%22%20r%3D%2255%22/%3E%3C/g%3E%3C/svg%3E")}
+#app>h1,#app>h2,.msg{color:#fff;text-shadow:0 2px 0 #1d1650,0 0 12px #1d1650}
+#app>h1{font-size:40px}
+button{border-radius:22px;background:linear-gradient(#fff,#eef0ff);border:2px solid #fff;box-shadow:0 6px 0 rgba(20,12,70,.35),0 10px 18px rgba(20,12,70,.2)}
+.card{background:rgba(255,255,255,.96);box-shadow:0 12px 30px rgba(20,12,70,.3)}
+.pill{display:flex;align-items:center;gap:6px;box-shadow:0 4px 0 rgba(20,12,70,.3)}
+.note{color:#fff;text-shadow:0 1px 3px #000}.card .note{color:var(--soft);text-shadow:none}
+.kid{border-top:2px solid #fff;border-bottom:8px solid var(--c)}
+.av{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:56px;line-height:1;background:radial-gradient(circle at 35% 30%,#fff 10%,#ffe58a 55%,#ffab3d);border:5px solid var(--c);box-shadow:0 6px 14px rgba(20,12,70,.3)}
+.choices button{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);font-size:40px;background:linear-gradient(#35aaf0,#1673c4)}
+.choices button:nth-child(2){background:linear-gradient(#ff7aa8,#d93672)}.choices button:nth-child(3){background:linear-gradient(#9d7bf5,#6a45cc)}
+.pad button{background:linear-gradient(#fff,#ffedb8)}
+.right{background:linear-gradient(#3ccc80,#168552)!important}.wrong{background:linear-gradient(#ff8260,#d3421c)!important}
+.track{display:flex;gap:5px;background:rgba(255,255,255,.95);padding:10px 12px;border-radius:99px}
+.track i{width:13px;height:13px;border-radius:50%;background:#d5d8ee}.track i.on{background:#ffb300}.track i.now{outline:3px solid #6a45cc}
+.level i{color:#fff;background:linear-gradient(135deg,#ffb52e,#ee6a1f);width:52px;height:52px;border-radius:16px}
+.level em{font-style:normal;font-size:20px;color:#f5a800;white-space:nowrap}
+.album{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;width:100%}
+.album span{aspect-ratio:1;display:grid;place-items:center;font-size:28px;border-radius:14px;background:linear-gradient(135deg,#fff6c9,#ffd86b)}
+.album span.no{background:#eceefa;color:#a5abd0;font:700 20px var(--display)}
+.meter{width:100%;height:14px;border-radius:9px;background:#e4e6f5;overflow:hidden}.meter b{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff8a1f)}
+.icons{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.icons button{font-size:34px;padding:4px 0}.icons button.sel{background:#ffd23f}
+.fall{position:fixed;top:-30px;width:11px;height:16px;border-radius:3px;pointer-events:none;animation:fall 1.5s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+#app .games{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.games .kid{padding:16px 2px}.games .kid b{font-size:21px}.games .big{font-size:48px}
+.bar button,.pill{white-space:nowrap}.track{gap:3px;padding:10px 8px}.track i{width:11px;height:11px}
+.slots{gap:5px;width:100%;flex-wrap:nowrap}.slot{min-width:0;flex:0 1 46px}
+.choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.choices.long{grid-template-columns:minmax(0,1fr)}.choices.long button{font-size:30px;min-height:66px;overflow-wrap:anywhere}
+.choices button{font-size:clamp(26px,8.5vw,40px);padding:6px 2px}.choices.long button{font-size:30px}
+.bar{gap:6px}.bar .pill{padding:8px 11px}@media(max-width:370px){#app{padding:10px}.track{gap:2px;padding:8px 6px}.track i{width:8px;height:8px}.bar button{padding:6px 8px}}
+.picked{background:#ffd23f}.ages{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.ages button{min-width:44px;padding:8px 10px}
+input{font:inherit;font-size:22px;padding:10px;border-radius:14px;border:2px solid #b9bde0;width:100%;max-width:280px;text-align:center;color:var(--ink);background:#fff}
+.start{font:700 28px var(--display);min-height:70px;background:linear-gradient(#3ccc80,#168552);color:#fff}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}.row .av{width:58px;height:58px;font-size:32px}.row b{flex:1;text-align:left;font:700 24px var(--display)}
+</style>
+<style>
+.slots.many .slot{font-size:26px;height:46px;line-height:42px}.small{font-size:15px;color:var(--soft)}
+.level-set{width:100%;border-top:2px solid #e4e6f5;padding-top:12px;display:grid;gap:6px}.level-set b{font:700 22px var(--display)}.level-set button:disabled{opacity:.4}
+.person{width:100%;text-align:left;border-top:2px solid #e4e6f5;padding-top:10px;overflow-wrap:anywhere}
+.fan{position:fixed;inset:0;z-index:20;background:radial-gradient(circle,#5b3bd0,#1a1155);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:18px;overflow:hidden auto;text-align:center;color:#fff}
+.fan>*{position:relative;z-index:1}.fan h1{font-size:clamp(36px,11vw,60px);text-shadow:0 4px 0 #1d1650;animation:pop .6s}.fan .start{min-width:220px}.fan button{color:var(--ink)}.fan .start{color:#fff}
+.fan .rays{position:absolute;z-index:0;width:220vmax;height:220vmax;left:50%;top:50%;margin:-110vmax;background:repeating-conic-gradient(#ffd23f33 0 12deg,transparent 12deg 24deg);animation:turn 24s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.mover{width:min(72vw,300px,44vh);aspect-ratio:1;display:grid;place-items:center;flex:none;filter:drop-shadow(0 12px 18px rgba(0,0,0,.4))}.mover span{font-size:min(56vw,230px,34vh);line-height:1}.mover img{width:100%;height:100%}
+.m0 span{animation:hop .7s ease-in-out infinite alternate}.m1 span{animation:wob .6s ease-in-out infinite alternate}.m2 span{animation:beat .6s ease-in-out infinite alternate}.m3 span{animation:sway 1.4s ease-in-out infinite}
+@keyframes hop{from{transform:translateY(12%) scale(1.06,.92)}to{transform:translateY(-14%) scale(.96,1.05)}}@keyframes wob{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}@keyframes beat{from{transform:scale(.86)}to{transform:scale(1.1)}}@keyframes sway{25%{transform:translateX(-12%) rotate(-10deg)}75%{transform:translateX(12%) rotate(10deg)}}
+.arrive{animation:arrive 1.1s cubic-bezier(.2,1.4,.4,1) both}@keyframes arrive{0%{transform:scale(0) rotate(-540deg)}70%{transform:scale(1.2) rotate(15deg)}}
+.stick{animation:stick .55s ease-in both}@keyframes stick{30%{transform:scale(1.15)}100%{transform:translateY(45vh) scale(.1) rotate(200deg);opacity:0}}
+.spark{position:absolute!important;left:50%;top:45%;font-size:26px;opacity:0;pointer-events:none;animation:spark 1.3s ease-out}@keyframes spark{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.3)}}
+.fan-note{font:700 20px var(--display)}.parade{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;font-size:clamp(24px,8vw,38px)}.parade span{animation:hop .5s ease-in-out infinite alternate}
+.fan h2{color:#fff}.choose{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:440px}
+.album .stk{aspect-ratio:1;min-height:0;padding:0;display:grid;place-items:center;font-size:28px;border-radius:14px;border:0;background:linear-gradient(135deg,#fff6c9,#ffd86b);box-shadow:0 2px 0 rgba(20,12,70,.2)}
+.gold{background:linear-gradient(160deg,#fffdf2,#ffe9a6)}
+#app .games{grid-template-columns:repeat(2,1fr)}
+.arts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}.arts button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;font-size:15px;line-height:1.2}
+.sketch{width:100%;max-width:96px}.sketch path,.guide path{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.copy{background:#fff;border-radius:14px;padding:4px;width:62px;flex:none}.copy .sketch{display:block}
+.page{position:relative;width:min(100%,58vh);min-width:260px;aspect-ratio:1;margin:0 auto;background:#fff;border-radius:22px;box-shadow:0 12px 30px rgba(20,12,70,.35);overflow:hidden}
+.page>*{position:absolute;inset:0;width:100%;height:100%}.page canvas{touch-action:none;cursor:crosshair}
+.guide .old{stroke:#dfe4f4;stroke-width:4}.guide .dots{stroke:#9db4e8;stroke-width:5;stroke-dasharray:1 11}
+.guide .now{stroke:#35aaf0;stroke-width:9;opacity:.45;stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}.guide .run{animation:trace 2.4s ease-in-out forwards}.guide .fades.run{animation:trace 2.4s ease-in-out forwards,gone .8s 3.4s forwards}
+@keyframes trace{to{stroke-dashoffset:0}}@keyframes gone{to{opacity:0}}
+.inks{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}.inks button{min-height:0;height:44px;padding:0;border-radius:12px}.inks .sel,.kit .sel{outline:4px solid #fff;outline-offset:1px}
+.kit{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.kit button{display:grid;place-items:center;min-height:48px;padding:2px;font-size:24px}.kit i{border-radius:50%;background:var(--ink)}
+.mine{width:min(100%,340px);border:10px solid #ffd23f;border-radius:18px}
+@media(prefers-reduced-motion:reduce){.guide .now{stroke-dashoffset:0}.guide .fades{opacity:.45}}
+#app .games{grid-template-columns:repeat(3,1fr)}#app .games.pair{grid-template-columns:repeat(2,1fr)}.games .kid b{font-size:clamp(15px,4.6vw,21px)}
+.planet{width:100%;max-width:170px;display:block}.card>.planet{height:150px}.tile .planet{width:46px;height:46px}
+.order-slots,.order-tray{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.order-tray{min-height:92px;margin-top:14px}
+.order-slot{width:80px;min-height:88px;border:3px dashed #fff;border-radius:18px;display:grid;place-items:center;color:#fff;font:700 28px var(--display)}.order-slot.full{border-color:transparent}
+.tile{width:80px;min-height:88px;padding:4px 2px;border-radius:16px;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:34px;line-height:1.1;position:relative}.tile small{font:400 12.5px/1.1 var(--body);overflow-wrap:anywhere}.tile.drag{z-index:5;pointer-events:none;opacity:.92}
+.clock{width:min(100%,230px);height:auto;display:block;margin:0 auto}.setclock{display:grid;gap:12px}.setclock .clock{width:min(100%,280px)}.clock.live{touch-action:none;cursor:grab}
+.coins{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}.coin{display:grid;place-items:center;border-radius:50%;width:58px;height:58px;font:700 18px var(--display);color:#26304f;background:radial-gradient(circle at 35% 30%,#fff,#c9ced8 60%,#9aa2b1);border:3px solid #8b93a3;flex:none}
+.c1,.c2{background:radial-gradient(circle at 35% 30%,#f5c39b,#c77b45 65%,#9a5a2d);border-color:#8f5228}.c1{width:46px;height:46px}.c5{width:42px;height:42px;font-size:15px}.c10{width:54px;height:54px}.c20,.c50{border-radius:34%}.c50{width:66px;height:66px}
+.c100{background:radial-gradient(circle,#e3e6ec 0 48%,#e8bf4d 52%);border-color:#b08a24}.c200{width:70px;height:70px;background:radial-gradient(circle,#e8bf4d 0 0,#eed07a 50%,#cfd4dd 54%);border-color:#8b93a3}
+.card .coins .coin{transform:scale(1.05)}.shop{display:grid;gap:12px}.shop .sum{text-align:center;color:#fff}.tray{min-height:80px;border-radius:20px;background:rgba(255,255,255,.25);padding:8px}.purse{background:none;border:0;box-shadow:none;padding:2px;min-height:0}
+.flag{width:min(70%,210px);border-radius:8px;border:1px solid #c9cde6;aspect-ratio:4/3;object-fit:cover}
+.pairs{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:9px}.pc{aspect-ratio:1;min-height:0;padding:0;font-size:clamp(26px,9vw,44px);color:#6a45cc;font-weight:700}.pc[data-up]{background:linear-gradient(#fff6c9,#ffd86b)}.pc.got{animation:pop .5s}
+.notes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.note-key{min-height:110px;touch-action:none}.note-key.lit{filter:brightness(1.5);transform:scale(1.05)}
+details{width:100%;border-top:2px solid #e4e6f5;padding-top:10px}summary{font:700 20px var(--display);cursor:pointer;padding:8px;min-height:44px}
+.lineup{display:flex;gap:8px;justify-content:center}.lineup .tile{background:#eef0ff;touch-action:auto}.lineup .gap{border:3px dashed #6a45cc;color:#6a45cc;font-size:34px}
+.bump{animation:bump .6s}@keyframes bump{40%{transform:scale(1.35);background:#ffd23f}}
+.clock,.tile,.page,.note-key{user-select:none;-webkit-user-select:none}
+html,body{touch-action:manipulation}
+.tips{width:100%;display:flex;flex-direction:column;gap:8px}.tips button{width:100%}.tip{background:#fff6c9;border-radius:14px;padding:8px 12px;order:-1}.sum.word{font-size:clamp(34px,11vw,52px);line-height:1.15;overflow-wrap:anywhere}.choices button:disabled{opacity:.3}
+.tile{color:var(--ink)}
+.plink{color:#1673c4;font-weight:700;padding:8px;text-align:center}
+.pin .slot{flex:0 0 56px;font-size:34px}
+form.card input{max-width:none}form.card .start{width:100%}.card>button{width:100%}[role=alert]{color:#b3261e;font-weight:700}[role=alert]:empty{display:none}
+</style>
+<main id="app"></main>
+<script src="config.js?v=2.6"></script>
+<script src="firebase.js?v=2.6"></script>
+<script>
+const WORLDS={
+ dino:{title:'Dinosaurs',face:'🦖',c:'#187a4b',icons:['🦖','🦕','🧱','💎','🥚','🦴'],
+  short:'dig⛏️ gem💎 axe🪓 egg🥚',long:'dino🦕 bone🦴 rock🪨 brick🧱',
+  cheers:['Roar-some!','Great building!','Dino-mite!','Brilliant digging!'],party:['🦖','🧱','🦕','💎'],
+  stickers:'🥚 🦖 🦕 🧱 ⛏️ 💎 🦴 🌋 🐊 🐢 🦎 🐍 🦈 🐳 🦁 🐯 🐺 🦅 🐉 🏰 🗺️ 🚀 🏆 👑'},
+ rainbow:{title:'Rainbows',face:'🦄',c:'#d6407a',icons:['🦄','🎤','🎀','🌈','🐱','💖'],
+  short:'mic🎤 bow🎀 gem💎 cat🐱',long:'song🎵 drum🥁 pony🐴 clap👏 dance💃',
+  cheers:['Superstar!','You sparkle!','Magical!','What a performance!'],party:['💃','🎤','🕺','🦄'],
+  stickers:'🦄 🌈 🎤 💃 🎵 🎀 🐰 🐱 🐶 🦋 🐬 🐼 🐨 🦊 🦩 🦢 🐧 🌸 🎧 🥁 🌟 💖 🏆 👑'},
+ ocean:{title:'Ocean',face:'🐬',c:'#1673c4',icons:['🐠','🐙','🐢','🦀','🐬'],
+  short:'sun🌞 net🥅',long:'fish🐟 crab🦀 boat⛵',
+  cheers:['Excellent!','Nailed it!','So clever!','Fantastic!'],party:['🎉','🐬','🌟','🎊'],
+  stickers:'🦊 🐬 🐙 🐠 🐢 🦋 🦉 🐼 🐨 🦩 🌸 🌻 🌙 🌈 🎨 🎸 🎧 📚 🔭 🚀 💎 🏅 🏆 👑'},
+ meadow:{title:'Meadow',face:'🦋',c:'#7b3fc4',icons:['🦋','🌸','🐞','🐝','🌻'],
+  short:'bee🐝 bug🐛 sun🌞',long:'leaf🍃 tree🌳 bird🐦',
+  cheers:['Amazing!','Brilliant work!','You’re on fire!','Superb!'],party:['🌸','🦋','🌟','🎉'],
+  stickers:'🦋 🌸 🌻 🌷 🐝 🐞 🐇 🦔 🦉 🐿️ 🦌 🐦 🍓 🍒 🌈 🎨 🎹 🎭 📚 🪁 🚲 🏅 🏆 👑'}};
+for(const w in WORLDS)WORLDS[w].stickers=WORLDS[w].stickers.split(' ');
+const KIDS={};
+const makeKid=(name,age,w)=>({...(WORLDS[w]||WORLDS.ocean),world:WORLDS[w]?w:'ocean',name,age});
+const LEVELS={
+ add:[['Count and pick','Up to 6, with pictures'],['Bigger counting','Up to 10, with pictures'],['Type it in','Up to 10, with pictures'],['Just numbers','Up to 10, type the answer'],['Super sums','Up to 20, type the answer'],['Three at once','Add three numbers'],['Mystery number','Find the missing number'],['Big sums','Up to 30']],
+ spell:[['First letter','Pick how the word starts'],['Spot the word','Pick the right spelling'],['Missing letter','Pick the gap filler'],['Build it','Put the letters in order'],['Write it','Type from the whole alphabet'],['Long words','Build five-letter words'],['Word wizard','Type five-letter words'],['Tricky words','Look, remember, type']],
+ animals:[['Find it','Tap the right animal'],['Who said that?','Match the noise'],['Name it','Pick the animal’s name'],['Clues','Guess from a clue'],['Mystery animal','Clue, then pick the name'],['Spell it','Build the animal’s name']]};
+const OLDER={
+ add:[['Big adding','Up to 100, pick the answer'],['Type it','Up to 100'],['Take away','Up to 100'],['Times tables','2, 5 and 10, pick the answer'],['More tables','3, 4 and 8'],['All tables','Up to 12 × 12'],['Mystery number','Find the gap'],['Huge sums','Up to 1000']],
+ spell:[['Spot it','Pick the right spelling'],['Missing letter','Pick the gap filler'],['Which one?','There, their or they’re'],['Build it','Put the letters in order'],['Look and type','Look, remember, type'],['Clue master','Spell it from a clue']],
+ animals:[['Fact finder','Who am I?'],['Animal groups','Mammal, bird, fish and more'],['Baby names','What are the young called?'],['Name that animal','Type from a clue']]};
+const TITLE={add:'Adding',spell:'Spelling',animals:'Animals'},ICON={add:'➕',spell:'🔤',animals:'🐾'};
+const BIGGER={
+ add:[['Dividing','Times tables backwards, pick the answer'],['Divide it','Type the answer'],['Squares and square roots','Like 7² and √49'],['Fractions','Like 3/4 of 20'],['Percentages','Like 25% of 80'],['Which bit first?','Like 5 + 3 × 4'],['Tens, hundreds, thousands','Like 34 × 100'],['Giant take away','Thousands']],
+ spell:[['Spot it','Pick the right spelling'],['Missing letter','Pick the gap filler'],['Which one?','It’s or its, and other tricky pairs'],['Build it','Put the letters in order'],['Look and type','Look, remember, type'],['Clue master','Spell it from a clue']],
+ animals:[['Clever clues','Who am I?'],['What do they eat?','Herbivore, carnivore or omnivore'],['Backbone or not?','Vertebrate or invertebrate'],['Name that animal','Type from a clue']]};
+/* three sets of questions, by age. A child sits at one level of one set in each subject. */
+const SETS=[LEVELS,OLDER,BIGGER],BANDS=['ages 3 to 6','ages 7 to 9','ages 10 to 12'];
+const START={3:[0,0,0,0],4:[0,0,0,1],5:[0,1,1,2],6:[0,4,3,3],7:[1,0,0,0],8:[1,3,2,1],9:[1,5,4,2],10:[2,0,0,0],11:[2,2,2,1],12:[2,4,3,2]};
+const startAt=age=>{const [b,...l]=START[Math.min(12,Math.max(3,age))];const out={add:{b,l:l[0]},spell:{b,l:l[1]},animals:{b,l:l[2]}};for(const s of EXTRA)out[s]={b,l:0};return out};
+const levelsOf=(k,s)=>SETS[data[k].at[s].b][s],levelKey=(k,s,i)=>data[k].at[s].b+s+i;
+const titleOf=(k,s)=>s==='add'&&data[k].at[s].b?'Maths':TITLE[s];
+/* one step easier or harder, crossing into the next set at the ends */
+function step(k,s,n){let {b,l}=data[k].at[s];l+=n;
+ if(l<0){if(!b)return false;b--;l=SETS[b][s].length-1}
+ else if(l>=SETS[b][s].length){if(b===2)return false;b++;l=0}
+ data[k].at[s]={b,l};return true}
+const SHORT='cat🐱 dog🐶 sun🌞 hat🎩 pig🐷 bus🚌 bed🛏️ fox🦊 hen🐔 bat🦇 ant🐜 bee🐝 egg🥚 bug🐛 cow🐮 owl🦉 pen🖊️ box📦 car🚗 key🔑 map🗺️ log🪵 van🚐 nut🥜 pie🥧 web🕸️ leg🦵 ear👂 pan🍳 jet🛩️ bag👜 rat🐀 cap🧢 ten🔟 pin📌 cup☕';
+const LONG='fish🐟 frog🐸 star⭐ duck🦆 tree🌳 ship🚢 cake🎂 moon🌙 book📖 milk🥛 ball⚽ lion🦁 kite🪁 nose👃 hand✋ sock🧦 ring💍 leaf🍃 boat⛵ bird🐦 bear🐻 worm🪱 crab🦀 corn🌽 door🚪 shoe👟 snow❄️ rain🌧️ fire🔥 bell🔔 gift🎁';
+const words=s=>s.split(' ').map(x=>{const w=x.match(/^[a-z]+/)[0];return{w,e:x.slice(w.length)}});
+const W3=words(SHORT),W4=words(LONG);
+const W5=words('tiger🐯 zebra🦓 snake🐍 horse🐴 sheep🐑 mouse🐭 apple🍎 train🚂 house🏠 cloud☁️ bread🍞 whale🐳 pizza🍕 grape🍇 lemon🍋 robot🤖 clock🕰️ chair🪑 snail🐌 heart❤️ spoon🥄 crown👑 truck🚚 ghost👻 queen👸 panda🐼 shell🐚');
+const TRICKY=words('the said was you they my are her all some come like have here were what when one once ask our your into she love be me he we go no so put push pull full house today');
+/* name, picture, noise, clue */
+const ANIMALS=[['lion','🦁','roar','I have a big fluffy mane'],['cow','🐮','moo','I give you milk'],['dog','🐶','woof','I wag my tail and fetch sticks'],['cat','🐱','meow','I purr and chase string'],
+['pig','🐷','oink','I love rolling in mud'],['sheep','🐑','baa','My woolly coat keeps you warm'],['duck','🦆','quack','I paddle on the pond'],['frog','🐸','ribbit','I am green and I jump'],
+['horse','🐴','neigh','You can ride on my back'],['owl','🦉','twit twoo','I stay awake at night'],['bee','🐝','buzz','I make honey'],['snake','🐍','hiss','I slither with no legs'],
+['monkey','🐵','ooh ooh ah ah','I swing and love bananas'],['elephant','🐘',null,'I have a very long trunk'],['giraffe','🦒',null,'My neck is very, very long'],['zebra','🦓',null,'I have black and white stripes'],
+['penguin','🐧',null,'I am a bird that swims on the ice'],['whale','🐳',null,'I am huge and live in the sea'],['rabbit','🐰',null,'I hop and have long ears'],['mouse','🐭',null,'I am tiny and love cheese'],['chicken','🐔','cluck','I lay eggs on the farm'],['bear','🐻','growl','I am big and furry and love honey'],['wolf','🐺','howl','I live in a pack in the forest'],['turkey','🦃','gobble','I have a big fan of tail feathers'],['bird','🐦','tweet','I build a nest in a tree'],
+['tiger','🐯',null,'I am a big orange cat with stripes'],['fox','🦊',null,'I am orange with a bushy tail'],['turtle','🐢',null,'I am slow and wear a shell'],['crab','🦀',null,'I walk sideways and have claws'],['octopus','🐙',null,'I have eight wiggly arms'],
+['parrot','🦜',null,'I am colourful and can talk'],['kangaroo','🦘',null,'I keep my baby in my pouch'],['bat','🦇',null,'I sleep upside down'],['butterfly','🦋',null,'I have pretty wings and was once a caterpillar'],['snail','🐌',null,'I carry my house and leave a slimy trail'],
+['hedgehog','🦔',null,'I am small and covered in spikes'],['spider','🕷️',null,'I have eight legs and spin a web'],['shark','🦈',null,'I am a fish with lots of sharp teeth'],['panda','🐼',null,'I am black and white and eat bamboo'],['koala','🐨',null,'I am fluffy and sleep in gum trees'],['camel','🐫',null,'I have humps and live in the desert'],['crocodile','🐊',null,'I have a long mouth full of teeth']]
+.map(([w,e,noise,clue])=>({w,e,noise,clue}));
+function deal(d,bucket,list,key,used){
+ const h=d.recent[bucket]||(d.recent[bucket]=[]),left=list.filter(x=>!used.has(key(x)));
+ let f=left.filter(x=>!h.includes(key(x)));
+ if(!f.length)f=left.sort((a,b)=>h.indexOf(key(a))-h.indexOf(key(b))).slice(0,Math.ceil(left.length/3));
+ const x=pick(f),id=key(x),i=h.indexOf(id);used.add(id);if(i>=0)h.splice(i,1);h.push(id);if(h.length>150)h.shift();return x;
+}
+/* avoid the same total or the same sum coming round again soon */
+function varied(d,make){
+ const a=d.recent.ans||(d.recent.ans=[]),m=d.recent.sum||(d.recent.sum=[]);let q;
+ for(let i=0;i<70;i++){q=make();const w=6-Math.floor(i/10);if((w<=0||!a.slice(-w).includes(q.widget?q.key:q.ans))&&(i>50||!m.includes(q.key)))break}
+ a.push(q.widget?q.key:q.ans);if(a.length>8)a.shift();m.push(q.key);if(m.length>40)m.shift();return q;
+}
+function animalQ(lv,used,d){
+ const pool=ANIMALS.filter(a=>(lv!==1||a.noise)&&(lv!==5||a.w.length<=5));
+ const x=deal(d,'animal',pool,a=>a.w,used);
+ const three=shuffle([x,...shuffle(pool.filter(a=>a!==x)).slice(0,2)]);
+ const q={key:x.w,word:x.w,emoji:x.e};
+ if(lv===0){Object.assign(q,{emoji:'🔍',ans:x.e,choices:three.map(a=>a.e),ask:'Find the '+x.w})}
+ else if(lv===1){Object.assign(q,{emoji:'👂',ans:x.e,choices:three.map(a=>a.e),ask:'Who says “'+x.noise+'”?'})}
+ else if(lv===2){Object.assign(q,{ans:x.w,choices:three.map(a=>a.w),ask:'What animal is this?'})}
+ else if(lv===3){Object.assign(q,{emoji:'❓',ans:x.e,choices:three.map(a=>a.e),ask:x.clue+'. Who am I?'})}
+ else if(lv===4){Object.assign(q,{emoji:'❓',ans:x.w,choices:three.map(a=>a.w),ask:x.clue+'. Who am I?'})}
+ else{let t;do t=shuffle(x.w.split(''));while(t.join('')===x.w);Object.assign(q,{ans:x.w,keys:t,tiles:true,ask:'Spell the animal'})}
+ q.prompt=lv===5?'Spell '+x.w:q.ask;return q;
+}
+const RUDE=/fuc|fuk|fux|cum|cun|cnt|dic|dik|coc|cok|sht|tit|fag|fap|nig|sex|ass|bum|boob|poo|pis|pus|dam|god|gay|ho[er]|die|sob/;
+const ROUND=8, PASS=6, PER=25;
+
+const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>dayKey(new Date());
+/* ---------- accounts and saving ---------- */
+const data={};let me=null,isAdmin=false,saveNote='';const waiting={};
+const blank=age=>({v:0,lingo:1,stars:0,at:startAt(age),days:{},levels:{},tricky:{},recent:{}});
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const slot=k=>'ss-'+me.uid+'-'+k;
+const denied=e=>/permission.denied/i.test((e&&(e.code||''))+' '+(e&&e.message||''));
+function readKid(age,text){let d;try{d=JSON.parse(text)}catch(e){}
+ const out=Object.assign(blank(age),d&&typeof d==='object'?d:{});if(d&&typeof d==='object'&&!d.lingo)out.lingo=0;
+ /* the language levels were rebuilt in version 2.0, so they start again from hello */
+ if(!out.lingo){out.lingo=1;for(const L in out.levels)if(/^\d(fr|es)\d/.test(L))delete out.levels[L];if(out.at){delete out.at.fr;delete out.at.es}}
+ for(const s in TITLE){const a=out.at&&out.at[s];if(!a||!SETS[a.b]||!SETS[a.b][s][a.l])out.at={...startAt(age),...out.at,[s]:startAt(age)[s]}}
+ return out}
+async function loadKids(){
+ const all=await FB.get('kids/'+me.uid)||{};
+ for(const k in KIDS)if(!all[k]){delete KIDS[k];delete data[k];const i=team.ids.indexOf(k);if(i>=0)team.ids.splice(i,1)}
+ for(const k of Object.keys(all)){const r=all[k];KIDS[k]=makeKid(r.n,r.age,r.w);
+  let best=readKid(r.age,r.p);const mine=store.get(slot(k));
+  if(mine){const m=readKid(r.age,mine);if(m.v>best.v){best=m;data[k]=best;save(k,true)}}
+  data[k]=best;store.set(slot(k),JSON.stringify(best))}
+}
+/* scores go to this device at once, and to the account a moment later */
+function save(k,same){if(!KIDS[k]||KIDS[k].guest)return;if(!same)data[k].v++;store.set(slot(k),JSON.stringify(data[k]));clearTimeout(waiting[k]);waiting[k]=setTimeout(()=>send(k),1200)}
+async function send(k){clearTimeout(waiting[k]);delete waiting[k];if(!data[k]||!me)return;
+ try{await FB.update('kids/'+me.uid+'/'+k,{v:data[k].v,p:JSON.stringify(data[k])});saveNote='Scores saved to your account'}
+ catch(e){saveNote='Could not save to your account just now. Scores are safe on this device.'}}
+const flush=()=>Promise.all(Object.keys(waiting).map(send));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else if(me&&screen==='home')freshen().then(gone=>gone||loadKids()).then(()=>{if(screen==='home')home()}).catch(()=>{})});
+const count=p=>FB.inc('stats/'+today()+'/'+p).catch(()=>{});
+
+function wait(text){show('wait');put(app,el('h1','','Star School'),put(el('div','card'),el('div','big','🌟'),el('div','',text||'Loading...')))}
+async function start(){
+ if(!window.STAR_CONFIG){wait('Star School is not open yet. Please come back soon.');return}
+ wait();if(location.search)history.replaceState(null,'',location.pathname);
+ if(await freshen())return;
+ FB.init(window.STAR_CONFIG);
+ let seen;try{seen=sessionStorage.getItem('ss-seen');sessionStorage.setItem('ss-seen','1')}catch(e){}
+ if(!seen)count('opens');
+ listen();
+}
+function form(on){const f=el('form','card');f.onsubmit=e=>{e.preventDefault();on()};return f}
+function listen(){
+ FB.onUser(u=>{if(u)enter(u);else{me=null;isAdmin=false;pinHash=null;for(const k in KIDS){delete KIDS[k];delete data[k]}team.ids=[];login()}})}
+const privacyLink=()=>{const a=el('a','plink','Privacy: what we keep and why');a.href='privacy.html';return a};
+function login(note){
+ show('login');const m=el('div','',note||'');m.setAttribute('role','alert');
+ const b=el('button','start','Continue with Google',async()=>{m.textContent='';try{await FB.login()}catch(e){
+  const c=e&&e.code||'';m.textContent=/closed|cancelled/.test(c)?'Sign-in was closed. Tap the button to try again.':/blocked/.test(c)?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':'Sign-in did not work. Check your internet and try again.'}});
+ put(app,el('h1','','Star School'),put(el('div','card'),el('div','big','👋'),el('h2','','Grown-ups, sign in'),el('div','','Use your Gmail. If you are new, this makes your account.'),b,m,
+  el('div','note','Only your Gmail and your children’s nicknames, ages and scores are stored, by Google, so the questions suit them and their progress can be tracked 🙂'),el('div','note','🔑 The parents’ area is locked with your own PIN.'),privacyLink()));
+}
+async function enter(u){
+ me=u;wait('Getting your children...');
+ try{
+  const mine=await FB.get('users/'+u.uid);
+  /* no names or emails go in the database. Older rules insisted on them, so fall back until the new rules are in */
+  const at='users/'+u.uid;
+  try{await FB.update(at,mine?{last:FB.NOW,email:null,name:null}:{created:FB.NOW,last:FB.NOW,kids:0})}
+  catch(e){if(!denied(e))throw e;if(mine)await FB.update(at,{last:FB.NOW});
+  else await FB.set(at,{email:u.email,name:(u.displayName||'').slice(0,100),created:FB.NOW,last:FB.NOW,kids:0})}
+  await loadPin();
+  await loadKids();
+  FB.set('stats/'+today()+'/who/'+u.uid,true).catch(()=>{});
+  isAdmin=await FB.get('isadmin').then(()=>true,()=>false);
+  const go=()=>Object.keys(KIDS).length?home():kidForm();
+  !mine&&!pinHash?setPin(go):go();
+ }catch(e){show('oops');put(app,el('h1','','Star School'),put(el('div','card'),el('div','',denied(e)?'This account could not be opened.':'Could not connect. Check your internet.'),el('button','','Try again',()=>enter(u)),el('button','','Sign out',leave)))}
+}
+async function leave(){await flush();if(!/^Could not/.test(saveNote))for(const k in KIDS)store.del(slot(k));await FB.logout()}
+
+/* ---------- parent settings ---------- */
+function kidForm(k){
+ const old=k&&KIDS[k];show('kid');let age=old?old.age:0,w=old?old.world:Object.keys(WORLDS)[Object.keys(KIDS).length%4],busy=false;
+ const name=el('input');name.id='kid-name';name.maxLength=20;name.value=old?old.name:'';name.placeholder='Nickname';name.setAttribute('aria-label','Child’s nickname');name.autocomplete='off';
+ const ages=el('div','ages'),worlds=el('div','ages'),m=el('div','');m.setAttribute('role','alert');
+ const mark=(box,b)=>[...box.children].forEach(x=>{x.classList.toggle('picked',x===b);x.setAttribute('aria-pressed',x===b)});
+ for(let n=3;n<=12;n++){const b=el('button','',String(n),()=>{age=n;mark(ages,b)});b.type='button';ages.append(b);if(n===age)mark(ages,b)}
+ for(const x in WORLDS){const b=el('button','',WORLDS[x].face+' '+WORLDS[x].title,()=>{w=x;mark(worlds,b)});b.type='button';worlds.append(b);if(x===w)mark(worlds,b)}
+ const go=el('button','start',old?'Save':'Add child');go.type='submit';
+ const f=form(async()=>{
+  const n=name.value.trim();if(!n||!age){m.textContent='Type a nickname and tap an age first.';return}if(busy)return;busy=true;go.disabled=true;
+  const id=k||'k'+Date.now().toString(36)+rnd(1296).toString(36);
+  const d=old?data[k]:blank(age);if(old&&old.age!==age){d.at=startAt(age);if(d.draw)d.draw.l=drawStart(age)}d.v++;
+  try{await FB.update('kids/'+me.uid+'/'+id,{n,age,w,v:d.v,p:JSON.stringify(d)});
+   KIDS[id]=makeKid(n,age,w);data[id]=d;store.set(slot(id),JSON.stringify(d));tally();old?parents(n+' has been updated.'):home()}
+  catch(e){busy=false;go.disabled=false;m.textContent='That did not save. Check your internet and try again.'}});
+ put(app,Object.keys(KIDS).length?el('button','','⬅ Back',()=>old?parents():home()):null,el('h1','',old?'Change '+old.name:Object.keys(KIDS).length?'Add a child':'Add your first child'),
+  put(f,name,el('div','note','A nickname is all we need. Please leave out surnames.'),el('h3','','How old are they?'),ages,el('div','note','Age sets the questions. You can make them easier or harder later.'),el('h3','','Pick a world'),worlds,m,go));
+}
+/* scores from another copy of the game are added to what is here, once per code */
+const rung=(s,a)=>{let n=a.l;for(let b=0;b<a.b;b++)n+=SETS[b][s].length;return n};
+function readCode(text){
+ const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.replace(/\s+/g,'').replace(/^SS1\./,'')),c=>c.charCodeAt(0))));
+ if(!x||!x.id||!Number.isInteger(x.stars)||x.stars<0)throw new Error('bad code');return x}
+function addScores(d,x){
+ const out=JSON.parse(JSON.stringify(d)),num=n=>Number(n)||0;out.stars+=x.stars;out.v++;out.imported=[...(d.imported||[]),x.id];if(x.icon)out.icon=x.icon;if(d.stars<PER)delete out.book;
+ for(const t in x.days||{}){const a=out.days[t]||(out.days[t]={s:0,q:0,f:0});for(const f of 'sqf')a[f]=num(a[f])+num(x.days[t][f])}
+ for(const t in x.levels||{}){const a=out.levels[t]||(out.levels[t]={rounds:0,q:0,f:0,best:0}),y=x.levels[t];for(const f of ['rounds','q','f'])a[f]+=num(y[f]);a.best=Math.max(a.best,num(y.best))}
+ for(const t in x.tricky||{})out.tricky[t]=Math.max(num(out.tricky[t]),num(x.tricky[t]));
+ for(const t in x.at||{})if(SETS[x.at[t].b]?.[t]?.[x.at[t].l]&&rung(t,x.at[t])>rung(t,out.at[t]))out.at[t]=x.at[t];
+ return out}
+function importForm(k){
+ show('import');const i=el('input'),m=el('div','');m.setAttribute('role','alert');i.id='score-code';i.autocomplete='off';i.placeholder='Paste the code here';i.setAttribute('aria-label','Score code');
+ const go=el('button','start','Add these scores');go.type='submit';
+ const f=form(async()=>{let x;m.textContent='';try{x=readCode(i.value)}catch(e){m.textContent='That code does not work. Copy the whole code and try again.';return}
+  if((data[k].imported||[]).includes(x.id)){m.textContent='These scores have already been added.';return}
+  if(x.name&&x.name!==KIDS[k].name.trim().toLowerCase()&&go.textContent!=='Add them anyway'){m.textContent='This code was made for a different name. Check you have picked the right child.';go.textContent='Add them anyway';return}
+  go.disabled=true;const d=addScores(data[k],x),w=WORLDS[x.world]?x.world:KIDS[k].world;
+  try{await FB.update('kids/'+me.uid+'/'+k,{w,v:d.v,p:JSON.stringify(d)});clearTimeout(waiting[k]);delete waiting[k];
+   data[k]=d;KIDS[k]=makeKid(KIDS[k].name,KIDS[k].age,w);store.set(slot(k),JSON.stringify(d));parents('Added '+x.stars+' stars for '+KIDS[k].name+'.')}
+  catch(e){go.disabled=false;m.textContent='That did not save. Check your internet and try again.'}});
+ put(app,el('button','','⬅ Back',()=>parents()),el('h1','','Import scores'),put(f,el('div','','Add '+KIDS[k].name+'’s scores from another copy of Star School.'),i,m,go));
+}
+const tally=()=>FB.update('users/'+me.uid,{kids:Object.keys(KIDS).length}).catch(()=>{});
+function sure(label,warning,act){let armed=false;const b=el('button','',label,()=>{if(!armed){armed=true;b.classList.add('wrong');b.textContent=warning;return}b.disabled=true;act()});return b}
+/* ---------- the parents' PIN. Only a scrambled copy is saved ---------- */
+let pinHash=null;const pinSlot=()=>'ss-pin-'+me.uid;
+async function scramble(pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('star-school:'+me.uid+':'+pin));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function loadPin(){
+ let far=null;try{far=await FB.get('pins/'+me.uid)}catch(e){if(!denied(e))throw e}
+ const near=store.get(pinSlot());pinHash=far||near||null;
+ if(far)store.set(pinSlot(),far);else if(near)FB.set('pins/'+me.uid,near).catch(()=>{})}
+function pinPad(title,text,done,back,extra){
+ show('pin');let v='',busy=false;const dots=el('div','slots pin'),m=el('div','msg'),pad=el('div','pad');m.setAttribute('role','alert');pad.style.setProperty('--n',3);
+ const draw=()=>{dots.replaceChildren(...[0,1,2,3].map(i=>el('div','slot',v[i]?'●':'')));dots.setAttribute('aria-label',v.length+' of 4 numbers typed')};
+ const type=n=>{if(busy||v.length>3)return;v+=n;draw();if(v.length===4){busy=true;setTimeout(async()=>{const x=v,say2=t=>{v='';busy=false;m.textContent=t;draw()};await done(x,say2)},180)}};
+ [...'123456789'].forEach(n=>pad.append(el('button','',n,()=>type(n))));
+ const rub=el('button','','⌫',()=>{if(!busy){v=v.slice(0,-1);draw()}});rub.setAttribute('aria-label','Rub out');pad.append(el('span'),el('button','','0',()=>type('0')),rub);draw();
+ put(app,back?el('button','','⬅ Back',back):null,el('h1','',title),put(el('div','card'),el('div','big','🔑'),el('div','',text),dots),m,pad,extra)}
+function setPin(then,note){
+ pinPad('Choose a PIN',note||'Pick 4 numbers for the parents’ area. Keep them secret from the kids!',(a,again)=>{
+  if(/^(\d)\1{3}$/.test(a)||'0123456789'.includes(a)||'9876543210'.includes(a))return again('That one is easy to guess. Try another.');
+  pinPad('Type it again','Just to make sure.',async b=>{
+   if(a!==b)return setPin(then,'Those did not match. Choose a PIN again.');
+   pinHash=await scramble(a);store.set(pinSlot(),pinHash);store.del('ss-tries');try{await FB.set('pins/'+me.uid,pinHash)}catch(e){}then()},()=>setPin(then))})}
+/* five wrong goes, then a minute's wait */
+const tries=()=>{let t;try{t=JSON.parse(store.get('ss-tries'))}catch(e){}return t&&typeof t==='object'?t:{n:0,at:0}};
+const locked=()=>{const t=tries(),left=t.at+6e4-Date.now();return t.n>=5&&left>0?Math.ceil(left/1000):0};
+function gate(note){
+ if(!pinHash)return sumGate(()=>setPin(()=>parents()),'First, a sum. Then you can choose a PIN.');
+ pinPad('Grown-ups only',typeof note==='string'?note:'Type your PIN',async(x,again)=>{
+  const w=locked();if(w)return again('Too many tries. Wait '+w+' seconds.');
+  if(await scramble(x)===pinHash){store.del('ss-tries');return parents()}
+  const t=tries(),n=(t.n>=5?0:t.n)+1;store.set('ss-tries',JSON.stringify({n,at:Date.now()}));again(n>=5?'Too many tries. Wait a minute.':'That is not right. Try again.')},home,
+  el('button','','Forgot your PIN?',()=>sumGate(()=>{FB.confirm().then(()=>setPin(()=>parents()),()=>gate('Google could not check it was you. Type your PIN'))},'Answer this, then sign in with Google to choose a new PIN.')))}
+/* take this account's random ID out of the daily visit counts too */
+async function forget(){const mine=await FB.get('users/'+me.uid),gone={},end=Date.now()+864e5;
+ for(let t=Math.max((mine&&mine.created||end)-864e5,end-864e5*1500);t<=end;t+=864e5)gone[dayKey(new Date(t))+'/who/'+me.uid]=null;
+ try{await FB.update('stats',gone)}catch(e){if(!denied(e))throw e}}
+function parents(note){
+ show('parents');put(app,el('button','','⬅ Done',home),el('h1','','Parent settings'));
+ if(note){const m=el('div','msg',note);m.setAttribute('role','status');app.append(m)}
+ if(isAdmin)app.append(el('button','','📊 Site admin',siteAdmin));
+ for(const k in KIDS){const d=data[k],K=KIDS[k],c=put(el('div','card'),el('h2','',face(k)+' '+K.name+', '+K.age),el('div','',d.stars+' stars'));
+  const more=el('details');more.append(el('summary','','Science, time, money and more'));
+  for(const s in TITLE){const box=el('div','level-set');
+   const draw=()=>{const {b,l}=d.at[s];lab.textContent=titleOf(k,s);sub.textContent=SETS[b][s][l][0]+' (level '+(l+1)+', '+BANDS[b]+')';
+    easy.disabled=!b&&!l;hard.disabled=b===2&&l===SETS[2][s].length-1};
+   const move=n=>{if(step(k,s,n)){save(k);draw()}};
+   const lab=el('b'),sub=el('div','small'),easy=el('button','','Easier',()=>move(-1)),hard=el('button','','Harder',()=>move(1));
+   easy.setAttribute('aria-label','Make '+TITLE[s]+' easier for '+K.name);hard.setAttribute('aria-label','Make '+TITLE[s]+' harder for '+K.name);
+   sub.setAttribute('aria-live','polite');draw();(CORE.includes(s)?c:more).append(put(box,lab,sub,put(el('div','two'),easy,hard)))}
+  {const D=drawOf(k),box=el('div','level-set'),sub=el('div','small'),easy=el('button','','Easier',()=>move(-1)),hard=el('button','','Harder',()=>move(1));
+   const draw=()=>{sub.textContent=ART[D.l][0]+' (level '+(D.l+1)+' of '+ART.length+')';easy.disabled=!D.l;hard.disabled=D.l===ART.length-1},move=n=>{D.l+=n;save(k);draw()};
+   easy.setAttribute('aria-label','Make drawing easier for '+K.name);hard.setAttribute('aria-label','Make drawing harder for '+K.name);draw();c.append(put(box,el('b','','Drawing'),sub,put(el('div','two'),easy,hard)),more)}
+  put(c,el('button','','Set to match age '+K.age,()=>{d.at=startAt(K.age);drawOf(k).l=drawStart(K.age);save(k);parents(K.name+' is back to the usual level for age '+K.age+'.')}),
+   el('button','','📈 See record',()=>record(k)),el('button','','✏️ Change nickname, age or world',()=>kidForm(k)),el('button','','📥 Import scores',()=>importForm(k)),
+   sure('Reset scores','Tap again to erase all of '+K.name+'’s stars, stickers and record',()=>{const v=d.v,at=d.at;for(const x in d)delete d[x];Object.assign(d,blank(K.age),{v,at});save(k);parents(K.name+'’s scores have been reset.')}),
+   sure('Remove '+K.name,'Tap again to remove '+K.name+' and all their scores for good',async()=>{try{clearTimeout(waiting[k]);delete waiting[k];await FB.remove('kids/'+me.uid+'/'+k);store.del(slot(k));delete KIDS[k];delete data[k];team.ids=team.ids.filter(x=>x!==k);tally();Object.keys(KIDS).length?parents():kidForm()}catch(e){parents('That did not work. Check your internet and try again.')}}));
+  app.append(c)}
+ put(app,el('button','','➕ Add a child',()=>kidForm()),put(el('div','card'),el('h3','','Your account'),el('div','',me.email||''),privacyLink(),el('button','','🔑 Change my PIN',()=>setPin(()=>parents('Your PIN has been changed.'))),el('button','','Sign out',leave),
+  sure('Delete my account','Tap again to delete your account, your children and all their scores for good',async()=>{
+   try{await FB.confirm();for(const k in KIDS){clearTimeout(waiting[k]);delete waiting[k];store.del(slot(k))}await forget();await FB.remove('pins/'+me.uid).catch(e=>{if(!denied(e))throw e});store.del(pinSlot());pinHash=null;await FB.remove('kids/'+me.uid);await FB.remove('users/'+me.uid);await FB.erase()}catch(e){parents('Your account was not fully deleted. Please try again.')}})));
+ app.append(el('div','note','Moving stickers are Noto Animated Emoji by Google, used under CC BY 4.0. Flags are from flag-icons, under the MIT licence.'));
+}
+
+/* ---------- site admin: the database only answers these for the admin's Gmail ---------- */
+async function siteAdmin(){
+ show('site');put(app,el('button','','⬅ Back',()=>parents()),el('h1','','Site admin'));const box=el('div','msg','Loading...');app.append(box);
+ let users,stats;try{[users,stats]=await Promise.all([FB.get('users'),FB.get('stats')])}catch(e){box.textContent='Could not load this. Check your internet and try again.';return}
+ if(screen!=='site')return;box.remove();users=Object.values(users||{});stats=stats||{};
+ const days=[...Array(30)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-29+i);const x=stats[dayKey(t)]||{};return{n:t.getDate(),o:x.opens||0,g:x.games||0,w:Object.keys(x.who||{})}});
+ const sum=(n,f)=>days.slice(-n).reduce((a,d)=>a+f(d),0),fam=n=>new Set(days.slice(-n).flatMap(d=>d.w)).size;
+ const t=el('table'),row=(cells,tag)=>t.append(put(el('tr'),...cells.map(v=>el(tag||'td','',v))));
+ row(['','Today','7 days','30 days'],'th');row(['Site visits',...[1,7,30].map(n=>sum(n,d=>d.o))]);row(['Accounts that signed in',...[1,7,30].map(fam)]);row(['Games finished',...[1,7,30].map(n=>sum(n,d=>d.g))]);
+ const last=days.slice(-14),max=Math.max(5,...last.map(d=>d.o)),chart=el('div','chart');
+ last.forEach(d=>{const bar=el('div');bar.style.height=d.o/max*100+'px';chart.append(put(el('div','col'),el('span','',d.o||''),bar,el('span','',d.n)))});
+ const when=x=>x?new Date(x).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+ const list=put(el('div','card'),el('h3','','Families ('+users.length+')'));
+ users.sort((a,b)=>(a.created||0)-(b.created||0)).map((u,i)=>[u,i+1]).reverse().forEach(([u,i])=>list.append(put(el('div','person'),el('b','','Family '+i),el('div','small','Joined '+when(u.created)+' · Last here '+when(u.last)+' · '+(u.kids||0)+(u.kids===1?' child':' children')))));
+ const log=put(el('div','card'),el('h3','','Versions'),el('div','','You are on version '+VERSION));
+ RELEASES.forEach(([v,when,what])=>log.append(put(el('div','person'),el('b','','Version '+v),el('div','',what),el('div','small',when))));
+ put(app,put(el('div','card'),t),put(el('div','card'),el('h3','','Site visits, last 2 weeks'),chart),list,log,el('div','note','Names, ages, scores and email addresses are private to each family, so they are not shown here.'));
+}
+/* sound */
+let quiet=false,ac=null;
+function say(t,lang){if(!quiet&&window.Voice){window.Voice.say(t);return}if(quiet||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang||'en-GB';u.rate=lang?.75:.85;speechSynthesis.speak(u)}
+function tone(list){if(quiet)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();list.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch(e){}}
+
+const app=document.getElementById('app');
+const ICONS='🦖 🦕 🐉 🦄 🐶 🐱 🐰 🦊 🐼 🐯 🦁 🐸 🐵 🐨 🐧 🦋 🐬 🦈 🤖 🚀 👑 🌈 ⭐ 💎 🧱 🎤 💃 🕺 ⚽ 🎀'.split(' ');
+const face=k=>data[k].icon&&ICONS.includes(data[k].icon)?data[k].icon:KIDS[k].face;
+function avatar(k){const a=el('span','av',face(k));a.style.setProperty('--c',KIDS[k].c);return a}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ for(let i=0;i<30;i++){const c=el('div','fall');c.style.left=rnd(100)+'vw';c.style.background=pick(['#ffd23f','#ff5c8a','#35aaf0','#3ccc80','#9d7bf5']);c.style.animationDelay=rnd(40)/100+'s';document.body.append(c);setTimeout(()=>c.remove(),2100)}}
+function icons(k){
+ show('icons');document.body.dataset.world=KIDS[k].world;const g=el('div','icons');
+ ICONS.forEach(i=>g.append(el('button',i===face(k)?'sel':'',i,()=>{data[k].icon=i;save(k);tone([659,880]);hub(k)})));
+ put(app,topbar(k,()=>hub(k)),el('h1','','Pick your picture'),put(el('div','card'),avatar(k),g));
+}
+function el(tag,cls,text,on){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(on)e.onclick=on;return e}
+const put=(p,...c)=>{p.append(...c.filter(Boolean));return p};
+let screen='home',timer=null;
+function show(name){screen=name;delete document.body.dataset.world;clearTimeout(timer);app.replaceChildren();scrollTo(0,0)}
+
+function home(){
+ show('home');
+ const two=el('div','two');
+ for(const k in KIDS){const c=KIDS[k],b=el('button','kid',null,()=>{say('Hello '+c.name);hub(k)});b.style.setProperty('--c',c.c);
+  put(b,avatar(k),el('b','',c.name),el('span','','⭐ '+data[k].stars));two.append(b)}
+ put(app,el('h1','','Star School'),el('h2','','Who is playing?'),two,el('button','','👫 Take turns',setup),
+  el('button','',quiet?'🔇 Sound is off':'🔊 Sound is on',()=>{quiet=!quiet;home()}),el('button','','🔒 Parent settings',gate),el('div','note',saveNote));
+}
+function topbar(k,back){document.body.dataset.world=KIDS[k].world;return put(el('div','bar'),el('button','','⬅ Back',back),el('span','pill',face(k)+' ⭐ '+data[k].stars))}
+
+function hub(k){
+ show('hub');
+ put(app,topbar(k,home),el('h1','',KIDS[k].name+"'s games"));
+ const two=tiles(k);
+ const st=albumCard(k);
+ const me=put(el('div','card'),avatar(k),el('button','','🎨 Change my picture',()=>icons(k)));
+ put(app,me,two,st,el('button','','📈 My record',()=>record(k)));
+}
+
+function levels(k,s){
+ show('levels');const d=data[k],list=el('div','levels');
+ levelsOf(k,s).forEach(([t,sub],i)=>{const open=i<=d.at[s].l,best=d.levels[levelKey(k,s,i)]?.best;
+  const b=el('button','level',null,()=>levelsOf(k,s)[i][3]?learn(k,s,i):play(k,s,i));b.disabled=!open;
+  const sp=put(el('span'),el('b','',t),el('small','',open?sub+(best!=null?' · best '+best+'/'+ROUND:''):'Get '+PASS+' right first time on level '+i));
+  put(b,el('i','',open?i+1:'🔒'),sp,open&&el('em','',[4,6,8].map(x=>best>=x?'★':'☆').join('')));list.append(b)});
+ put(app,topbar(k,()=>upFrom(k,s)),el('h1','',titleOf(k,s)),list);
+}
+
+/* ---------- stickers: 24 to an album, finished albums are kept, then a new one starts ---------- */
+/* how albums were filled up to version 1.8, kept only so that nobody's earned stickers ever change */
+const BEFORE={space:'🚀 🛸 👽 👾 🤖 🌍 🌕 🌙 ⭐ 🌟 ☄️ 🪐 🌞 🌌 🔭 🛰️ 👩‍🚀 👨‍🚀 🌠 ⚡ 🔥 🌈 🏆 👑',wheels:'🚗 🚕 🚌 🚑 🚒 🚓 🚜 🚚 🏎️ 🏍️ 🚲 🛴 🚂 🚁 ✈️ ⛵ 🚤 🚢 🛶 🎈 🚠 🚀 🏆 👑',
+ treats:'🍎 🍌 🍉 🍓 🍒 🍍 🥝 🍇 🍕 🍔 🌮 🥨 🧇 🥞 🍟 🍿 🍩 🍪 🧁 🍦 🍭 🍫 🎂 👑',party:'🎈 🎉 🎊 🎁 🪅 🎂 🎵 🎸 🥁 🎺 🎷 🎹 🎤 🎨 🎭 🎪 🎡 🎢 🎠 🎯 🎳 🎮 🏆 👑',
+ sports:'⚽ 🏀 🏈 🎾 🏐 🏉 🏓 🏸 🥊 🥋 ⛸️ 🛹 🛼 🏹 🎣 🥏 ⛳ 🏊 🚴 🧗 🤸 🏅 🏆 👑',farm:'🐮 🐷 🐔 🐴 🐑 🐐 🐓 🦃 🦆 🦢 🐕 🐈 🐇 🐁 🦙 🐂 🐝 🦊 🦡 🦔 🦉 🐿️ 🏆 👑'};
+const OLD_ORDER=[...Object.keys(BEFORE),...Object.keys(WORLDS)];for(const s in BEFORE)BEFORE[s]=BEFORE[s].split(' ');for(const w in WORLDS)BEFORE[w]=WORLDS[w].stickers;
+const ALBUMS={space:['Space','🚀 🛸 👽 👾 🤖 🌍 🌕 🌙 ⭐ 🌟 ☄️ 🪐 🌞 🌌 🔭 🛰️ 👩‍🚀 👨‍🚀 🌠 🌗 🌑 🌎 ✨ 💫'],
+ wheels:['Things that go','🚗 🚕 🚌 🚑 🚒 🚓 🚜 🚚 🏎️ 🏍️ 🚲 🛴 🚂 🚁 ✈️ ⛵ 🚤 🚢 🛶 🚎 🚠 🚀 🛵 🚆'],
+ treats:['Yummy treats','🍎 🍌 🍉 🍓 🍒 🍍 🥝 🍇 🍕 🍔 🌮 🥨 🧇 🥞 🍟 🍿 🍩 🍪 🧁 🍦 🍭 🍫 🎂 🍬'],
+ party:['Party time','🎈 🎉 🎊 🎁 🪅 🎂 🎵 🎸 🥁 🎺 🎷 🎹 🎤 🎨 🎭 🎪 🎡 🎢 🎠 🎯 🎳 🎮 🥳 💃'],
+ sports:['Sports','⚽ 🏀 🏈 🎾 🏐 🏉 🏓 🏸 🥊 🥋 ⛸️ 🛹 🛼 🏹 🎣 🥏 ⛳ 🏊 🚴 🧗 🤸 🏅 🏆 🥇'],
+ farm:['Farm and woods','🐮 🐷 🐔 🐴 🐑 🐐 🐓 🦃 🦆 🦢 🐕 🐈 🐇 🐁 🦙 🐂 🐝 🦊 🦡 🦔 🦉 🐿️ 🐏 🌾'],
+ animals:['Animals','🦊 🐬 🐙 🐠 🐢 🦋 🦉 🐼 🐨 🦩 🦁 🐯 🐘 🦒 🦓 🐵 🐧 🦘 🐫 🦛 🦏 🐻 🐺 🦜'],
+ ocean:['Ocean','🐠 🐙 🐢 🦀 🐬 🐳 🦈 🐡 🦑 🦐 🦞 🐚 🌊 🦭 🐧 🐟 ⛵ 🚢 ⚓ 🤿 🧜‍♀️ 🏝️ 🦪 🐋'],
+ magic:['Magic','🦄 🌈 ✨ 🧚 🧜‍♀️ 🪄 🔮 👸 🤴 🏰 🐉 🧙 🌟 💖 💎 🎀 👑 🦋 🌸 🍄 🧞 🌙 ⭐ 🪩'],
+ meadow:['Meadow','🦋 🌸 🌻 🌷 🐝 🐞 🐇 🦔 🦉 🐿️ 🦌 🐦 🍓 🍒 🌈 🌳 🍄 🐌 🐛 🍂 🌼 🐸 🌿 🍀'],
+ dino:['Dino adventure','🥚 🦖 🦕 🧱 ⛏️ 💎 🦴 🌋 🐊 🐢 🦎 🐍 🦈 🐳 🦁 🐯 🐺 🦅 🐉 🏰 🗺️ 🚀 🏆 👑'],
+ fav:['Favourite things','🦄 🌈 🎤 💃 🎵 🎀 🐰 🐱 🐶 🦋 🐬 🐼 🐨 🦊 🦩 🦢 🐧 🌸 🎧 🥁 🌟 💖 🏆 👑']};
+for(const a in ALBUMS)ALBUMS[a]={title:ALBUMS[a][0],list:ALBUMS[a][1].split(' ')};
+const ALBUM=24,ORDER=Object.keys(ALBUMS).filter(x=>x!=='fav'),FIRST={dino:'dino',rainbow:'magic',ocean:'ocean',meadow:'meadow'};
+const fill=(b,need,order)=>{while(b.length<need){const r=b.length%order.length,round=b.slice(b.length-r);b.push(order.find(x=>!round.includes(x)))}return b};
+/* which albums this child has, in order; the last one is being filled. d.got is every sticker they have won, and is only ever added to */
+function bookOf(k){
+ const d=data[k],n=Math.floor(d.stars/PER),need=Math.floor(n/ALBUM)+1;
+ if(!Array.isArray(d.got)){
+  let b=(Array.isArray(d.book)?d.book:[]).filter(x=>BEFORE[x]);if(!b.length)b=[KIDS[k].world];fill(b,need,OLD_ORDER);
+  d.got=Array.from({length:n},(_,i)=>BEFORE[b[Math.floor(i/ALBUM)]][i%ALBUM]);
+  /* albums already started keep their stickers under a name that fits them */
+  d.book=b.map((x,i)=>n>i*ALBUM?({ocean:'animals',rainbow:'fav'}[x]||x):FIRST[x]||x)}
+ let b=(Array.isArray(d.book)?d.book:[]).filter(x=>ALBUMS[x]);if(!b.length)b=[FIRST[KIDS[k].world]];d.book=fill(b,need,ORDER);
+ while(d.got.length<n){const a=Math.floor(d.got.length/ALBUM),mine=d.got.slice(a*ALBUM);d.got.push(ALBUMS[b[a]].list.find(x=>!mine.includes(x)))}
+ return b}
+const stickerAt=(k,i)=>{bookOf(k);return data[k].got[i]},pageOf=(k,a)=>{bookOf(k);return data[k].got.slice(a*ALBUM,(a+1)*ALBUM)};
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* a moving picture where Google has one, otherwise the emoji itself bounces about */
+function moving(e){
+ const box=el('div','mover m'+[...e].reduce((a,c)=>a+c.codePointAt(0),0)%4),plain=el('span','',e);box.append(plain);
+ if(!calm()){const i=new Image();i.alt='';i.onload=()=>{box.classList.add('film');plain.replaceWith(i)};i.src='https://fonts.gstatic.com/s/e/notoemoji/latest/'+[...e].map(c=>c.codePointAt(0).toString(16)).join('_')+'/512.webp'}
+ return box}
+function overlay(){const o=el('div','fan');o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o);return o}
+function sparks(o){if(calm())return;for(let i=0;i<26;i++){const s=el('span','spark',pick(['⭐','✨','🌟','💛']));const a=Math.random()*6.283,r=140+rnd(230);s.style.setProperty('--x',Math.cos(a)*r+'px');s.style.setProperty('--y',Math.sin(a)*r+'px');s.style.animationDelay=.35+Math.random()*.7+'s';o.append(s)}}
+/* the big moment */
+function fanfare(k,i,then){
+ const e=stickerAt(k,i),n=i%ALBUM+1,o=overlay(),m=moving(e);m.classList.add('arrive');
+ tone([392,523,659,784,1047,784,1047,1319]);say('You got a new sticker!');confetti();setTimeout(confetti,900);sparks(o);
+ const b=el('button','start',n===ALBUM?'Finish my album!':'Stick it in!',()=>{b.disabled=true;m.classList.add('stick');tone([880,1175]);
+  setTimeout(()=>{o.remove();n===ALBUM?finished(k,(i+1)/ALBUM-1,then):then()},calm()?0:550)});
+ put(o,el('div','rays'),el('h1','','New sticker!'),m,el('div','fan-note',ALBUMS[bookOf(k)[Math.floor(i/ALBUM)]].title+' album: '+n+' of '+ALBUM),b);b.focus({preventScroll:true});
+}
+function finished(k,a,then){
+ const o=overlay(),row=el('div','parade');pageOf(k,a).forEach((x,i)=>{const s=el('span','',x);s.style.animationDelay=i*.09+'s';row.append(s)});
+ tone([523,659,784,1047,784,1047,1319,1568]);say('Wow! You finished your sticker album! Now choose a new one.');confetti();setTimeout(confetti,800);setTimeout(confetti,1700);
+ const c=el('div','choose');const left=ORDER.filter(x=>!bookOf(k).slice(0,a+1).includes(x)),offer=(left.length?left:ORDER).slice(0,6);
+ offer.forEach(x=>c.append(el('button','',ALBUMS[x].list[0]+' '+ALBUMS[x].title,()=>{data[k].book=[...bookOf(k).slice(0,a+1),x];save(k);o.remove();then()})));
+ put(o,el('div','rays'),el('h1','','Album finished! 🏆'),row,el('h2','','Pick your next album'),c);
+}
+function bigSticker(e){const o=overlay(),b=el('button','start','Close',()=>o.remove());o.onclick=x=>{if(x.target===o)o.remove()};put(o,moving(e),b);tone([659,988]);b.focus({preventScroll:true})}
+function grid(mine){const g=el('div','album');Array.from({length:ALBUM},(_,i)=>mine[i]).forEach(x=>{if(x){const b=el('button','stk',x,()=>bigSticker(x));b.setAttribute('aria-label','Look at sticker '+x);g.append(b)}else g.append(el('span','no','?'))});return g}
+function albumCard(k){
+ const d=data[k],n=Math.floor(d.stars/PER),book=bookOf(k),a=Math.floor(n/ALBUM),have=n%ALBUM,A=ALBUMS[book[a]],c=el('div','card'),meter=el('div','meter'),fill=el('b');
+ fill.style.width=(d.stars%PER)/PER*100+'%';meter.append(fill);
+ return put(c,el('h3','','My '+A.title+' album'),el('div','small',have+' of '+ALBUM+' stickers'),grid(pageOf(k,a)),meter,el('div','',(PER-d.stars%PER)+' more stars for a new sticker'),
+  a?el('button','','📚 My finished albums ('+a+')',()=>albums(k)):null)}
+function albums(k){
+ show('albums');const n=Math.floor(data[k].stars/PER),book=bookOf(k),done=Math.floor(n/ALBUM);
+ put(app,topbar(k,()=>hub(k)),el('h1','','My albums'),el('h2','','Tap a sticker to see it move'));
+ for(let i=done-1;i>=0;i--)app.append(put(el('div','card gold'),el('h3','','🏆 '+ALBUMS[book[i]].title),grid(pageOf(k,i))));
+}
+/* stars from anywhere; returns the number of a new sticker, or -1 */
+function earn(k,pts){const d=data[k],was=Math.floor(d.stars/PER);d.stars+=pts;const day=d.days[today()]||(d.days[today()]={s:0,q:0,f:0});day.s+=pts;return Math.floor(d.stars/PER)>was?was:-1}
+/* ---------- drawing: pictures are lines on a 300 x 300 page, one step at a time ---------- */
+const O=(x,y,r,s=r)=>`M${x-r} ${y}a${r} ${s} 0 1 1 ${2*r} 0a${r} ${s} 0 1 1 ${-2*r} 0`;
+const ART=[
+ ['First shapes','Ages 3 and up',[
+  ['smiley','Smiley face',['A big circle',O(150,150,110)],['Two little eyes',O(110,120,11)+O(190,120,11)],['A happy smile','M90 175Q150 245 210 175']],
+  ['heart','Love heart',['Up, round and down one side','M150 250C50 180 35 110 80 72C115 48 145 75 150 108'],['Now the other side','M150 108C155 75 185 48 220 72C265 110 250 180 150 250']],
+  ['star','Star',['Up and down, like a mountain','M86 240L150 45L214 240'],['Up to the left','M214 240L45 118'],['Straight across','M45 118L255 118'],['Back to the start','M255 118L86 240']],
+  ['sun','Sunshine',['A round sun',O(150,150,58)],['Lines all around','M150 78V38M150 222V262M78 150H38M222 150H262M99 99L70 70M201 99L230 70M99 201L70 230M201 201L230 230'],['A sunny face',O(130,140,6)+O(170,140,6)+'M125 165Q150 188 175 165']],
+  ['balloon','Balloon',['A big egg shape',O(150,112,72,86)],['A little triangle','M150 198L137 218H163Z'],['A wiggly string','M150 218Q122 240 150 258T150 294']]]],
+ ['Easy pictures','Ages 5 and up',[
+  ['flower','Flower',['A circle in the middle',O(150,105,24)],['Five round petals',O(150,54,27)+O(199,89,27)+O(180,147,27)+O(120,147,27)+O(101,89,27)],['A long stem','M150 176V288'],['Two leaves','M150 250Q185 205 222 222Q200 258 150 250M150 262Q115 217 78 234Q100 270 150 262']],
+  ['house','House',['A big square','M70 140H230V275H70Z'],['A pointy roof','M48 140L150 48L252 140Z'],['A door','M130 275V205H170V275'],['Two windows','M86 162H118V194H86ZM182 162H214V194H182Z']],
+  ['fish','Fish',['A fat oval',O(135,150,90,58)],['A triangle tail','M222 150L272 102V198Z'],['An eye and a smile',O(88,135,8)+'M55 168Q75 182 92 168'],['Some scales','M130 125Q148 150 130 175M160 122Q180 150 160 178']],
+  ['icecream','Ice cream',['A pointy cone','M92 150L150 288L208 150Z'],['A big scoop on top','M82 150C82 55 218 55 218 150Z'],['A cherry',O(150,64,15)],['Waffle lines','M122 150L170 240M178 150L130 240']],
+  ['rainbow','Rainbow',['A big arch','M32 215A118 118 0 0 1 268 215'],['One inside it','M57 215A93 93 0 0 1 243 215'],['And one more','M82 215A68 68 0 0 1 218 215'],['Fluffy clouds','M22 245C5 220 35 200 50 214C62 192 95 200 92 222C112 226 106 250 90 250H32Q24 250 22 245M208 245C191 220 221 200 236 214C248 192 281 200 278 222C298 226 292 250 276 250H218Q210 250 208 245']]]],
+ ['Animals and things','Ages 7 and up',[
+  ['cat','Cat',['A round head',O(150,165,85)],['Two pointy ears','M80 116L82 45L126 84M220 116L218 45L174 84'],['Eyes',O(118,150,11)+O(182,150,11)],['A nose and mouth','M140 178H160L150 190ZM150 190Q136 212 118 200M150 190Q164 212 182 200'],['Whiskers','M92 180L35 170M92 194L35 202M208 180L265 170M208 194L265 202']],
+  ['butterfly','Butterfly',['A long thin body',O(150,158,11,62)],['Two big top wings','M140 135C105 35 15 55 42 122C52 150 105 160 140 153M160 135C195 35 285 55 258 122C248 150 195 160 160 153'],['Two smaller wings','M140 165C85 162 48 195 75 235C98 262 135 225 143 200M160 165C215 162 252 195 225 235C202 262 165 225 157 200'],['Curly feelers','M146 97Q135 58 112 55M154 97Q165 58 188 55'],['Spots on the wings',O(85,108,13)+O(215,108,13)+O(98,210,9)+O(202,210,9)]],
+  ['car','Car',['The body','M28 200V168Q30 152 50 149L80 145L112 98H195L230 145L256 150Q273 154 273 172V200Z'],['Two wheels',O(88,205,26)+O(214,205,26)],['Windows','M100 143L121 111H148V143ZM158 111H188L212 143H158Z'],['A door handle and a light','M165 160H182'+O(262,168,6)]],
+  ['tree','Apple tree',['A trunk','M128 275Q142 235 130 192M172 275Q158 235 170 192M112 277H188'],['A fluffy top','M130 196C65 206 45 150 88 130C72 78 130 52 152 74C178 42 238 74 214 128C258 150 234 206 170 194'],['Juicy apples',O(110,150,10)+O(150,115,10)+O(190,150,10)+O(150,168,10)]],
+  ['snail','Snail',['A round shell',O(175,148,62)],['A swirl inside','M175 150Q192 138 196 158Q194 180 170 178Q142 172 145 143Q152 112 185 114Q214 122 216 150'],['A slidy body','M117 172Q98 200 82 160Q72 120 48 128Q24 142 38 180Q55 225 110 226H258Q282 222 262 208L222 190'],['Feelers and a face','M46 128L34 98M62 128L70 98'+O(50,152,4)+'M42 170Q52 178 62 170']]]],
+ ['Trickier pictures','Ages 9 and up',[
+  ['rocket','Rocket',['A tall body','M150 28C203 80 208 150 192 212H108C92 150 97 80 150 28Z'],['A nose line and a window','M116 78H184'+O(150,122,22)],['Two fins','M103 158L62 232L112 212M197 158L238 232L188 212'],['Fire!','M122 212Q124 252 150 284Q176 252 178 212M138 214Q140 240 150 256Q160 240 162 214']],
+  ['dino','Long-necked dinosaur',['Head and front of the neck','M98 68C70 38 30 52 34 82C40 100 70 96 82 102C96 132 88 160 98 190'],['Back and long tail','M98 68C130 88 120 132 152 136C205 132 238 165 286 222'],['Four strong legs','M98 190V256H128V218H142V256H172V214Q186 214 196 210V256H226V206Q250 206 286 222'],['Spikes','M120 104L142 92L138 126M158 136L174 112L188 138M206 144L226 126L234 164'],['A friendly face',O(62,70,5)+'M38 86Q52 90 64 82']],
+  ['owl','Owl',['An egg-shaped body',O(150,165,78,98)],['Two big eyes',O(120,128,29)+O(180,128,29)],['Pupils and a beak',O(124,130,10)+O(176,130,10)+'M139 150L150 174L161 150Z'],['Pointy ears','M86 112L84 58L122 74M214 112L216 58L178 74'],['Wings','M76 142Q48 200 92 228M224 142Q252 200 208 228'],['Feathers and feet','M125 195q12 14 25 0q13 14 25 0M125 220q12 14 25 0q13 14 25 0M118 258v18M130 262v18M170 262v18M182 258v18']],
+  ['boat','Sailing boat',['A hull','M45 192H255L218 248H82Z'],['A tall mast','M150 192V42'],['Two sails','M159 55L232 180H159ZM141 72L78 180H141Z'],['A flag','M150 42L118 52L150 62'],['Waves','M15 262q22 -18 45 0t45 0t45 0t45 0t45 0t45 0']],
+  ['penguin','Penguin',['A tall round body',O(150,160,78,112)],['A white tummy','M150 98C120 58 80 100 102 142C82 185 95 250 150 256C205 250 218 185 198 142C220 100 180 58 150 98Z'],['Eyes and a beak',O(124,108,7)+O(176,108,7)+'M136 124H164L150 142Z'],['Flippers','M76 130Q35 175 58 214Q74 200 78 188M224 130Q265 175 242 214Q226 200 222 188'],['Big feet','M108 264Q90 288 138 284Q142 272 134 268M192 264Q210 288 162 284Q158 272 166 268']]]],
+ ['Artist level','Ages 10 and up',[
+  ['cube','3D cube',['A square','M65 115H185V235H65Z'],['Three slanted lines, all the same','M65 115L115 65M185 115L235 65M185 235L235 185'],['Join them up','M115 65H235V185'],['Shade the side','M197 218L223 192M197 196L223 170M197 174L223 148M197 152L223 126M197 130L223 104']],
+  ['castle','Castle',['Two tall towers','M40 278V120H90V278M210 278V120H260V278'],['Pointed roofs','M32 120L65 58L98 120ZM202 120L235 58L268 120Z'],['A wall with battlements','M90 172V155H108V172H126V155H144V172H162V155H180V172H198V155H210M40 278H260'],['A gate','M125 278V228Q125 200 150 200Q175 200 175 228V278M142 203V278M158 203V278M125 240H175'],['Windows and flags','M58 160Q65 145 72 160V182H58ZM228 160Q235 145 242 160V182H228ZM65 58V30L88 39L65 48M235 58V30L258 39L235 48']],
+  ['robot','Robot',['A square head','M100 50H200V125H100Z'],['A big body','M85 140H215V240H85ZM138 125V140M162 125V140'],['Arms and legs','M85 155H55V205M215 155H245V205M110 240V280H90M190 240V280H210'],['Eyes and a mouth',O(126,80,11)+O(174,80,11)+'M122 108H178M136 102V114M150 102V114M164 102V114'],['Buttons and an aerial',O(112,170,8)+O(112,200,8)+'M140 160H200V215H140ZM150 200L162 178L174 192L190 170M150 50V28'+O(150,20,8)+O(55,214,9)+O(245,214,9)]],
+  ['saturn','Saturn',['A round planet',O(150,150,68)],['A ring, passing behind the planet','M86 172C30 205 18 222 42 220C95 215 245 140 262 98C268 80 240 86 208 114'],['The inside of the ring','M90 180C60 198 62 204 76 200C120 190 215 142 232 116C238 106 226 108 214 120'],['Stripes','M92 116Q150 138 206 112M100 104Q148 118 192 96'],['Stars and a moon','M50 60v20M40 70h20M250 215v20M240 225h20M95 262v14M88 269h14'+O(238,45,13)]],
+  ['unicorn','Unicorn',['The face','M190 105C172 78 140 80 122 105C105 135 70 160 62 185C60 208 88 218 106 205C125 192 142 192 156 186'],['Neck','M156 186C165 215 150 245 138 280M190 105C232 140 248 205 246 280'],['An ear and a horn','M168 86L176 52L194 98M140 88L112 22L122 104M133 72L118 78M126 54L115 60'],['A wavy mane','M194 98C228 88 238 118 224 130C256 134 258 164 242 172C270 184 270 214 252 222C274 236 272 262 256 272M194 98C190 122 200 134 208 140C200 160 212 176 222 180C214 200 224 218 232 224'],['Eye, nose and smile',O(140,132,7)+'M132 120L124 114M140 118L136 110'+O(80,184,4)+'M78 206Q92 202 98 192']]]]];
+const drawStart=age=>age<5?0:age<7?1:age<9?2:age<11?3:4;
+const drawOf=k=>{const d=data[k];if(!d.draw||!(d.draw.l in ART))d.draw={l:drawStart(KIDS[k].age),done:{},day:{}};d.draw.done=d.draw.done||{};d.draw.day=d.draw.day||{};return d.draw};
+const NS='http://www.w3.org/2000/svg';
+function svg(cls){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 300 300');s.setAttribute('class',cls);s.setAttribute('aria-hidden','true');return s}
+function line(p,cls){const e=document.createElementNS(NS,'path');e.setAttribute('d',p);e.setAttribute('class',cls||'');return e}
+function sketch(a){const s=svg('sketch');a.slice(2).forEach(x=>s.append(line(x[1])));return s}
+function drawing(k){
+ show('drawing');const D=drawOf(k);
+ put(app,topbar(k,()=>hub(k)),el('h1','','Drawing'),el('button','start','🖍️ Draw anything you like',()=>pad(k,null)));
+ ART.forEach(([t,sub,pics],l)=>{const open=l<=D.l,c=put(el('div','card'),el('h3','',(open?'':'🔒 ')+t));
+  if(open){const g=el('div','arts');pics.forEach(a=>{const b=el('button','',null,()=>pad(k,a,l));put(b,sketch(a),el('span','',(D.done[a[0]]?'✅ ':'')+a[1]));g.append(b)});c.append(g)}
+  else c.append(el('div','small','Finish 3 pictures from “'+ART[l-1][0]+'” to open this'));
+  app.append(c)});
+}
+const INKS=['#1d2b53','#e4322b','#ff8a1f','#ffd23f','#1f9d63','#35aaf0','#6a45cc','#ff5c9a','#8a5a33','#9aa3b8'];
+function pad(k,art,l){
+ show('pad');document.body.dataset.world=KIDS[k].world;
+ const steps=art?art.slice(2):[],strokes=[];let step=0,ink=INKS[0],size=7,rub=false,now=null,nags=0,guide=KIDS[k].age<9;
+ const msg=el('div','msg'),box=el('div','page'),under=svg('guide'),cv=el('canvas'),ctx=cv.getContext('2d'),R=Math.min(3,window.devicePixelRatio||1)*2;
+ msg.setAttribute('role','status');cv.width=cv.height=300*R;cv.setAttribute('aria-label','Drawing page');put(box,under,cv);
+ const pathOf=()=>under.querySelector('.now');
+ function stroke(s){ctx.globalCompositeOperation=s.rub?'destination-out':'source-over';ctx.strokeStyle=ctx.fillStyle=s.c;ctx.lineWidth=s.w;ctx.lineCap=ctx.lineJoin='round';
+  if(s.p.length<2){ctx.beginPath();ctx.arc(s.p[0][0],s.p[0][1],s.w/2,0,7);ctx.fill();return}
+  ctx.beginPath();ctx.moveTo(...s.p[0]);for(let i=1;i<s.p.length-1;i++){const a=s.p[i],b=s.p[i+1];ctx.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}ctx.lineTo(...s.p.at(-1));ctx.stroke()}
+ function paint(){ctx.setTransform(R,0,0,R,0,0);ctx.clearRect(0,0,300,300);strokes.forEach(stroke)}
+ const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*300,(e.clientY-r.top)/r.height*300]};
+ cv.onpointerdown=e=>{if(now)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}now={id:e.pointerId,c:ink,w:rub?22:size,rub,p:[at(e)],step};strokes.push(now);paint()};
+ cv.onpointermove=e=>{if(!now||e.pointerId!==now.id)return;const more=e.getCoalescedEvents?e.getCoalescedEvents():[];(more.length?more:[e]).forEach(x=>{const p=at(x),q=now.p.at(-1);if(Math.hypot(p[0]-q[0],p[1]-q[1])>1)now.p.push(p)});paint()};
+ cv.onpointerup=cv.onpointercancel=e=>{if(now&&e.pointerId===now.id)now=null};
+ function showGuide(play){under.replaceChildren();if(step>=steps.length)return;
+  if(guide)steps.slice(0,step).forEach(x=>under.append(line(x[1],'old')));
+  if(guide)under.append(line(steps[step][1],'dots'));
+  const p=line(steps[step][1],'now'+(guide?'':' fades'));under.append(p);const len=p.getTotalLength();p.style.setProperty('--len',len);p.classList.toggle('run',!!play)}
+ /* a step counts when most of the line has been drawn over; with the lines off, any fair amount of drawing will do */
+ function good(){const p=pathOf(),len=p.getTotalLength(),pts=strokes.filter(s=>!s.rub&&(guide||s.step===step)).flatMap(s=>s.p);
+  if(!guide){let t=0;strokes.filter(s=>!s.rub&&s.step===step).forEach(s=>{for(let i=1;i<s.p.length;i++)t+=Math.hypot(s.p[i][0]-s.p[i-1][0],s.p[i][1]-s.p[i-1][1])});return t>len*.3}
+  let hit=0;const n=40;for(let i=0;i<n;i++){const q=p.getPointAtLength(len*(i+.5)/n);if(pts.some(a=>Math.hypot(a[0]-q.x,a[1]-q.y)<20))hit++}return hit>=n*.6}
+ const next=el('button','start','Next ➜',()=>{
+  if(!art||step>=steps.length)return done();
+  if(!good()&&nags<2){nags++;msg.textContent=guide?'Draw over the dotted line first.':'Have a go at this bit first.';say(msg.textContent);showGuide(true);return}
+  step++;nags=0;tone([659,880]);tell()});
+ function tell(){showGuide(true);if(!art){msg.textContent='Draw anything you like!';next.textContent='✅ Finished';return}
+  if(step<steps.length){msg.textContent=(step+1)+' of '+steps.length+': '+steps[step][0];say(steps[step][0])}else{msg.textContent='Now colour it in!';say('Now colour it in!');size=20;tools();next.textContent='✅ Finished'}}
+ const inks=el('div','inks'),kit=el('div','kit');
+ function tools(){inks.replaceChildren(...INKS.map((c,i)=>{const b=el('button',!rub&&c===ink?'sel':'',null,()=>{ink=c;rub=false;tools()});b.style.background=c;b.setAttribute('aria-label','Colour '+['navy','red','orange','yellow','green','blue','purple','pink','brown','grey'][i]);return b}));
+  kit.replaceChildren(...[[4,'Thin'],[7,'Medium'],[20,'Thick']].map(([w,t])=>{const b=el('button',size===w&&!rub?'sel':'',null,()=>{size=w;rub=false;tools()}),i=el('i');i.style.width=i.style.height=w+4+'px';b.append(i);b.setAttribute('aria-label',t+' pen');return b}),
+   el('button',rub?'sel':'','🧽',()=>{rub=!rub;tools()}),el('button','','↩️',()=>{strokes.pop();paint()}));
+  kit.children[3].setAttribute('aria-label','Rubber');kit.children[4].setAttribute('aria-label','Undo')}
+ function done(){
+  if(strokes.filter(s=>!s.rub).reduce((a,s)=>a+s.p.length,0)<12){msg.textContent='Draw something first!';return}
+  const D=drawOf(k),id=art?art[0]:'free',fresh=D.day[id]!==today(),pts=fresh?(art?5:3):0;D.day[id]=today();let up=false;
+  if(art){D.done[id]=(D.done[id]||0)+1;if(l===D.l&&l<ART.length-1&&ART[l][2].filter(a=>D.done[a[0]]).length>=3){D.l++;up=true}}
+  const got=earn(k,pts);save(k);const pic=el('canvas');pic.width=pic.height=600;const x=pic.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,600);x.drawImage(cv,0,0,600,600);pic.className='mine';
+  const end=()=>{show('drawn');document.body.dataset.world=KIDS[k].world;confetti();tone([523,659,784,1047]);const t=up?'You opened “'+ART[D.l][0]+'”!':pick(KIDS[k].cheers);say(up?'You opened a new drawing level!':'What a lovely picture!');
+   put(app,put(el('div','card'),el('h1','',t),pic,el('div','','By '+KIDS[k].name),pts?el('div','sum','+'+pts+' ⭐'):el('div','small','You already earned stars for this one today')),
+    el('button','start','🖍️ Draw another',()=>drawing(k)),el('button','','⬅ Back to games',()=>hub(k)))};
+  got>=0?fanfare(k,got,end):end();
+ }
+ tools();
+ const bar=put(el('div','bar'),el('button','','⬅ Stop',()=>drawing(k)),art?put(el('div','copy'),sketch(art)):null,
+  art?el('button','','👀 Show me',()=>{if(step<steps.length){showGuide(true);say(steps[step][0])}}):el('button','','🗑️ Clear',()=>{strokes.length=0;paint()}));
+ const lines=art?el('button','',null,()=>{guide=!guide;name();showGuide(true)}):null,name=()=>{lines.textContent=guide?'Lines to draw over: on':'Lines to draw over: off'};if(lines)name();
+ put(app,bar,msg,box,inks,kit,next,lines);tell();
+}
+/* questions */
+function near(a,max){const s=new Set([a]);while(s.size<3){const x=a+rnd(5)-2;if(x>=0&&x<=max)s.add(x)}return shuffle([...s])}
+function sumQ(lv,k){
+ const typed='1234567890'.split(''),make=(sum,ans,prompt,ask)=>({key:sum,ans:String(ans),sum,prompt,ask,keys:typed});
+ if(lv===5){const a=1+rnd(4),b=1+rnd(4),c=1+rnd(4);return make(a+' + '+b+' + '+c+' =',a+b+c,'What is '+a+' add '+b+' add '+c+'?','Add all three')}
+ if(lv===6){const t=5+rnd(11),a=1+rnd(t-1);return make(a+' + ? = '+t,t-a,a+' add what makes '+t+'?','What is the missing number?')}
+ if(lv===7){const a=10+rnd(11),b=1+rnd(10);return make(a+' + '+b+' =',a+b,'What is '+a+' add '+b+'?','How many altogether?')}
+ const max=[6,10,10,10,20][lv];let a,b;
+ do{a=1+rnd(max-1);b=1+rnd(max-a)}while((lv===1&&a+b<5)||(lv===4&&a+b<9));
+ const icon=pick(KIDS[k].icons);
+ return{key:a+' + '+b,ans:String(a+b),prompt:'What is '+a+' add '+b+'?',pics:lv<3?[icon.repeat(a),icon.repeat(b)]:null,sum:a+' + '+b+' =',
+  choices:lv<2?near(a+b,max).map(String):null,keys:lv>=2?'1234567890'.split(''):null};
+}
+function spellQ(lv,used,d,k){
+ const mine=t=>{const m=words(t);return[...m,...m]},base=(list,t)=>[...list.filter(x=>!words(t).some(y=>y.w===x.w||y.e===x.e)),...mine(t)];
+ const S=k?base(W3,KIDS[k].short):W3,L4=k?base(W4,KIDS[k].long):W4;
+ let pool=lv===7?TRICKY:lv>4?W5:lv<2?S:lv<4?[...S,...L4]:(d.levels['0spell4']?.rounds>1?[...S,...L4]:S);
+ const tricky=pool.filter(x=>d.tricky[x.w]&&!used.has(x.w));
+ let x;if(tricky.length&&Math.random()<.15){x=pick(tricky);used.add(x.w)}else x=deal(d,'word',pool,y=>y.w,used);
+ const q={key:x.w,word:x.w,emoji:x.e,ans:x.w,prompt:'Spell '+x.w};
+ const abc='abcdefghijklmnopqrstuvwxyz'.split('');
+ if(lv===0){q.ans=x.w[0];q.prompt='What letter does '+x.w+' start with?';
+  const like={c:'kq',k:'cq'}[q.ans]||'';q.choices=shuffle([q.ans,...shuffle(abc.filter(l=>l!==q.ans&&!like.includes(l))).slice(0,2)])}
+ else if(lv===1){q.prompt='Which word says '+x.w+'?';const s=new Set([x.w]);
+  while(s.size<3){const c=x.w.split(''),i=rnd(c.length);c[i]=pick(('aeiou'.includes(c[i])?'aeiou':'bdpmnthcsgfl').split(''));const w=c.join('');if(!RUDE.test(w))s.add(w)}q.choices=shuffle([...s])}
+ else if(lv===2){const i=rnd(x.w.length);q.gap=i;q.ans=x.w[i];q.prompt='Which letter is missing from '+x.w+'?';
+  const vowel='aeiou'.includes(q.ans);q.choices=shuffle([q.ans,...shuffle((vowel?'aeiou':'bdfgklmnprst').split('').filter(l=>l!==q.ans)).slice(0,2)])}
+ else if(lv===3||lv===5){let t;do t=shuffle(x.w.split(''));while(t.join('')===x.w);q.keys=t;q.tiles=true}
+ else q.keys=abc;
+ if(lv===7){q.emoji='👀';q.flash=true}
+ return q;
+}
+
+const rows=t=>t.trim().split('\n').map(r=>r.split('|'));
+/* word | common mistake | clue */
+const HARD=rows(`because|becuase|the reason why
+friend|freind|someone you like to play with
+believe|beleive|to think something is true
+island|iland|land with water all around it
+answer|anser|what you give to a question
+bicycle|bycicle|it has two wheels and pedals
+library|libary|a place full of books to borrow
+different|diffrent|not the same
+famous|famus|known by lots of people
+enough|enuff|as much as you need
+minute|minit|sixty seconds
+question|qestion|something you ask
+special|speshal|not ordinary
+through|thrugh|in one side and out the other
+surprise|suprise|something you did not expect
+separate|seperate|apart, not together
+calendar|calender|it shows days and months
+caught|cought|got hold of a ball in the air
+height|hight|how tall something is
+promise|promiss|saying you will surely do it
+accident|acident|something that happens by mistake
+address|adress|where you live
+arrive|arive|to get somewhere
+century|sentury|one hundred years
+certain|certin|completely sure
+complete|compleet|to finish all of it
+describe|discribe|to say what something is like
+disappear|dissapear|to vanish
+earth|erth|the planet we live on
+exercise|excercise|running, jumping and stretching
+experience|experiance|something that has happened to you
+favourite|favrite|the one you like best
+forward|foward|the way you are facing
+guard|gaurd|someone who keeps watch
+imagine|imagin|to picture it in your head
+important|importent|it matters a lot
+interest|intrest|wanting to know more
+knowledge|knowlege|all the things you know
+length|lenth|how long something is
+medicine|medecine|it helps you get better
+naughty|naughtey|behaving badly
+notice|notise|to spot something
+occasion|occassion|a special event
+opposite|oposite|as different as can be
+ordinary|ordinery|normal and everyday
+popular|populer|liked by lots of people
+possible|posible|it can be done
+probably|probaly|very likely
+quarter|quater|one of four equal parts
+remember|rember|not forget
+sentence|sentance|it starts with a capital letter
+strength|strenth|how strong you are
+suppose|supose|to think it is likely
+thought|thort|an idea in your head
+weight|wieght|how heavy something is`);
+/* sentence | answer | other choices */
+const SOUNDS=rows(`The dogs wagged ___ tails.|their|there,they’re
+Put the book over ___.|there|their,they’re
+___ going to the park.|they’re|their,there
+I want ___ come too.|to|too,two
+This soup is ___ hot.|too|to,two
+I have ___ hands.|two|to,too
+Is this ___ coat?|your|you’re,yore
+___ my best friend.|you’re|your,yore
+I can ___ the birds.|hear|here,hare
+Come and sit ___.|here|hear,hare
+We ___ the race!|won|one,wan
+The wind ___ my hat away.|blew|blue,bloo
+The sun is in the ___.|sky|ski,skye
+I ate the ___ cake.|whole|hole,hoal
+The dog dug a ___.|hole|whole,hoal
+We swam in the ___.|sea|see,cee
+Can you ___ the moon?|see|sea,cee
+I will ___ a letter.|write|right,rite
+Turn ___ at the shop.|right|write,rite
+The ___ wore a crown.|knight|night,nite
+The owl flew at ___.|night|knight,nite
+She has long brown ___.|hair|hare,hear
+The ___ hopped away.|hare|hair,heir
+I ___ the answer.|knew|new,nue
+These are my ___ shoes.|new|knew,nue
+Peel me a ___.|pear|pair,pare
+I need a ___ of socks.|pair|pear,pare
+We ___ along the path.|rode|road,rowed
+Cars drive on the ___.|road|rode,rowed
+There are seven days in a ___.|week|weak,weke`);
+/* animal | picture | group | baby | clue */
+const BEASTS=rows(`kangaroo|🦘|mammal|joey|I carry my young in a pouch
+frog|🐸|amphibian|tadpole|I start life with a tail and grow legs
+swan|🦢|bird|cygnet|I am a large white bird with a long neck
+goat|🐐|mammal|kid|I have horns and love to climb
+shark|🦈|fish|pup|My skeleton is made of cartilage
+owl|🦉|bird|owlet|I can turn my head most of the way round
+deer|🦌|mammal|fawn|The males among us grow antlers
+turtle|🐢|reptile|hatchling|I carry my home on my back
+horse|🐴|mammal|foal|I can sleep standing up
+dolphin|🐬|mammal|calf|I breathe air through a blowhole
+crocodile|🐊|reptile|hatchling|I have a long snout and very strong jaws
+penguin|🐧|bird|chick|I cannot fly but I am a great swimmer
+sheep|🐑|mammal|lamb|My fleece is made into wool
+octopus|🐙|mollusc|larva|I have eight arms and three hearts
+eagle|🦅|bird|eaglet|I have sharp eyes and a hooked beak
+lion|🦁|mammal|cub|I live in a pride
+bear|🐻|mammal|cub|I may sleep through the winter
+butterfly|🦋|insect|caterpillar|I taste with my feet
+bee|🐝|insect|larva|I dance to tell others where flowers are
+ladybird|🐞|insect|larva|I am red with black spots
+ant|🐜|insect|larva|I can carry many times my own weight
+snake|🐍|reptile|snakelet|I shed my whole skin
+lizard|🦎|reptile|hatchling|Some of us can regrow a lost tail
+duck|🦆|bird|duckling|My feathers are waterproof
+rabbit|🐰|mammal|kit|I live in a warren
+pig|🐷|mammal|piglet|I have a snout and a curly tail
+whale|🐳|mammal|calf|I am a giant of the ocean and breathe air
+elephant|🐘|mammal|calf|I drink with help from my trunk
+giraffe|🦒|mammal|calf|I have a very long purple tongue
+fish|🐟|fish|fry|I breathe through gills
+hedgehog|🦔|mammal|hoglet|I roll into a spiky ball
+bat|🦇|mammal|pup|I am a mammal that can truly fly
+wolf|🐺|mammal|pup|I hunt in a pack and howl
+tiger|🐯|mammal|cub|I am the largest of the big cats
+zebra|🦓|mammal|foal|No two of us have the same stripes
+peacock|🦚|bird|chick|I fan out my colourful tail
+parrot|🦜|bird|chick|I can copy the words you say
+koala|🐨|mammal|joey|I eat eucalyptus leaves`);
+const HARD2=rows(`accommodate|accomodate|to have room for someone
+achieve|acheive|to manage something after trying hard
+aggressive|agressive|ready to attack
+ancient|anchient|very, very old
+apparent|apparant|clear and easy to see
+appreciate|apreciate|to be thankful for something
+available|availible|ready to be used
+awkward|akward|clumsy or embarrassing
+bruise|briuse|a purple mark after a bump
+category|catagory|a group of similar things
+cemetery|cemetary|a place where people are buried
+committee|comittee|a group chosen to make decisions
+community|comunity|the people who live in one area
+competition|compitition|a contest to find a winner
+conscience|concience|the inner voice that knows right from wrong
+criticise|critisise|to point out faults
+curiosity|curiousity|wanting to find things out
+definite|definate|certain, without any doubt
+desperate|desparate|wanting something very badly
+determined|determind|not willing to give up
+develop|develope|to grow and change
+dictionary|dictionery|a book of word meanings
+disastrous|disasterous|going terribly wrong
+embarrass|embarass|to make someone go red
+environment|enviroment|the natural world around us
+excellent|excellant|extremely good
+existence|existance|the state of being real
+explanation|explaination|words that make something clear
+familiar|familier|something you know well
+foreign|foriegn|from another country
+government|goverment|the people who run a country
+guarantee|garantee|a firm promise
+harass|harrass|to keep bothering someone
+hindrance|hinderance|something that gets in the way
+immediately|immediatly|right now, straight away
+language|langauge|English is one, and so is French
+leisure|liesure|free time to enjoy yourself
+lightning|lightening|a flash in a stormy sky
+marvellous|marvelous|wonderful
+mischievous|mischievious|playfully naughty
+muscle|mussle|it helps your body move
+necessary|neccessary|needed
+neighbour|nieghbour|someone who lives next door
+nuisance|nusance|something annoying
+occupy|occuppy|to live in or fill a space
+opportunity|oppurtunity|a chance to do something
+parliament|parliment|where laws are debated
+persuade|pursuade|to talk someone into it
+privilege|priviledge|a special right or treat
+queue|que|a line of people waiting
+recognise|reconise|to know someone when you see them
+recommend|reccommend|to say something is worth trying
+restaurant|restaraunt|a place to eat out
+rhythm|rythm|the beat in music
+sacrifice|sacrafice|to give up something important
+secretary|secretery|someone who helps to run an office
+shoulder|sholder|it joins your arm to your body
+sincerely|sincerly|a way to end a formal letter
+soldier|soilder|someone who serves in an army
+stomach|stomache|where your food goes
+sufficient|suficient|enough
+temperature|temprature|how hot or cold it is
+thorough|thorogh|careful and complete
+twelfth|twelth|it comes after eleventh
+vegetable|vegtable|a carrot is one
+vehicle|vehical|a car or a lorry
+yacht|yaht|a boat for racing or pleasure`);
+const SOUNDS2=rows(`The dog wagged ___ tail.|its|it’s,its’
+___ going to rain today.|It’s|Its,Its’
+___ coat is this?|Whose|Who’s,Whos
+___ coming to the party?|Who’s|Whose,Whos
+We walked ___ the shop.|past|passed,parst
+She ___ her piano exam.|passed|past,parst
+Loud music can ___ your hearing.|affect|effect,afect
+The medicine had a strange ___.|effect|affect,efect
+We are not ___ to run indoors.|allowed|aloud,alowed
+He read the story ___.|aloud|allowed,aloued
+The car was ___ at the lights.|stationary|stationery,stationry
+Pens and paper are ___.|stationery|stationary,stationry
+She ___ the team to victory last week.|led|lead,leed
+Please ___ me your pencil.|lend|borrow,lent
+I would rather walk ___ run.|than|then,thann
+We ate lunch, ___ played outside.|then|than,thenn
+Can I give you some ___?|advice|advise,advize
+I ___ you to take a coat.|advise|advice,advize
+We had ice cream for ___.|dessert|desert,dezert
+Camels live in the ___.|desert|dessert,dezert
+Everyone came ___ Sam.|except|accept,exept
+Please ___ this gift.|accept|except,acept
+I need a new ___ of paper.|piece|peace,peice
+The world hopes for ___.|peace|piece,peece
+Do not ___ your keys.|lose|loose,looze
+My tooth is ___.|loose|lose,looce
+The ___ of the mountain was snowy.|peak|peek,pique
+No ___ before your birthday!|peeking|peaking,piqueing
+I ate cereal for ___.|breakfast|brekfast,breakfirst
+The horse has a long ___.|mane|main,mayne
+The ___ road was busy.|main|mane,mayne`);
+/* animal | picture | diet | backbone | clue */
+const WILD=rows(`cheetah|🐆|carnivore|vertebrate|I am the fastest animal on land
+elephant|🐘|herbivore|vertebrate|I am the heaviest animal living on land
+octopus|🐙|carnivore|invertebrate|I have blue blood and can squirt ink
+penguin|🐧|carnivore|vertebrate|My wings work as flippers
+giraffe|🦒|herbivore|vertebrate|I have only seven neck bones, the same as you
+hedgehog|🦔|omnivore|vertebrate|I am a nocturnal mammal that hibernates and curls into a ball
+butterfly|🦋|herbivore|invertebrate|I go through metamorphosis inside a chrysalis
+spider|🕷️|carnivore|invertebrate|I am an arachnid that makes silk
+crocodile|🐊|carnivore|vertebrate|I am a reptile that lurks just under the water
+panda|🐼|herbivore|vertebrate|I spend most of my day eating bamboo
+gorilla|🦍|herbivore|vertebrate|I am the largest of the great apes
+camel|🐫|herbivore|vertebrate|I store fat, not water, on my back
+chimpanzee|🐒|omnivore|vertebrate|I am a great ape that uses sticks as tools
+snail|🐌|herbivore|invertebrate|I am a mollusc that moves on one slimy foot
+eagle|🦅|carnivore|vertebrate|I catch prey with powerful talons
+bear|🐻|omnivore|vertebrate|I eat berries and fish, and sleep through much of winter
+badger|🦡|omnivore|vertebrate|I live underground in a sett
+raccoon|🦝|omnivore|vertebrate|I look as if I am wearing a black mask
+kangaroo|🦘|herbivore|vertebrate|I am a marsupial that travels by hopping
+scorpion|🦂|carnivore|invertebrate|I am an arachnid with a sting in my tail
+shark|🦈|carnivore|vertebrate|I am a fish with a skeleton of cartilage
+beaver|🦫|herbivore|vertebrate|I build dams with branches
+sloth|🦥|herbivore|vertebrate|I hang from trees and hardly ever hurry
+otter|🦦|carnivore|vertebrate|I live in a holt beside the water
+squid|🦑|carnivore|invertebrate|I have ten limbs and swim by jet propulsion
+koala|🐨|herbivore|vertebrate|I am a marsupial that eats eucalyptus leaves
+rhinoceros|🦏|herbivore|vertebrate|My horn is made of keratin, like your nails
+wolf|🐺|carnivore|vertebrate|I am the wild ancestor of the pet dog
+pig|🐷|omnivore|vertebrate|I am a farm animal that roots for food with my snout
+bee|🐝|herbivore|invertebrate|I pollinate flowers and collect nectar`);
+const ABC='abcdefghijklmnopqrstuvwxyz'.split(''),DIGITS='1234567890'.split('');
+const first=r=>r[0];
+function mathsQ(lv){
+ const n=(a,b)=>a+rnd(b-a+1);let a,b,ans,sum,ask='What is the answer?',pickIt=false;
+ if(lv<2){a=n(12,60);b=n(11,99-a);ans=a+b;sum=a+' + '+b+' =';pickIt=lv===0}
+ else if(lv===2){a=n(30,99);b=n(11,a-5);ans=a-b;sum=a+' − '+b+' ='}
+ else if(lv<6){a=pick([[2,5,10],[3,4,8],[2,3,4,5,6,7,8,9,10,11,12]][lv-3]);b=n(2,12);ans=a*b;sum=b+' × '+a+' =';pickIt=lv===3}
+ else if(lv===6){ans=n(12,60);a=n(12,39);sum=a+' + ? = '+(a+ans);ask='What is the missing number?'}
+ else{a=n(120,700);b=n(105,999-a);ans=a+b;sum=a+' + '+b+' ='}
+ const set=new Set([ans]);while(set.size<3){const x=ans+pick([-10,-2,-1,1,2,10]);if(x>=0)set.add(x)}
+ return{key:sum,sum,ask,ans:String(ans),prompt:sum.replace('×','times').replace('−','take away').replace('?','what').replace(/=$/,''),
+  choices:pickIt?shuffle([...set]).map(String):null,keys:pickIt?null:DIGITS};
+}
+function bigMathsQ(lv){
+ const n=(a,b)=>a+rnd(b-a+1);let a,b,ans,sum,ask='What is the answer?',spoken;
+ if(lv<2){b=n(2,12);ans=n(2,12);sum=(b*ans)+' ÷ '+b+' ='}
+ else if(lv===2){a=n(2,12);if(rnd(2)){ans=a*a;sum=a+'² =';ask=a+'² means '+a+' × '+a;spoken='What is '+a+' squared?'}else{ans=a;sum='√'+a*a+' =';ask='What number times itself makes '+a*a+'?';spoken='What is the square root of '+a*a+'?'}}
+ else if(lv===3){const [t,d]=pick([[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,6],[5,6],[3,8],[5,8],[3,10],[7,10]]),m=n(2,10);ans=t*m;sum=t+'/'+d+' of '+(d*m)+' =';spoken='What is '+t+' over '+d+' of '+(d*m)+'?'}
+ else if(lv===4){const p=pick([10,20,25,50,75,5]),m=n(1,10);a={10:10,20:5,25:4,50:2,75:4,5:20}[p]*m;ans=a*p/100;sum=p+'% of '+a+' ='}
+ else if(lv===5){a=n(2,12);b=n(2,9);const c=n(2,9);if(rnd(2)){ans=a+b*c;sum=a+' + '+b+' × '+c+' ='}else{const t=n(b*c+1,b*c+30);ans=t-b*c;sum=t+' − '+b+' × '+c+' ='}ask='Do the times first'}
+ else if(lv===6){b=pick([10,100,1000]);if(rnd(2)){a=n(2,99);ans=a*b;sum=a+' × '+b+' ='}else{ans=n(2,99);sum=ans*b+' ÷ '+b+' ='}}
+ else{a=n(2000,9000);b=n(1001,a-500);ans=a-b;sum=a+' − '+b+' ='}
+ const set=new Set([ans]);while(set.size<3){const x=ans+pick([-2,-1,1,2,3]);if(x>0)set.add(x)}
+ return{key:sum,sum,ask,ans:String(ans),prompt:spoken||sum.replace(/×/g,'times').replace('÷','divided by').replace('−','take away').replace('%',' percent').replace(/=$/,''),
+  choices:lv===0?shuffle([...set]).map(String):null,keys:lv===0?null:DIGITS};
+}
+function wildQ(lv,used,d){
+ const kind=d.recent.kind,pool=lv===1?WILD.filter(r=>r[2]!==kind):WILD,x=deal(d,'wild',pool,first,used),[w,e,diet,bone,clue]=x,q={key:w,word:w,emoji:e};
+ if(lv===0)Object.assign(q,{emoji:'❓',ans:w,choices:shuffle([w,...shuffle(WILD.filter(r=>r!==x)).slice(0,2).map(first)]),ask:clue+'. Who am I?'});
+ else if(lv===1){d.recent.kind=diet;Object.assign(q,{ans:diet,choices:['herbivore','carnivore','omnivore'],ask:'What is a '+w+'? Herbivores eat plants, carnivores eat animals, omnivores eat both.'.replace('a e','an e').replace('a o','an o')})}
+ else if(lv===2)Object.assign(q,{ans:bone,choices:['vertebrate','invertebrate'],ask:'Vertebrates have a backbone. Which is the '+w+'?'});
+ else Object.assign(q,{emoji:'❓',ans:w,keys:ABC,ask:clue+'. Who am I? ('+w.length+' letters)'});
+ q.prompt=q.ask;return q;
+}
+function olderQ(s,lv,used,d,band){
+ const big=band===2;
+ if(s==='add')return varied(d,()=>big?bigMathsQ(lv):mathsQ(lv));
+ if(s==='spell'){
+  if(lv===2){const [line,ans,others]=deal(d,big?'sound2':'sound',big?SOUNDS2:SOUNDS,first,used);return{key:line,word:ans,emoji:'🤔',ans,ask:line,prompt:line.replace('___','blank'),choices:shuffle([ans,...others.split(',')])}}
+  const [w,wrong,clue]=deal(d,big?'hard2':'hard',big?HARD2:HARD,first,used),q={key:w,word:w,emoji:'✏️',ans:w,ask:'Clue: '+clue,prompt:'Spell '+w};
+  if(lv===0){const set=new Set([w,wrong]);while(set.size<3){const c=w.split(''),i=1+rnd(c.length-2);[c[i],c[i+1]]=[c[i+1],c[i]];const t=c.join('');if(!RUDE.test(t)||RUDE.test(w))set.add(t)}
+   Object.assign(q,{choices:shuffle([...set]),ask:'Which is spelled correctly? Clue: '+clue,prompt:'Which spelling of '+w+' is right?'})}
+  else if(lv===1){const i=1+rnd(w.length-1);q.gap=i;q.ans=w[i];q.choices=shuffle([q.ans,...shuffle(ABC.filter(l=>l!==q.ans)).slice(0,2)])}
+  else if(lv===3){let t;do t=shuffle(w.split(''));while(t.join('')===w);q.keys=t;q.tiles=true}
+  else if(lv===4){q.keys=ABC;q.flash=true;q.emoji='👀'}
+  else{q.keys=ABC;q.ask='Clue: '+clue+'. It starts with “'+w[0]+'” and has '+w.length+' letters.'}
+  return q;
+ }
+ if(big)return wildQ(lv,used,d);
+ /* in the groups level, never the same group twice running */
+ const pool=lv===1?BEASTS.filter(r=>r[2]!==d.recent.group):BEASTS,x=deal(d,'beast',pool,first,used),[w,e,group,baby,clue]=x,q={key:w,word:w,emoji:e};
+ const others=(col,val)=>shuffle([val,...shuffle([...new Set(BEASTS.map(r=>r[col]))].filter(v=>v!==val)).slice(0,2)]);
+ if(lv===0)Object.assign(q,{emoji:'❓',ans:w,choices:others(0,w),ask:clue+'. Who am I?'});
+ else if(lv===1)Object.assign(q,{ans:group,choices:others(2,group),ask:'Which group is the '+w+' in?'});
+ else if(lv===2)Object.assign(q,{ans:baby,choices:others(3,baby),ask:'What is a baby '+w+' called?'});
+ else Object.assign(q,{emoji:'❓',ans:w,keys:ABC,ask:clue+'. Who am I? ('+w.length+' letters)'});
+ if(lv===1)d.recent.group=group;
+ q.prompt=q.ask;return q;
+}
+
+/* picture|question|answer|other choices. The first choice is always the right one. */
+const BANK={
+space0:`🌞|What gives us light in the day?|The Sun|The Moon,A cloud
+🌙|What do we often see in the sky at night?|The Moon|The Sun,A rainbow
+🌍|Which planet do we live on?|Earth|Mars,Saturn
+🚀|What do astronauts fly in?|A rocket|A bus,A boat
+👩‍🚀|Who goes into space?|An astronaut|A farmer,A baker
+⭐|What twinkles in the night sky?|Stars|Fish,Flowers
+🌞|Is the Sun hot or cold?|Very hot|Very cold
+🌕|What shape is a full moon?|Round|Square,Flat
+🔭|What helps us see far away stars?|A telescope|A spoon,A drum
+🪐|Which planet is famous for its rings?|Saturn|Earth,Mars
+👨‍🚀|What does an astronaut wear in space?|A space suit|Pyjamas,Swimming trunks
+🔴|Which one is called the red planet?|Mars|Earth,Neptune`,
+day0:`😴|When do most children go to sleep?|Night|Day
+🌞|When can we see the Sun?|Day|Night
+🌙|When is the sky dark?|Night|Day
+🦉|When do most owls go hunting?|Night|Day
+🏫|When do children go to school?|Day|Night
+⭐|When do the stars come out?|Night|Day
+🥣|When do we eat lunch?|Day|Night
+🦇|When do bats fly about?|Night|Day
+🌈|When do we see rainbows?|Day|Night
+🎆|When do fireworks look best?|Night|Day
+🌻|When do daisies open up?|Day|Night
+🔦|When might you need a torch outside?|Night|Day`,
+space1:`🌞|What is the Sun?|A star|A planet,A moon
+🌍|How long does Earth take to go round the Sun?|One year|One day,One week
+🌍|How long does Earth take to spin round once?|One day|One year,One hour
+🌙|What goes round the Earth?|The Moon|The Sun,Mars
+🪐|How many planets go round our Sun?|Eight|Five,Twelve
+🔴|Why does Mars look red?|It has rusty dust|It is on fire,It is painted
+🌕|What are the round dents on the Moon called?|Craters|Volcanoes,Puddles
+👨‍🚀|Who was the first person to walk on the Moon?|Neil Armstrong|Tim Peake,Isaac Newton
+☄️|What is a comet mostly made of?|Ice and dust|Wood,Metal
+🛰️|What do we call something that goes round a planet?|A satellite|A star,A comet
+🌌|What is our galaxy called?|The Milky Way|The Big Dipper,The Solar Wind
+🪐|What are Saturn’s rings mostly made of?|Ice and rock|Clouds,Fire
+🌞|What pulls the planets around the Sun?|Gravity|Wind,Magnets`,
+space2:`🌞|How long does sunlight take to reach Earth?|About 8 minutes|About 1 second,About 1 day
+🌗|Why does the Moon seem to change shape?|We see different parts lit up|It shrinks and grows,Clouds cover it
+🍂|What causes the seasons?|Earth’s tilt|Distance from the Sun,The Moon
+🪨|Where is the main asteroid belt?|Between Mars and Jupiter|Between Earth and Mars,Past Neptune
+🌑|What happens in a solar eclipse?|The Moon blocks the Sun|The Sun blocks the Moon,Earth stops spinning
+💫|What is Pluto now called?|A dwarf planet|A moon,A comet
+⚫|What can never escape from a black hole?|Light|Nothing,Everything can
+🌍|What shape is Earth’s path round the Sun?|Nearly a circle|A square,A zigzag
+🌊|What mainly causes the tides?|The Moon’s gravity|Fish swimming,The wind
+🌟|What are stars mostly made of?|Hydrogen and helium|Rock and ice,Iron and gold
+🔭|What is a light year?|A distance|A time,A brightness
+🛰️|What is the ISS?|A space station|A star,A planet
+🪐|Which planet has the shortest day?|Jupiter|Venus,Mercury`,
+planet1:`🔥|Which planet is closest to the Sun?|Mercury|Venus,Mars
+🌍|Which planet do people live on?|Earth|Mars,Venus
+🔴|Which is the red planet?|Mars|Jupiter,Venus
+🐘|Which planet is the biggest?|Jupiter|Saturn,Earth
+💍|Which planet has the brightest rings?|Saturn|Mars,Neptune
+🥶|Which planet is furthest from the Sun?|Neptune|Saturn,Uranus
+🌡️|Which planet is the hottest?|Venus|Mercury,Mars
+🐜|Which planet is the smallest?|Mercury|Mars,Earth
+🌀|Which planet has a Great Red Spot?|Jupiter|Neptune,Saturn
+🛞|Which planet spins on its side?|Uranus|Earth,Jupiter
+💧|Which planet has oceans of water on top?|Earth|Venus,Mercury
+⛰️|Which planet has the tallest volcano?|Mars|Earth,Venus`,
+planet2:`🌋|Olympus Mons is a giant volcano. Which planet is it on?|Mars|Venus,Earth
+🌡️|Which planet is hottest, because of its thick air?|Venus|Mercury,Jupiter
+↔️|Which planet is next after Mars?|Jupiter|Earth,Saturn
+↔️|Which planet is between Saturn and Neptune?|Uranus|Jupiter,Mars
+🌬️|Which planet has the fastest winds?|Neptune|Earth,Mercury
+📅|Which planet goes round the Sun in just 88 days?|Mercury|Venus,Mars
+🌙|Titan is a moon of which planet?|Saturn|Jupiter,Mars
+🌙|Europa is a moon of which planet?|Jupiter|Saturn,Neptune
+🌙|Phobos and Deimos belong to which planet?|Mars|Uranus,Venus
+🔄|On which planet is a day longer than its year?|Venus|Mars,Jupiter
+🧊|Which two are the ice giants?|Uranus and Neptune|Mars and Earth,Venus and Mercury
+🪨|Which of these planets is rocky?|Mars|Saturn,Neptune
+🛁|Which planet is light enough that it would float in water?|Saturn|Earth,Mars`,
+body0:`👀|What do you see with?|Eyes|Ears,Knees
+👂|What do you hear with?|Ears|Nose,Toes
+👃|What do you smell with?|Nose|Elbow,Eyes
+👅|What do you taste with?|Tongue|Hair,Ears
+🦶|What do you kick a ball with?|Foot|Nose,Ear
+✋|What do you clap with?|Hands|Feet,Knees
+🦷|What do you chew with?|Teeth|Fingers,Eyes
+🦵|What bends in the middle of your leg?|Knee|Elbow,Neck
+💪|What bends in the middle of your arm?|Elbow|Knee,Ankle
+🧠|What do you think with?|Brain|Tummy,Toes
+🖐️|How many fingers and thumbs are on one hand?|Five|Two,Ten
+👣|What is at the end of your feet?|Toes|Lips,Ears`,
+alive0:`🐶|Is a dog alive?|Alive|Not alive
+🪨|Is a rock alive?|Not alive|Alive
+🌳|Is a tree alive?|Alive|Not alive
+🧸|Is a teddy alive?|Not alive|Alive
+🐟|Is a fish alive?|Alive|Not alive
+🚗|Is a car alive?|Not alive|Alive
+🌻|Is a growing flower alive?|Alive|Not alive
+🪑|Is a chair alive?|Not alive|Alive
+🐜|Is an ant alive?|Alive|Not alive
+🤖|Is a toy robot alive?|Not alive|Alive
+👶|Is a baby alive?|Alive|Not alive
+🥄|Is a spoon alive?|Not alive|Alive`,
+body1:`🫀|What pumps blood round your body?|Heart|Lungs,Stomach
+🫁|What do you breathe with?|Lungs|Heart,Bones
+🧠|What controls your whole body?|Brain|Heart,Skin
+🦴|What holds your body up?|Skeleton|Hair,Blood
+🍎|Where does food go after you swallow it?|Stomach|Lungs,Brain
+💀|What does your skull protect?|Brain|Heart,Knees
+💪|What makes your bones move?|Muscles|Nails,Freckles
+🏃|What happens to your heart when you run?|It beats faster|It stops,It beats slower
+🦷|What helps to stop holes in your teeth?|Brushing them|Eating sweets,Sleeping
+🖐️|What is the body’s biggest organ?|Skin|Heart,Brain
+🩹|What carries oxygen round your body?|Blood|Sweat,Tears
+🥦|Which of these helps you stay healthy?|Vegetables|Lots of sweets,No sleep`,
+life1:`🌱|What do plants need to grow?|Water and light|Toys and books,Snow and salt
+🍃|Which part of a plant makes its food?|Leaves|Roots,Petals
+🥕|Which part of a plant drinks water from the soil?|Roots|Flowers,Leaves
+🐝|What do bees carry from flower to flower?|Pollen|Sand,Eggs
+🐄|What do we call an animal that eats only plants?|Herbivore|Carnivore,Omnivore
+🦁|What do we call an animal that eats only meat?|Carnivore|Herbivore,Omnivore
+🐟|What does a fish use to breathe?|Gills|Lungs,Ears
+🐦|What covers a bird’s body?|Feathers|Scales,Fur
+🐍|What covers a snake’s body?|Scales|Fur,Feathers
+🕷️|How many legs does a spider have?|Eight|Six,Ten
+🐜|How many legs does an insect have?|Six|Eight,Four
+🌳|What do we call trees that lose their leaves in autumn?|Deciduous|Evergreen,Plastic
+🐻|What is a long winter sleep called?|Hibernation|Migration,Digestion`,
+body2:`🫘|Which organs clean your blood and make wee?|Kidneys|Lungs,Muscles
+🩸|Which cells carry oxygen?|Red blood cells|White blood cells,Skin cells
+🛡️|Which cells fight germs?|White blood cells|Red blood cells,Hair cells
+🦴|About how many bones does an adult have?|206|50,1000
+🍽️|Where is most food taken into the blood?|Small intestine|Lungs,Heart
+🫀|What do we call tubes that carry blood away from the heart?|Arteries|Veins,Nerves
+⚡|What carries messages to and from your brain?|Nerves|Muscles,Bones
+🫁|Which gas do we need to breathe in?|Oxygen|Helium,Carbon dioxide
+💨|Which gas do we breathe out more of?|Carbon dioxide|Oxygen,Neon
+🧬|What are all living things made of?|Cells|Metal,Plastic
+🦴|What joins muscles to bones?|Tendons|Nerves,Veins
+👁️|What is the black dot in your eye called?|Pupil|Iris,Lens`,
+life2:`🍃|How do plants make their own food?|Photosynthesis|Digestion,Hibernation
+🌿|What makes leaves green?|Chlorophyll|Paint,Iron
+🌍|What do we call the place where an animal lives?|Habitat|Diet,Species
+🦴|What do we call an animal with a backbone?|Vertebrate|Invertebrate,Herbivore
+🦕|What do we call the remains of living things kept in rock?|Fossils|Crystals,Magnets
+🐦|What is a long journey animals make each year?|Migration|Hibernation,Pollination
+🔬|What do we call tiny living things such as bacteria?|Micro-organisms|Mammals,Minerals
+🐻‍❄️|A polar bear’s thick fur is an example of what?|Adaptation|Digestion,Evaporation
+🍄|What do fungi do with dead plants?|Break them down|Water them,Paint them
+🧬|Who is famous for the theory of evolution?|Charles Darwin|Isaac Newton,Marie Curie
+🌾|What comes first in most food chains?|A producer|A predator,A carnivore
+🐸|What is it called when a tadpole changes into a frog?|Metamorphosis|Migration,Germination`,
+state0:`🧊|Ice is a…|Solid|Liquid,Gas
+🥛|Milk is a…|Liquid|Solid,Gas
+🧱|A brick is a…|Solid|Liquid,Gas
+💧|Water is a…|Liquid|Solid,Gas
+🎈|The air in a balloon is a…|Gas|Solid,Liquid
+🧃|Juice is a…|Liquid|Solid,Gas
+🪵|Wood is a…|Solid|Liquid,Gas
+🥄|A spoon is a…|Solid|Liquid,Gas
+💨|The wind is moving…|Gas|Solid,Liquid
+🌧️|Rain is a…|Liquid|Solid,Gas
+🪨|A stone is a…|Solid|Liquid,Gas
+🍯|Runny honey is a…|Liquid|Solid,Gas`,
+float0:`🪨|Will a stone float or sink?|Sink|Float
+🦆|Will a rubber duck float or sink?|Float|Sink
+🔑|Will a metal key float or sink?|Sink|Float
+🍎|Will an apple float or sink?|Float|Sink
+🪙|Will a coin float or sink?|Sink|Float
+🏐|Will a beach ball float or sink?|Float|Sink
+🥄|Will a metal spoon float or sink?|Sink|Float
+🧊|Will an ice cube float or sink?|Float|Sink
+🍃|Will a leaf float or sink?|Float|Sink
+🧱|Will a brick float or sink?|Sink|Float
+🪵|Will a log float or sink?|Float|Sink
+🔨|Will a metal hammer float or sink?|Sink|Float`,
+stuff1:`🪟|What are most windows made of?|Glass|Wood,Wool
+🧶|What is a jumper often made of?|Wool|Glass,Metal
+🪙|What are coins made of?|Metal|Paper,Rubber
+☔|What do we call a material that keeps water out?|Waterproof|See-through,Bendy
+🪟|What word means see-through?|Transparent|Opaque,Rough
+📄|What is paper made from?|Trees|Sheep,Sand
+🛞|What are car tyres mostly made of?|Rubber|Glass,Wool
+🏖️|What is glass made from?|Sand|Wood,Milk
+🧱|Which material is hard and strong?|Brick|Jelly,Cotton wool
+🧽|What does a sponge do with water?|Soaks it up|Melts it,Freezes it
+🍳|Why do pans have plastic or wooden handles?|They stay cooler|They taste nice,They are magnetic
+🥄|Which would bend most easily?|A rubber band|A brick,A plate`,
+change1:`🧊|What happens to ice when it warms up?|It melts|It freezes,It burns
+❄️|What happens to water in a freezer?|It freezes|It melts,It boils
+☕|What comes off very hot water?|Steam|Sand,Snow
+🍫|What happens to chocolate in the hot sun?|It melts|It freezes,It grows
+💧|What does a puddle do on a sunny day?|It dries up into the air|It turns to sand,It gets deeper
+🧂|What happens to salt stirred into water?|It dissolves|It floats away,It catches fire
+🍞|Can toast be turned back into bread?|No|Yes
+🧊|Can melted ice be frozen again?|Yes|No
+🥚|Can a boiled egg be turned back into a runny one?|No|Yes
+🌡️|At what temperature does water freeze?|0°C|50°C,100°C
+♨️|At what temperature does water boil?|100°C|0°C,20°C
+🪵|What is left when wood burns?|Ash|Water,Glass`,
+react2:`🔥|What gas do fires need to burn?|Oxygen|Helium,Carbon dioxide
+🚲|What is the orange stuff on old iron called?|Rust|Mould,Dye
+💨|What is it called when a liquid turns to gas?|Evaporation|Freezing,Melting
+💧|What is it called when a gas turns to liquid?|Condensation|Evaporation,Burning
+🌋|Vinegar and bicarbonate of soda make lots of what?|Bubbles of gas|Ice,Metal
+🧂|How could you get salt back out of salty water?|Let the water evaporate|Use a magnet,Shake it
+🏖️|How could you separate sand from water?|Filter it|Freeze it,Use a magnet
+🍋|Lemon juice is an…|Acid|Alkali,Element
+🧼|Soap is usually an…|Alkali|Acid,Element
+⚛️|What are the tiny building blocks of everything?|Atoms|Crumbs,Bubbles
+🍞|Burning toast is which kind of change?|Irreversible|Reversible
+🧊|Melting ice is which kind of change?|Reversible|Irreversible`,
+elem2:`💧|What is H₂O?|Water|Salt,Air
+🎈|Which gas makes party balloons float?|Helium|Oxygen,Carbon dioxide
+🥇|Au is the symbol for which metal?|Gold|Silver,Iron
+⚙️|Fe is the symbol for which metal?|Iron|Gold,Copper
+🌬️|O is the symbol for what?|Oxygen|Gold,Tin
+💎|Diamonds are made of which element?|Carbon|Iron,Helium
+🧂|What is table salt’s chemical name?|Sodium chloride|Carbon dioxide,Hydrogen oxide
+🌍|Which gas makes up most of the air?|Nitrogen|Oxygen,Helium
+🌡️|Which metal is liquid at room temperature?|Mercury|Iron,Gold
+🥤|Which gas makes drinks fizzy?|Carbon dioxide|Oxygen,Helium
+📋|What is the big chart of elements called?|The periodic table|The times table,The food chain
+🥈|Ag is the symbol for which metal?|Silver|Gold,Aluminium
+🦴|Which element helps make strong bones?|Calcium|Neon,Helium`,
+push0:`🛒|To make a trolley go in front of you, you…|Push|Pull
+🪢|In a tug of war, you…|Pull|Push
+🚪|To shut a drawer, you…|Push|Pull
+🧦|To get your socks on, you…|Pull|Push
+🛎️|To ring a doorbell, you…|Push|Pull
+🛷|To drag a sledge behind you with a rope, you…|Pull|Push
+⚽|When you kick a ball away, you give it a…|Push|Pull
+🎣|To get a fish out of the water, you…|Pull|Push
+🥕|To get a carrot out of the ground, you…|Pull|Push
+🛝|To make a friend go higher on a swing from behind, you…|Push|Pull
+🧲|When a magnet brings a paper clip closer, it is a…|Pull|Push
+⌨️|To press a key on a keyboard, you…|Push|Pull`,
+light0:`🔦|Which one gives out light?|A torch|A shoe,A cup
+🌞|What is our biggest light?|The Sun|A lamp,The Moon
+🕯️|Which one glows in the dark?|A lit candle|A pillow,A book
+🥁|What makes a loud sound?|A drum|A feather,A leaf
+🐭|What makes a quiet sound?|A mouse|A lion,A lorry
+👥|What do you make when you block the light?|A shadow|A rainbow,A puddle
+🪞|What can you see yourself in?|A mirror|A brick,A blanket
+🌑|What is it like with no light at all?|Dark|Bright,Noisy
+🔥|Which one is hot?|A fire|Ice cream,Snow
+🧊|Which one is cold?|Ice|Soup,Toast
+🚀|Which one is fastest?|A rocket|A bike,A snail
+🐌|Which one is slowest?|A snail|A horse,A car`,
+force1:`🍎|What pulls things down to the ground?|Gravity|Light,Sound
+🛑|What force slows a sliding shoe?|Friction|Gravity,Magnetism
+🧊|Why is ice slippery?|There is little friction|There is no gravity,It is magnetic
+🪂|What slows down a parachute?|Air resistance|Magnetism,Sunlight
+🧲|What happens when two north poles of magnets meet?|They push apart|They stick together,They melt
+🧲|What happens when a north and a south pole meet?|They pull together|They push apart,They glow
+🔊|What makes a sound?|Something vibrating|Something shining,Something melting
+👤|When are shadows longest?|Early and late in the day|At midday,At midnight
+🌈|What can split sunlight into colours?|Raindrops|Bricks,Wool
+💡|What does light travel in?|Straight lines|Circles,Zigzags
+🎿|Which surface has the most friction?|Carpet|Ice,Polished floor
+📦|One box is heavy and one is light. Which needs a bigger push to get it moving?|The heavy box|The light box,They need the same`,
+magnet1:`🪢|Two teams pull a rope equally hard. What happens?|Nobody moves|The left team wins,The rope gets heavier
+🛝|You make a ramp steeper. What does a toy car do?|Goes faster|Goes slower,Stays still
+⚽|Where will a rolling ball go furthest?|On smooth ice|On long grass,On thick carpet
+🪂|What does a bigger parachute do?|Makes you fall slower|Makes you fall faster,Stops gravity
+🚲|Why do we put oil on a bike chain?|To cut down friction|To make it magnetic,To make it heavier
+🛞|Why do tyres have grooves?|To grip the road|To look nice,To weigh more
+🙌|Why do your hands get warm when you rub them?|Friction|Gravity,Magnetism
+🚀|Which shape moves through air most easily?|A pointed shape|A flat board,An open umbrella
+🛶|Why does a boat float?|Water pushes up on it|It has no weight,Air pulls it up
+🌀|You squash a spring and let go. What does it do?|Pushes back|Stays squashed,Gets colder
+⚖️|A heavy friend and a light friend are on a seesaw. How can they balance?|The heavy one moves nearer the middle|The light one moves nearer the middle,They both jump off
+🎳|A big ball and a small ball roll at the same speed. Which is harder to stop?|The heavier one|The lighter one,They are the same
+🏀|You throw a ball straight up. Why does it come back?|Gravity pulls it|Friction pushes it,It gets tired
+👐|Which force can work without touching?|Magnetism|Friction,A kick
+🧲|What happens when two south poles of magnets meet?|They push apart|They pull together,Nothing at all
+📄|Can a magnet pull a paper clip through a sheet of paper?|Yes|No
+📌|You drop steel pins in the sand. What is the quickest way to get them out?|Use a magnet|Add water,Blow on them
+🥤|Which of these will a magnet not pick up?|An aluminium can|A steel nail,An iron key
+🧭|Why does a compass point north?|Earth acts like a giant magnet|The wind blows it,The Sun pulls it`,
+power2:`🔋|What pushes electricity round a circuit?|A battery|A bulb,A switch
+💡|What happens if there is a gap in a circuit?|The bulb goes out|The bulb gets brighter,The bulb melts
+🔌|What do we call a material that lets electricity through?|A conductor|An insulator,A magnet
+🧤|What do we call a material that stops electricity?|An insulator|A conductor,A battery
+🥄|Which one lets electricity through?|Copper wire|A plastic spoon,A rubber glove
+🎚️|What turns a circuit on and off?|A switch|A bulb,A wire
+🔋|Adding another battery makes a bulb…|Brighter|Dimmer,Heavier
+⚡|What is electricity measured in?|Volts|Litres,Metres
+🌬️|What does a wind turbine make?|Electricity|Wind,Rain
+☀️|What makes electricity from sunlight?|Solar panels|Wind turbines,Magnets
+⛈️|What is lightning?|Electricity in the sky|Falling stars,Burning clouds
+🔧|Why is a plug made of plastic outside?|It is an insulator|It is a conductor,It is magnetic`,
+force2:`⚖️|What are forces measured in?|Newtons|Metres,Litres
+🍎|Who is famous for explaining gravity?|Isaac Newton|Charles Darwin,Neil Armstrong
+🌙|Why could you jump higher on the Moon?|Gravity is weaker|There is more air,It is made of rubber
+⚡|What travels faster?|Light|Sound
+🌩️|Why do we see lightning before we hear thunder?|Light is faster than sound|Sound is faster,Thunder is quiet
+🚀|Can you hear sounds in empty space?|No|Yes
+🏗️|What helps lift heavy things with a rope and wheel?|A pulley|A prism,A battery
+⚙️|What do we call wheels with teeth that turn each other?|Gears|Springs,Levers
+🎢|What energy does a moving roller coaster have?|Kinetic|Chemical,Sound
+🍌|What kind of energy is stored in food?|Chemical|Light,Sound
+🔺|What can split white light into colours?|A prism|A pulley,A magnet
+🛶|What force pushes up on a floating boat?|Upthrust|Friction,Gravity`,
+world0:`🐼|Where do pandas come from?|China|France,Egypt
+🦘|Where do kangaroos live?|Australia|Spain,Canada
+🍕|Which country is pizza from?|Italy|India,Brazil
+🗼|Where is the Eiffel Tower?|Paris|London,Rome
+👑|Where is Big Ben?|London|Paris,New York
+🐫|What are deserts like?|Dry|Wet,Full of trees
+🧊|Where do penguins live in the wild?|The far south|The North Pole,England
+🐻‍❄️|Where do polar bears live?|The Arctic|The jungle,The desert
+🏝️|What has sea all the way round it?|An island|A mountain,A forest
+🌊|What is a very big sea called?|An ocean|A pond,A bath
+⛰️|What is very, very high land called?|A mountain|A beach,A river
+🗺️|What shows us where places are?|A map|A menu,A song`,
+world1:`🏜️|What is the biggest hot desert?|The Sahara|The Alps,The Amazon
+🌊|What is the biggest ocean?|The Pacific|The Atlantic,The Arctic
+⛰️|What is the highest mountain in the world?|Mount Everest|Ben Nevis,Snowdon
+🗼|Which country has the Eiffel Tower?|France|Spain,Germany
+🗽|Where is the Statue of Liberty?|New York|London,Paris
+🔺|Which country has the Great Pyramid of Giza?|Egypt|Greece,China
+🧱|Which country has a Great Wall?|China|Japan,India
+🕌|Which country has the Taj Mahal?|India|Egypt,Italy
+🏟️|Which city has the Colosseum?|Rome|Athens,Madrid
+🧭|Where does the Sun rise?|In the east|In the west,In the north
+🌍|How many continents are there?|Seven|Four,Ten
+🧊|Which is the coldest continent?|Antarctica|Europe,Africa
+➖|What is the line round the middle of the Earth?|The Equator|The Border,The Horizon`,
+world2:`🏞️|Which river flows through London?|The Thames|The Severn,The Seine
+🌊|Which river flows through Egypt?|The Nile|The Amazon,The Danube
+🌳|Where is the biggest rainforest?|South America|Europe,Antarctica
+⛰️|What is the highest mountain in the UK?|Ben Nevis|Snowdon,Scafell Pike
+🗾|Which is the largest country by area?|Russia|China,Canada
+🇻🇦|Which is the smallest country?|Vatican City|Malta,Monaco
+🌏|Which is the biggest continent?|Asia|Africa,Europe
+🏔️|Which mountains are between France and Spain?|The Pyrenees|The Alps,The Andes
+⛰️|Which mountains run down South America?|The Andes|The Alps,The Rockies
+🌋|What comes out of a volcano?|Lava|Snow,Oil
+📐|Which lines go from the North Pole to the South Pole?|Longitude|Latitude,Equator
+🌍|Which continent is Egypt mostly in?|Africa|Europe,South America
+🚢|Which canal joins the Atlantic and Pacific?|The Panama Canal|The Suez Canal,The Grand Canal`,
+units1:`⏱️|How many seconds are in a minute?|60|100,30
+🕐|How many minutes are in an hour?|60|100,24
+🌞|How many hours are in a day?|24|12,60
+📅|How many days are in a week?|7|5,10
+🗓️|How many months are in a year?|12|10,7
+🗓️|How many days are in a year, usually?|365|100,500
+🕧|How many minutes are in half an hour?|30|50,15
+🕒|How many minutes are in a quarter of an hour?|15|25,40
+📅|Which day comes after Tuesday?|Wednesday|Monday,Friday
+📅|Which day comes before Sunday?|Saturday|Friday,Monday
+❄️|Which month comes after December?|January|November,March
+🎄|Which month is Christmas in?|December|June,October`,
+units2:`🗓️|How many weeks are in a year?|52|40,100
+🐸|How many days are in a leap year?|366|365,364
+🎂|How many years are in a decade?|10|100,12
+🏰|How many years are in a century?|100|10,1000
+⏱️|How many seconds are in 3 minutes?|180|300,90
+🕐|How many minutes are in 2 and a half hours?|150|250,120
+🌞|How many hours are in 3 days?|72|36,60
+📅|How many days are in a fortnight?|14|10,7
+🍂|How many days are in September?|30|31,28
+🌸|How many days does February have in a leap year?|29|28,30
+🏛️|How many years are in a millennium?|1000|100,10000
+🕛|What does a.m. mean?|Before midday|After midday,At midnight`};
+/* steps in order: picture and name, joined with > */
+const CHAINS={
+grow0:`🥚 Egg>🐛 Caterpillar>🦋 Butterfly
+🥚 Egg>🐥 Chick>🐔 Hen
+👶 Baby>🧒 Child>🧑 Grown-up
+🌰 Seed>🌱 Shoot>🌻 Flower
+🐶 Puppy>🐕 Dog>🦴 Old dog
+🥣 Mix the cake>🔥 Bake it>🎂 Eat it
+⛄ Winter>🌷 Spring>🌞 Summer
+🌅 Morning>☀️ Afternoon>🌙 Night
+🛁 Have a bath>👕 Put on pyjamas>😴 Go to sleep
+🌧️ Rain falls>💧 Puddles>🌞 Puddles dry up
+🥾 Put on socks>👟 Put on shoes>🚶 Go for a walk`,
+chain1:`🥚 Frogspawn>🐟 Tadpole>🦵 Froglet>🐸 Frog
+🥚 Egg>🐛 Caterpillar>🛌 Chrysalis>🦋 Butterfly
+🌾 Grass>🐇 Rabbit>🦊 Fox
+🥬 Leaf>🐌 Snail>🦔 Hedgehog
+🌰 Acorn>🐭 Mouse>🦉 Owl
+🌾 Grass>🦓 Zebra>🦁 Lion
+🍃 Leaf>🐛 Caterpillar>🐦 Bird>🐈 Cat
+🌰 Seed>🌱 Shoot>🌳 Tree>🍎 Fruit
+👶 Baby>🧒 Child>🧑 Adult>🧓 Older person
+🥚 Egg>🐣 Hatching>🐥 Chick>🐔 Hen
+🌊 Seaweed>🐟 Fish>🦭 Seal`,
+chain2:`🌾 Grass>🦗 Grasshopper>🐸 Frog>🐍 Snake>🦅 Eagle
+🦠 Plankton>🦐 Krill>🐟 Fish>🐧 Penguin>🦭 Leopard seal
+🥬 Lettuce>🐌 Snail>🐦 Thrush>🦅 Hawk
+🌞 Sun>🌾 Grass>🐄 Cow>🧑 Person
+🌿 Pond weed>🐟 Tadpole>🐠 Fish>🐦 Heron
+👄 Mouth>➰ Food pipe>🫃 Stomach>🌀 Small intestine>🧻 Large intestine
+🌊 Sea>💨 Evaporation>☁️ Cloud>🌧️ Rain>🏞️ River
+🌰 Seed>🌱 Germination>🌿 Growth>🌸 Flowering>🐝 Pollination
+🍃 Leaf>🐛 Caterpillar>🐦 Blue tit>🦅 Sparrowhawk
+🌾 Wheat>🐭 Mouse>🐍 Snake>🦉 Owl
+🥚 Egg>🐛 Caterpillar>🛌 Chrysalis>🦋 Butterfly`};
+/* picture|english|french|how it sounds|spanish|how it sounds */
+const PACKS={
+hello:`👋|hello|bonjour|bon-zhoor|hola|oh-la
+🚶|goodbye|au revoir|oh ruh-vwar|adiós|ad-ee-oss
+🙏|please|s’il vous plaît|seel voo play|por favor|por fa-vor
+😊|thank you|merci|mair-see|gracias|gra-thee-ass
+👍|yes|oui|wee|sí|see
+👎|no|non|noh|no|noh`,
+num1:`1️⃣|one|un|uhn|uno|oo-no
+2️⃣|two|deux|duh|dos|doss
+3️⃣|three|trois|twah|tres|tress
+4️⃣|four|quatre|cat-ruh|cuatro|kwat-ro
+5️⃣|five|cinq|sank|cinco|thin-ko`,
+num2:`6️⃣|six|six|seess|seis|sayss
+7️⃣|seven|sept|set|siete|see-et-eh
+8️⃣|eight|huit|weet|ocho|otch-oh
+9️⃣|nine|neuf|nuhf|nueve|nweh-veh
+🔟|ten|dix|deess|diez|dee-eth`,
+colour:`🔴|red|rouge|roozh|rojo|ro-ho
+🔵|blue|bleu|bluh|azul|a-thool
+🟢|green|vert|vair|verde|vair-deh
+🟡|yellow|jaune|zhohn|amarillo|am-a-ree-yo
+⚪|white|blanc|blon|blanco|blan-ko
+🌸|pink|rose|rohz|rosa|ro-sa`,
+animal:`🐱|cat|chat|sha|gato|ga-toh
+🐶|dog|chien|shee-an|perro|pair-oh
+🐟|fish|poisson|pwa-son|pez|peth
+🐦|bird|oiseau|wa-zoh|pájaro|pa-ha-ro
+🐴|horse|cheval|shuh-val|caballo|ka-by-oh
+🐰|rabbit|lapin|la-pan|conejo|ko-neh-ho`,
+food:`🍎|apple|pomme|pom|manzana|man-tha-na
+🍞|bread|pain|pan|pan|pan
+🥛|milk|lait|lay|leche|letch-eh
+💧|water|eau|oh|agua|ag-wa
+🧀|cheese|fromage|fro-mazh|queso|keh-so
+🎂|cake|gâteau|ga-toh|pastel|pas-tell`,
+family:`👩|mum|maman|ma-mon|mamá|ma-ma
+👨|dad|papa|pa-pa|papá|pa-pa
+👦|brother|frère|frair|hermano|air-ma-no
+👧|sister|sœur|suhr|hermana|air-ma-na
+🤝|friend|ami|a-mee|amigo|a-mee-go
+👶|baby|bébé|bay-bay|bebé|beh-beh`,
+nature:`🏠|house|maison|may-zon|casa|ka-sa
+🌞|sun|soleil|so-lay|sol|sol
+🌙|moon|lune|loon|luna|loo-na
+🌷|flower|fleur|fluhr|flor|flor
+🌳|tree|arbre|ar-bruh|árbol|ar-bol
+⭐|star|étoile|ay-twal|estrella|es-tray-ya`,
+phrase:`🙋|my name is|je m’appelle|zhuh ma-pell|me llamo|meh ya-mo
+❓|how are you?|ça va ?|sa va|¿qué tal?|keh tal
+💛|I like|j’aime|zhem|me gusta|meh goos-ta
+😴|good night|bonne nuit|bon nwee|buenas noches|bweh-nass notch-ess
+🎂|happy birthday|joyeux anniversaire|zhwa-yuhz an-ee-ver-sair|feliz cumpleaños|feh-leeth koom-pleh-an-yoss
+🍽️|I am hungry|j’ai faim|zhay fam|tengo hambre|ten-go am-breh`};
+/* flag file|country|capital|continent */
+const LANDS=[`gb|United Kingdom|London|Europe
+fr|France|Paris|Europe
+it|Italy|Rome|Europe
+de|Germany|Berlin|Europe
+es|Spain|Madrid|Europe
+us|United States|Washington, D.C.|North America
+jp|Japan|Tokyo|Asia
+ca|Canada|Ottawa|North America
+br|Brazil|Brasília|South America
+ie|Ireland|Dublin|Europe
+gb-sct|Scotland|Edinburgh|Europe
+gb-wls|Wales|Cardiff|Europe
+gb-eng|England|London|Europe`,`au|Australia|Canberra|Oceania
+in|India|New Delhi|Asia
+cn|China|Beijing|Asia
+gr|Greece|Athens|Europe
+pt|Portugal|Lisbon|Europe
+nl|Netherlands|Amsterdam|Europe
+be|Belgium|Brussels|Europe
+ch|Switzerland|Bern|Europe
+se|Sweden|Stockholm|Europe
+no|Norway|Oslo|Europe
+dk|Denmark|Copenhagen|Europe
+eg|Egypt|Cairo|Africa
+ke|Kenya|Nairobi|Africa
+mx|Mexico|Mexico City|North America
+ar|Argentina|Buenos Aires|South America
+nz|New Zealand|Wellington|Oceania
+ua|Ukraine|Kyiv|Europe`,`fi|Finland|Helsinki|Europe
+pl|Poland|Warsaw|Europe
+ng|Nigeria|Abuja|Africa
+gh|Ghana|Accra|Africa
+ma|Morocco|Rabat|Africa
+cl|Chile|Santiago|South America
+pe|Peru|Lima|South America
+kr|South Korea|Seoul|Asia
+th|Thailand|Bangkok|Asia
+vn|Vietnam|Hanoi|Asia
+jm|Jamaica|Kingston|North America
+is|Iceland|Reykjavik|Europe`];
+/* ---------- more subjects: each level is [name, about, makes a question] ---------- */
+for(const b in BANK)BANK[b]=BANK[b].split('\n').map((r,i)=>{const [e,q,a,w]=r.split('|');return{i,e,q,a,w:w.split(',').map(x=>x.trim())}});
+/* "Washington, D.C." style commas never appear in the banks above, only in LANDS */
+for(const c in CHAINS)CHAINS[c]=CHAINS[c].split('\n').map((r,i)=>({i,s:r.split('>').map(x=>{const j=x.indexOf(' ');return{e:x.slice(0,j),t:x.slice(j+1)}})}));
+for(const p in PACKS)PACKS[p]=PACKS[p].split('\n').map((r,i)=>{const [e,en,fr,frs,es,ess]=r.split('|');return{i:p+i,e,en,fr:[fr,frs],es:[es,ess]}});
+const LANDSETS=LANDS.map((t,b)=>t.split('\n').map((r,i)=>{const [f,n,cap,con]=r.split('|');return{i:b+'-'+i,f,n,cap,con}}));
+/* never the same question twice in one round */
+function anew(make,used,d,k,seen){let q,t=0;do q=make(used,d,k);while(seen.has(q.key)&&++t<60);seen.add(q.key);return q}
+const three=(right,pool)=>shuffle([right,...shuffle([...new Set(pool)].filter(x=>x!==right)).slice(0,2)]);
+const quiz=(key,ask,ans,choices,more)=>({key,word:ans,show:ans,emoji:'❓',ans,choices,ask,prompt:ask,long:true,...more});
+const bank=id=>(used,d)=>{const x=deal(d,id,BANK[id],y=>y.i,used);return quiz(x.q,x.q,x.a,x.w.length>1?shuffle([x.a,...x.w]):[x.a,...x.w].sort(),{emoji:x.e,prompt:x.q.replace('…',' what?')})};
+/* put things in order: tap them in turn, or drag them into the boxes */
+function orderQ(key,ask,items,art){return{key,word:'',show:items.map(x=>x.t).join(', '),ans:'ok',emoji:'🔢',ask,prompt:ask,art,widget(area,judge){
+ area.className='order';const slots=el('div','order-slots'),tray=el('div','order-tray'),fill=items.map(()=>null);let mix;do mix=shuffle(items);while(items.length>1&&mix.every((x,i)=>x===items[i]));
+ const tile=x=>{const b=el('button','tile');b.append(x.pic?x.pic():el('span','',x.e),el('small','',x.t));let from=null,moved=false;
+  const place=i=>{const was=fill.indexOf(x);if(was>=0)fill[was]=null;if(i>=0){if(fill[i]&&was>=0)fill[was]=fill[i];fill[i]=x}draw();if(fill.every(Boolean))judge(fill.every((y,j)=>y===items[j])?'ok':'no')};
+  b.onpointerdown=e=>{from=[e.clientX,e.clientY];moved=false;try{b.setPointerCapture(e.pointerId)}catch(z){}};
+  b.onpointermove=e=>{if(!from)return;const dx=e.clientX-from[0],dy=e.clientY-from[1];if(Math.hypot(dx,dy)>8)moved=true;if(moved){b.classList.add('drag');b.style.transform=`translate(${dx}px,${dy}px)`}};
+  b.onpointerup=e=>{if(!from)return;from=null;b.style.transform='';b.classList.remove('drag');if(!moved)return;b.style.visibility='hidden';const t=document.elementFromPoint(e.clientX,e.clientY);b.style.visibility='';const s=t&&t.closest('.order-slot');place(s?[...slots.children].indexOf(s):-1)};
+  b.onpointercancel=()=>{from=null;b.style.transform='';b.classList.remove('drag')};
+  b.onclick=()=>{if(moved){moved=false;return}place(fill.includes(x)?-1:fill.indexOf(null))};return b};
+ function draw(){slots.replaceChildren(...fill.map((x,i)=>put(el('div','order-slot'+(x?' full':'')),x?tile(x):el('b','',i+1))));tray.replaceChildren(...mix.filter(x=>!fill.includes(x)).map(tile))}
+ put(area,slots,tray);draw();return()=>{fill.forEach((x,i)=>{if(x!==items[i])fill[i]=null});draw()}}}}
+const chain=(id,ask)=>(used,d)=>{const x=deal(d,id,CHAINS[id],y=>y.i,used);return orderQ(x.s.map(y=>y.t).join(' '),ask,x.s)};
+/* planets, drawn rather than emoji so each looks different */
+const PLANETS=[['Mercury','#b3aaa2',16],['Venus','#e9c67d',24],['Earth','#3f8fe0',25],['Mars','#cf5a34',19],['Jupiter','#d9a877',44],['Saturn','#e6cd92',34],['Uranus','#9fe0e4',29],['Neptune','#3b5fd0',28]];
+function planet(n){const [,c,r]=PLANETS.find(p=>p[0]===n),s=svg('planet');s.setAttribute('viewBox','0 0 100 100');
+ const id='p'+n,parts={Mercury:'<circle cx="44" cy="44" r="3"/><circle cx="56" cy="54" r="4"/><circle cx="46" cy="58" r="2"/>',Venus:'<path d="M28 44q22 -8 44 2M28 56q22 8 44 -4" fill="none" stroke-width="3"/>',Mars:'<path d="M35 45q14 8 30 0M40 58q10 5 22 -1" fill="none" stroke-width="3"/>',
+ Jupiter:'<path d="M9 36H91M7 48H93M10 64H90M18 78H82" fill="none" stroke-width="5"/>',Saturn:'<path d="M18 42H82M17 56H83" fill="none" stroke-width="4"/>',Uranus:'<path d="M50 24q-10 26 0 52" fill="none" stroke-width="2"/>',Neptune:'<ellipse cx="43" cy="46" rx="8" ry="4"/>',Earth:''}[n];
+ s.innerHTML=`<defs><clipPath id="${id}"><circle cx="50" cy="50" r="${r}"/></clipPath></defs>${n==='Saturn'?'<ellipse cx="50" cy="50" rx="48" ry="12" fill="none" stroke="#b99a5a" stroke-width="5"/>':''}<circle cx="50" cy="50" r="${r}" fill="${c}"/><g clip-path="url(#${id})" fill="#0003" stroke="#0003" stroke-width="0">${n==='Earth'?'<g fill="#3caf5c" stroke="none"><path d="M34 34q12 -8 18 2q-2 12 -10 12q-10 -2 -8 -14M56 48q14 -4 16 8q-6 14 -14 10q-6 -8 -2 -18M36 60q8 0 8 8q-6 6 -10 0z"/></g>':parts}<circle cx="${50+r*.55}" cy="${50+r*.45}" r="${r*1.05}" fill="#0002" stroke="none" transform="translate(${r*.35} ${r*.35})"/></g>${n==='Jupiter'?'<ellipse cx="66" cy="66" rx="9" ry="5" fill="#c04a2c"/>':n==='Saturn'?'<path d="M2 50a48 12 0 0 0 96 0" fill="none" stroke="#cfae69" stroke-width="5"/>':''}`;
+ return s}
+const P=n=>({t:n,pic:()=>planet(n)}),NAMES=PLANETS.map(p=>p[0]);
+const planetPic=(used,d)=>{const n=deal(d,'pic',NAMES,x=>x,used);return quiz('Planet '+n,'Which planet is this?',n,three(n,NAMES),{art:()=>planet(n),word:'This is '+n})};
+
+const size=n=>PLANETS.find(p=>p[0]===n)[2],line3=l=>()=>{const b=el('div','lineup');l.forEach(n=>b.append(n?put(el('div','tile'),planet(n),el('small','',n)):put(el('div','tile gap'),el('b','','?'))));return b};
+const inOrder=(l,far)=>orderQ((far?'Furthest: ':'Nearest: ')+l.join(' '),'Put these in order, '+(far?'furthest from':'nearest')+' the Sun first.',(far?[...l].reverse():l).map(P));
+const bySize=(l,big)=>{const o=[...l].sort((a,b)=>size(a)-size(b));return orderQ((big?'Biggest: ':'Smallest: ')+o.join(' '),'Put these in order of size, '+(big?'biggest':'smallest')+' first.',(big?o.reverse():o).map(P))};
+const SIZED=['Mercury','Mars','Earth','Neptune','Saturn','Jupiter'],some=(l,n)=>shuffle(l).slice(0,n).sort((a,b)=>NAMES.indexOf(a)-NAMES.indexOf(b));
+/* eight different sorts of question about where the planets are */
+const PLACE={
+ next(){const i=rnd(7);return quiz('After '+NAMES[i],'Which planet comes next after '+NAMES[i]+', going away from the Sun?',NAMES[i+1],three(NAMES[i+1],NAMES.filter(x=>x!==NAMES[i])),{art:()=>planet(NAMES[i])})},
+ gap(){const i=rnd(6),l=NAMES.slice(i,i+3),g=rnd(3),a=l[g];return quiz('Missing '+a+i,'Which planet is missing from the line?',a,three(a,NAMES.filter(x=>x===a||!l.includes(x))),{art:line3(l.map((x,j)=>j===g?null:x))})},
+ near(){const l=some(NAMES,3),a=l[0];return quiz('Nearest of '+l,'Which of these is closest to the Sun?',a,shuffle(l),{emoji:'🌞'})},
+ farther(){const l=some(NAMES,3),a=l[2];return quiz('Furthest of '+l,'Which of these is furthest from the Sun?',a,shuffle(l),{emoji:'🥶'})},
+ count(){const i=rnd(8),w=['first','second','third','fourth','fifth','sixth','seventh','eighth'][i];return quiz('Number '+(i+1),'Which planet is '+w+' from the Sun?',NAMES[i],three(NAMES[i],NAMES),{emoji:'🌞'})},
+ big(){const l=shuffle(SIZED).slice(0,3),a=[...l].sort((x,y)=>size(y)-size(x))[0];return quiz('Biggest of '+[...l].sort(),'Which of these is the biggest?',a,l,{emoji:'🐘'})}};
+const mixUp=(kinds,d,used)=>{/* every sort of question once before any comes round again */let left=kinds.filter((_,i)=>!used.has('kind'+i));if(!left.length){kinds.forEach((_,i)=>used.delete('kind'+i));left=kinds}const f=pick(left);used.add('kind'+kinds.indexOf(f));return varied(d,f)};
+const PLACE1=[()=>{const i=rnd(6);return inOrder(NAMES.slice(i,i+3),rnd(2))},PLACE.next,PLACE.gap,PLACE.near,()=>{const i=rnd(5);return inOrder(NAMES.slice(i,i+4),rnd(2))},PLACE.farther,()=>bySize(shuffle(SIZED).slice(0,3),rnd(2)),PLACE.count];
+const PLACE2=[()=>inOrder(some(NAMES,5),0),()=>inOrder(some(NAMES,5),1),()=>bySize(shuffle(SIZED).slice(0,5),0),()=>bySize(shuffle(SIZED).slice(0,4),1),PLACE.count,PLACE.gap,()=>inOrder(NAMES,0),PLACE.next];
+const planetOrder=(used,d)=>mixUp(PLACE1,d,used),planetSort=(used,d)=>mixUp(PLACE2,d,used);
+/* the clock */
+const clockWords=(h,m)=>{const H=x=>(x+11)%12+1,n={5:'5',10:'10',20:'20',25:'25'};return m===0?H(h)+' o’clock':m===30?'Half past '+H(h):m===15?'Quarter past '+H(h):m===45?'Quarter to '+H(h+1):m<30?n[m]+' past '+H(h):n[60-m]+' to '+H(h+1)};
+const two2=n=>String(n).padStart(2,'0');
+function clockFace(total){const s=svg('clock');s.setAttribute('viewBox','0 0 200 200');let h='<circle cx="100" cy="100" r="94" fill="#fff" stroke="#6a45cc" stroke-width="9"/>';
+ for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r=i%5?84:80;h+=`<line x1="${100+Math.sin(a)*r}" y1="${100-Math.cos(a)*r}" x2="${100+Math.sin(a)*88}" y2="${100-Math.cos(a)*88}" stroke="#1d2b53" stroke-width="${i%5?1.2:3.5}"/>`}
+ for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;h+=`<text x="${100+Math.sin(a)*67}" y="${106-Math.cos(a)*67}" text-anchor="middle" font-size="18" font-weight="700" fill="#1d2b53">${i}</text>`}
+ s.innerHTML=h+'<g class="hh"><line x1="100" y1="108" x2="100" y2="60" stroke="#d6407a" stroke-width="9" stroke-linecap="round"/></g><g class="mh"><line x1="100" y1="112" x2="100" y2="30" stroke="#1673c4" stroke-width="6" stroke-linecap="round"/></g><circle cx="100" cy="100" r="7" fill="#1d2b53"/>';
+ s.turn=t=>{s.querySelector('.hh').setAttribute('transform',`rotate(${t/2} 100 100)`);s.querySelector('.mh').setAttribute('transform',`rotate(${t%60*6} 100 100)`)};s.turn(total);return s}
+const mins=l=>()=>({h:1+rnd(12),m:pick(l)});
+const readClock=l=>(used,d)=>varied(d,()=>{const {h,m}=mins(l)(),a=clockWords(h,m),wrong=[clockWords(h%12+1,m),clockWords(h,l.length>1?pick(l.filter(x=>x!==m)):m),clockWords((h+9)%12+1,m),clockWords(h,(m+30)%60)];return quiz('Clock '+a,'What time is it?',a,three(a,wrong),{art:()=>clockFace(h%12*60+m)})});
+const setClock=(l,snap)=>(used,d)=>varied(d,()=>{const {h,m}=mins(l)(),a=clockWords(h,m),goal=h%12*60+m;return{key:'Set '+a,word:a,show:a,ans:'ok'+goal,emoji:'',ask:'Move the hands to make it '+a.toLowerCase()+'.',prompt:'Make the clock say '+a,art:()=>null,widget(area,judge){
+ area.className='setclock';let t=0,hold=null;const c=clockFace(0),go=x=>{t=((x%720)+720)%720;c.turn(t)};c.classList.add('live');
+ const move=e=>{const r=c.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,a=(Math.atan2(x,-y)*180/Math.PI+360)%360;
+  if(!hold){const near=(p,q)=>Math.min(Math.abs(p-q),360-Math.abs(p-q)),dh=near(a,t/2),dm=near(a,t%60*6);hold=Math.hypot(x,y)<r.width*.27&&dh<dm+25||dh+20<dm?'h':'m'}
+  if(hold==='h'){const h2=Math.round((a-(t%60)/2)/30);go(h2*60+t%60)}else{const m2=Math.round(a/6/snap)*snap%60,old=t%60;let hr=Math.floor(t/60);if(old>=45&&m2<=15)hr++;if(old<=15&&m2>=45)hr--;go(hr*60+m2)}};
+ c.onmousedown=e=>e.preventDefault();c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch(z){}hold=null;move(e)};c.onpointermove=e=>{if(hold)move(e)};c.onpointerup=c.onpointercancel=()=>hold=null;
+ put(area,c,put(el('div','two'),el('button','','Hour +1',()=>go(t+60)),el('button','','+'+snap+' min',()=>go(t+snap))),el('button','start','Check',()=>judge('ok'+t)));return()=>{}}}});
+const digital=(used,d)=>varied(d,()=>{const {h,m}=mins([0,15,30,45,10,20,40,50])(),a=h+':'+two2(m);return quiz('Digital '+a,'Which digital time matches?',a,three(a,[h%12+1+':'+two2(m),h+':'+two2((m+15)%60),(m/5||12)+':'+two2(h*5%60)]),{art:()=>clockFace(h%12*60+m)})});
+const day24=(used,d)=>varied(d,()=>{const h=13+rnd(11),m=pick([0,15,30,45,5,20,50]),a=h+':'+two2(m),p=h<18?'afternoon':'evening',t=(h-12)+':'+two2(m);if(rnd(2))return quiz('24 hour '+a,'What is '+t+' in the '+p+' on a 24-hour clock?',a,three(a,[(h-1)+':'+two2(m),(h+10)%24+':'+two2(m),(h>13?h-2:h+2)+':'+two2(m)]),{emoji:'🕰️'});
+ return quiz('24 hour '+a,'The clock says '+a+'. What time is that?',t+' p.m.',three(t+' p.m.',[t+' a.m.',h%10+':'+two2(m)+' p.m.',(h-11)+':'+two2(m)+' p.m.']),{emoji:'🕰️'})});
+const later=(used,d)=>varied(d,()=>{const h=1+rnd(9),m=rnd(12)*5,g=pick([15,20,25,35,40,45,50,65,75,90]),t=h*60+m+g,F=x=>((Math.floor(x/60)+11)%12+1)+':'+two2(x%60),a=F(t);const nice=g>60?Math.floor(g/60)+' hour and '+g%60+' minutes':g+' minutes';return quiz('Later '+h+m+g,pick(['A film starts at ','A bus leaves at ','Lunch starts at '])+F(h*60+m)+' and takes '+nice+'. When does it end?',a,three(a,[F(t+10),F(t-10),F(t+60)]),{emoji:'⏳'})});
+/* money */
+const COINS=[1,2,5,10,20,50,100,200],cash=p=>p<100?p+'p':'£'+(p%100?(p/100).toFixed(2):p/100);
+function coin(v){const c=el('span','coin c'+v,cash(v));return c}
+const coinRow=l=>{const r=el('div','coins');l.forEach(v=>r.append(coin(v)));return r};
+const nameCoin=(used,d)=>{const v=deal(d,'coin',COINS,x=>x,used);const n={1:'One pence',2:'Two pence',5:'Five pence',10:'Ten pence',20:'Twenty pence',50:'Fifty pence',100:'One pound',200:'Two pounds'};return quiz('Coin '+cash(v),'Which coin is this?',n[v],three(n[v],Object.values(n)),{art:()=>coinRow([v])})};
+const countCoins=(set,max,n)=>(used,d)=>varied(d,()=>{let l,t;do{l=[...Array(2+rnd(n))].map(()=>pick(set)).sort((a,b)=>b-a);t=l.reduce((a,b)=>a+b,0)}while(t>max);const step=set[0]<5?1:5;return quiz('Coins '+l.join('+'),'How much money is here?',cash(t),three(cash(t),[t+step,t+2*step,Math.max(step,t-step)].map(cash)),{art:()=>coinRow(l),long:false})});
+const THINGS='🍎 apple|🍌 banana|🧃 juice|🍪 cookie|🖍️ crayon|🎈 balloon|🧁 cupcake|🪀 yo-yo|📒 notebook|🍦 ice cream|🚗 toy car|⚽ ball'.split('|');
+const pay=(set,make)=>(used,d)=>varied(d,()=>{const p=make(),[e,...n]=pick(THINGS).split(' '),name=n.join(' ');return{key:'Pay '+cash(p),word:'',show:'coins that add up to '+cash(p),ans:'ok',emoji:e,ask:'The '+name+' costs '+cash(p)+'. Tap coins to pay for it.',prompt:'The '+name+' costs '+cash(p)+'. Can you pay for it?',widget(area,judge){
+ area.className='shop';const mine=[],tray=el('div','coins tray'),sum=el('div','sum'),purse=el('div','coins');const draw=()=>{tray.replaceChildren(...mine.map((v,i)=>{const b=coin(v);b.onclick=()=>{mine.splice(i,1);draw()};return b}));sum.textContent=cash(mine.reduce((a,b)=>a+b,0))};
+ set.forEach(v=>{const b=el('button','purse');b.append(coin(v));b.setAttribute('aria-label',cash(v));b.onclick=()=>{if(mine.length<14){mine.push(v);tone([900+v]);draw()}};purse.append(b)});draw();
+ put(area,sum,tray,purse,put(el('div','two'),el('button','','↩️ Take one back',()=>{mine.pop();draw()}),el('button','start','Pay',()=>judge(mine.reduce((a,b)=>a+b,0)===p?'ok':'no'))));return()=>{mine.length=0;draw()}}}});
+const change=(gave,make)=>(used,d)=>varied(d,()=>{const p=make(),g=pick(gave),c=g-p,[e,...n]=pick(THINGS).split(' ');return quiz('Change '+cash(g)+' '+cash(p),'A '.replace('A ',/^[aeiou]/.test(n[0])?'An ':'A ')+n.join(' ')+' costs '+cash(p)+'. You pay with '+cash(g)+'. How much change?',cash(c),three(cash(c),[c+10,Math.max(1,c-10),c+100,c+5].map(cash)),{emoji:e})});
+const addPrices=(used,d)=>varied(d,()=>{const a=5*(11+rnd(60)),b=5*(11+rnd(60)),t=a+b,[x,y]=shuffle(THINGS).slice(0,2).map(z=>z.split(' '));return quiz('Prices '+t,'How much for both? '+cash(a)+' add '+cash(b),cash(t),three(cash(t),[t+10,t-10,t+100,t+5].map(cash)),{emoji:x[0]+y[0]})});
+const saleQ=(used,d)=>varied(d,()=>{const c=pick([10,20,25,50]),p=100*pick([4,8,12,16,20,24,40]),a=p-p*c/100,[e,...n]=pick(THINGS).split(' ');return quiz('Sale '+c+'% '+cash(p),'Sale! '+c+'% off a '+cash(p)+' toy. What is the new price?',cash(a),three(cash(a),[p*c/100,a+100,a-50,p-c].map(cash)),{emoji:'🏷️'})});
+/* flags and places */
+const landPool=b=>b===2?[...LANDSETS[1],...LANDSETS[2]]:b?[...LANDSETS[0],...LANDSETS[1]]:LANDSETS[0];
+const flagPic=f=>{const i=el('img','flag');i.src='flags/'+f+'.svg';i.alt='A flag';return i};
+const flagQ=b=>(used,d)=>{const L=landPool(b),x=deal(d,'flag'+b,L,y=>y.i,used);return quiz('Flag '+x.n,'Which country has this flag?',x.n,three(x.n,L.map(y=>y.n)),{art:()=>flagPic(x.f)})};
+const capQ=b=>(used,d)=>{const L=landPool(b).filter(y=>y.n!=='United Kingdom'),x=deal(d,'cap'+b,L,y=>y.i,used);return quiz('Capital '+x.n,'What is the capital city of '+(/^(Netherlands|United)/.test(x.n)?'the ':'')+x.n+'?',x.cap,three(x.cap,L.map(y=>y.cap)),{art:()=>flagPic(x.f)})};
+const contQ=(used,d)=>{const x=deal(d,'cont',landPool(1),y=>y.i,used);return quiz('Continent '+x.n,'Which continent is '+(/^(Netherlands|United)/.test(x.n)?'the ':'')+x.n+' in?',x.con,three(x.con,['Europe','Asia','Africa','North America','South America','Oceania']),{art:()=>flagPic(x.f)})};
+/* languages: each level teaches a few words first, then asks only about those */
+const TONGUE={fr:['French','fr-FR'],es:['Spanish','es-ES']},wordsOf=packs=>packs.flatMap(p=>PACKS[p]),pic=w=>w.e+' '+w.en;
+const lingo=(l,w)=>({lang:TONGUE[l][1],after:w[l][0],fact:w[l][0]+' means '+w.en,tips:['It sounds like “'+w[l][1]+'”',w[l][0]+' = '+pic(w)]});
+/* the first half of a round goes from the new word to its meaning, which is easier; then the other way round */
+const learnt=(l,packs)=>(used,d)=>{const W=wordsOf(packs),back=used.size>=4,pool=back?W.map(w=>({...w,i:'say'+w.i})):W,w=deal(d,l+packs.join(''),pool,x=>x.i,used),near=PACKS[packs.find(p=>PACKS[p].some(x=>x.en===w.en))],rest=(near.length>3?near:W).filter(x=>x.en!==w.en&&x[l][0]!==w[l][0]);
+ if(!back)return quiz(w[l][0]+' ('+w.en+')','What does “'+w[l][0]+'” mean?',pic(w),three(pic(w),rest.map(pic)),{emoji:'👂',prompt:w[l][0],show:w.en,...lingo(l,w)});
+ return quiz(w.en+' in '+TONGUE[l][0],'How do you say “'+w.en+'” in '+TONGUE[l][0]+'?',w[l][0],three(w[l][0],rest.map(x=>x[l][0])),{...lingo(l,w),emoji:w.e,lang:null,lang2:TONGUE[l][1]})};
+const makeIt=(l,packs)=>(used,d)=>{const W=wordsOf(packs).filter(w=>/^\p{L}{3,8}$/u.test(w[l][0])),x=deal(d,l+'make'+packs,W,w=>w.i,used),w=x[l][0];let t;do t=shuffle([...w]);while(t.join('')===w);return{key:'Spell '+w+' ('+x.en+')',word:w,show:w,emoji:x.e,ans:w,keys:t,tiles:true,flash:true,ask:'Look, remember, then build “'+x.en+'” in '+TONGUE[l][0],prompt:w,...lingo(l,x),tips:['It starts with “'+w[0]+'”','It is spelled '+[...w].join(' – ')]}};
+const LESSONS={hello:['Hello and goodbye','Your first words'],num1:['Numbers 1 to 5','Count to five'],num2:['Numbers 6 to 10','Count to ten'],colour:['Colours','Red, blue and more'],animal:['Animals','Cat, dog and friends'],food:['Food and drink','Apple, bread and more'],family:['My family','Mum, dad and friends'],nature:['Home and outdoors','House, sun and moon'],phrase:['Useful phrases','Say a bit more']};
+const lang=l=>{const go=(...p)=>p.map(x=>[...LESSONS[x],learnt(l,[x]),PACKS[x]]),mix=p=>['Mix it up','All the words so far',learnt(l,p)],build=p=>['Build the word','Look, then put the letters in order',makeIt(l,p),wordsOf(p).filter(w=>/^\p{L}{3,8}$/u.test(w[l][0])).slice(0,6)];
+ const a=['hello','num1','colour','animal','num2','food'],b=[...a,'family','nature'];
+ return[[...go(...a),mix(a)],[...go(...b),mix(b),build(['animal','food','nature'])],[...go(...b,'phrase'),mix([...b,'phrase']),build(['animal','food','family','nature'])]]};
+/* meet the words one at a time before the game */
+function learn(k,s,lv){
+ const words=levelsOf(k,s)[lv][3],L=TONGUE[s];let i=0;
+ function card(){show('learn');document.body.dataset.world=KIDS[k].world;const w=words[i],[t,how]=w[s],last=i===words.length-1,hear=()=>say(t,L[1]);
+  put(app,put(el('div','bar'),el('button','','⬅ Back',()=>levels(k,s)),put(el('span','track'),...words.map((_,j)=>el('i',j<i?'on':j===i?'now':'')))),el('h1','','New words'),
+   put(el('div','card'),el('div','big',w.e),el('div','sum word',t),el('div','','means '+w.en),el('div','small','Say it like: '+how),el('button','','🔊 Hear it again',hear)),
+   el('div','msg','Say it out loud!'),el('button','start',last?'▶ Play the game':'Next ➜',()=>{if(last)play(k,s,lv);else{i++;card()}}),i?el('button','','⬅ Last word',()=>{i--;card()}):null,last?null:el('button','','Skip to the game',()=>play(k,s,lv)));hear()}
+ card()}
+/* two free hints: how it sounds and one wrong answer gone, then the answer card */
+function tipBox(q,area){let n=0;const box=el('div','tips'),b=el('button','','💡 Hint',()=>{if(n>=q.tips.length)return;box.append(el('div','tip',q.tips[n]));
+  if(!n&&q.choices){const wrong=[...area.querySelectorAll('button')].filter(x=>x.textContent!==q.ans&&!x.disabled);if(wrong.length>1)pick(wrong).disabled=true}
+  if(++n===q.tips.length)b.disabled=true;else b.textContent='💡 Another hint'});box.append(b);return box}
+const MORE={
+ space:['Space','🪐',[[['Space words','Sun, Moon and rockets',bank('space0')],['Name the planet','Which one is this?',planetPic],['Day or night?','When does it happen?',bank('day0')]],
+  [['Planet names','Clues about planets',bank('planet1')],['Planets in order','Drag them, and work out what is missing',planetOrder],['Space explorer','Moons, stars and comets',bank('space1')]],
+  [['Planet expert','Trickier clues',bank('planet2')],['Sort the planets','By distance and by size',planetSort],['Space scientist','Eclipses, tides and stars',bank('space2')]]]],
+ bio:['Biology','🧬',[[['My body','What does what?',bank('body0')],['Alive or not?','Living things',bank('alive0')],['What comes next?','Put them in order',chain('grow0','What happens first? Put these in order.')]],
+  [['Inside my body','Bones, heart and lungs',bank('body1')],['Living things','Plants and animals',bank('life1')],['Life cycles and food chains','Put them in order',chain('chain1','Put these in order, from first to last.')]],
+  [['Body systems','Organs, cells and nerves',bank('body2')],['Life on Earth','Habitats and adaptation',bank('life2')],['Longer chains','Put them in order',chain('chain2','Put these in order, from first to last.')]]]],
+ chem:['Chemistry','🧪',[[['Solid, liquid or gas?','What is it?',bank('state0')],['Float or sink?','Make a guess',bank('float0')]],
+  [['Materials','What things are made of',bank('stuff1')],['Changes','Melting, freezing and mixing',bank('change1')]],
+  [['Reactions','Rust, acids and gases',bank('react2')],['Elements','Symbols and what they do',bank('elem2')]]]],
+ phys:['Physics','🧲',[[['Push or pull?','How do you move it?',bank('push0')],['Light, sound and speed','Which one?',bank('light0')]],
+  [['Forces and light','Gravity, friction and shadows',bank('force1')],['Forces challenge','Slopes, springs, balance and magnets',bank('magnet1')]],
+  [['Electricity','Circuits and power',bank('power2')],['Forces and energy','Newtons and more',bank('force2')]]]],
+ time:['Time','🕰️',[[['O’clock','Read the clock',readClock([0])],['Half past','Read the clock',readClock([0,30])],['Move the hands','Set the clock yourself',setClock([0,30],30)]],
+  [['Quarter past and to','Read the clock',readClock([0,15,30,45])],['Move the hands','Set the clock yourself',setClock([0,15,30,45],15)],['Every five minutes','Read the clock',readClock([5,10,20,25,35,40,50,55])],['Digital times','Match them up',digital],['Days and months','Seconds to years',bank('units1')]],
+  [['Clock master','Set any time',setClock([5,10,20,25,35,40,50,55],5)],['24-hour clock','Like 17:30',day24],['How long?','Work out when it ends',later],['Time facts','Decades, fortnights and more',bank('units2')]]]],
+ money:['Money','💷',[[['Name the coin','Which coin is this?',nameCoin],['Count the pennies','Up to 10p',countCoins([1,2,5],10,3)],['Go shopping','Pay with coins',pay([1,2,5],()=>2+rnd(9))]],
+  [['Count the coins','Up to £1',countCoins([5,10,20,50],100,4)],['Go shopping','Pay up to £2',pay([5,10,20,50,100],()=>5*(4+rnd(37)))],['Change from £1','How much back?',change([100],()=>5*(1+rnd(18)))]],
+  [['Two prices','Add them up',addPrices],['Bigger change','From £5 and £10',change([500,1000],()=>5*(21+rnd(75)))],['Sale time','Percentages off',saleQ]]]],
+ world:['World','🌍',[[['Flags','Which country?',flagQ(0)],['Places and animals','Where in the world?',bank('world0')]],
+  [['More flags','Which country?',flagQ(1)],['Continents','Where is it?',contQ],['Capital cities','Name the capital',capQ(0)],['World wonders','Famous places',bank('world1')]],
+  [['Tricky flags','Which country?',flagQ(2)],['More capitals','Name the capital',capQ(2)],['Geography expert','Rivers, mountains and lines',bank('world2')]]]],
+ fr:['French','🥐',lang('fr')],es:['Spanish','💃',lang('es')]};
+const CORE=['add','spell','animals'],SCI=['space','bio','chem','phys'],LANG=['fr','es'],EXTRA=Object.keys(MORE);
+for(const s in MORE){TITLE[s]=MORE[s][0];ICON[s]=MORE[s][1];SETS.forEach((set,b)=>set[s]=MORE[s][2][b])}
+const GROUPS={sci:['Science','🔬',SCI],lang:['Languages','💬',LANG]};
+const groupOf=s=>Object.keys(GROUPS).find(g=>GROUPS[g][2].includes(s));
+const upFrom=(k,s)=>{const g=groupOf(s);g?group(k,g):hub(k)};
+function tileFor(k,icon,title,go){const b=el('button','kid',null,()=>{say(title);go()});b.style.setProperty('--c',KIDS[k].c);return put(b,el('span','big',icon),el('b','',title))}
+function group(k,g){show('group');const [t,,list]=GROUPS[g],box=el('div','games pair');list.forEach(s=>box.append(tileFor(k,ICON[s],TITLE[s],()=>levels(k,s))));put(app,topbar(k,()=>hub(k)),el('h1','',t),box)}
+function tiles(k){const box=el('div','games');
+ CORE.forEach(s=>box.append(tileFor(k,ICON[s],titleOf(k,s),()=>levels(k,s))));for(const g in GROUPS)box.append(tileFor(k,GROUPS[g][1],GROUPS[g][0],()=>group(k,g)));
+ ['time','money','world'].forEach(s=>box.append(tileFor(k,ICON[s],TITLE[s],()=>levels(k,s))));
+ return put(box,tileFor(k,'🖍️','Drawing',()=>drawing(k)),tileFor(k,'🃏','Pairs',()=>pairs(k)),tileFor(k,'🎵','Music',()=>music(k)))}
+/* pairs and music pay stars for the first few goes each day */
+function prize(k,game,pts,most){const G=data[k].games||(data[k].games={}),g=G[game]||(G[game]={});if(g.day!==today()){g.day=today();g.n=0}g.n++;const give=g.n<=most?pts:0,got=earn(k,give);save(k);count('games');return{give,got}}
+function after(k,got,then){got>=0?fanfare(k,got,then):then()}
+function pairs(k,n){
+ const K=KIDS[k],size=n||(K.age<5?4:K.age<7?6:K.age<10?8:10),own=[];for(let i=0;i<Math.floor(data[k].stars/PER);i++)own.push(stickerAt(k,i));
+ const set=[...new Set([...shuffle([...new Set(own)]),...shuffle(ALBUMS[FIRST[K.world]].list)])].slice(0,size),cards=shuffle([...set,...set]);let open=[],found=0,goes=0,lock=false;
+ show('pairs');document.body.dataset.world=K.world;const g=el('div','pairs'),m=el('div','msg','Find the matching stickers');m.setAttribute('role','status');g.style.setProperty('--n',size>8?5:4);
+ cards.forEach((x,i)=>{const b=el('button','pc','?',()=>{if(lock||b.dataset.up)return;b.dataset.up=1;b.textContent=x;b.setAttribute('aria-label',x);tone([600]);open.push([x,b]);if(open.length<2)return;goes++;
+  const [p,q]=open;open=[];if(p[0]===q[0]){found++;p[1].classList.add('got');q[1].classList.add('got');tone([659,880]);m.textContent=pick(K.cheers);if(found===size){lock=true;setTimeout(win,900)}}
+  else{lock=true;timer=setTimeout(()=>{[p,q].forEach(([,c])=>{delete c.dataset.up;c.textContent='?';c.setAttribute('aria-label','Card')});lock=false},K.age<6?1300:900)}});b.setAttribute('aria-label','Card '+(i+1));g.append(b)});
+ const pickSize=el('div','ages');[4,6,8,10].forEach(x=>pickSize.append(el('button',x===size?'picked':'',x+' pairs',()=>pairs(k,x))));
+ put(app,topbar(k,()=>hub(k)),el('h1','','Pairs'),m,g,pickSize);say('Find the matching stickers');
+ function win(){const G=(data[k].games||{}).pairs||{},best=(G.best||{})[size],{give,got}=prize(k,'pairs',size>=8?5:3,3),now=data[k].games.pairs;now.best={...now.best};const rec=!best||goes<best;if(rec)now.best[size]=goes;save(k);
+  after(k,got,()=>{show('pairsdone');document.body.dataset.world=K.world;confetti();tone([523,659,784,1047]);put(app,put(el('div','card'),el('div','pop','🃏'),el('h1','','All matched!'),el('div','','You did it in '+goes+' goes.'+(rec&&best?' That is your best yet!':best?' Your best is '+Math.min(best,goes)+'.':'')),give?el('div','sum','+'+give+' ⭐'):el('div','small','You have earned today’s stars for this game')),el('button','start','▶ Play again',()=>pairs(k,size)),el('button','','⬅ Back to games',()=>hub(k)));say('All matched! Well done.')})}
+}
+const NOTES=[[262,'#e4322b'],[294,'#ff8a1f'],[330,'#f2bd00'],[392,'#1f9d63'],[440,'#35aaf0'],[523,'#6a45cc']];
+function music(k){
+ const K=KIDS[k],n=K.age<6?4:K.age<9?5:6;let tune=[],at=0,mode='free',gap,won=0,was=((data[k].games||{}).music||{}).best||0;show('music');document.body.dataset.world=K.world;
+ const m=el('div','msg','Play what you like, or copy the tune to win stars'),box=el('div','notes');m.setAttribute('role','status');
+ const ping=i=>{const b=box.children[i];tone([NOTES[i][0]]);b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),260)};
+ NOTES.slice(0,n).forEach(([,c],i)=>{const b=el('button','note-key',null);b.style.background=c;b.setAttribute('aria-label','Note '+(i+1));b.onpointerdown=e=>{e.preventDefault();press(i)};b.onclick=e=>{if(e.detail===0)press(i)};box.append(b)});
+ const go=el('button','start','▶ Copy the tune',()=>{tune=[];grow()});
+ function press(i){if(mode==='wait')return;ping(i);if(mode==='free')return;if(tune[at]!==i)return over();if(++at===tune.length)right()}
+ /* a star for every tune copied, straight away, up to 20 a day */
+ function right(){mode='wait';const G=data[k].games||(data[k].games={}),g=G.music||(G.music={});if(g.starDay!==today()){g.starDay=today();g.stars=0}
+  const len=tune.length,star=g.stars<20?1:0;g.stars+=star;won+=star;if(len>(g.best||0))g.best=len;const got=earn(k,star);save(k);
+  const p=app.querySelector('.bar .pill');p.textContent=face(k)+' ⭐ '+data[k].stars;if(star){p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump')}
+  m.textContent=pick(K.cheers)+(star?' +1 ⭐':'');setTimeout(()=>{if(screen==='music')tone([784,1047])},250);timer=setTimeout(()=>after(k,got,()=>{if(screen==='music')grow()}),1200)}
+ function grow(){go.style.visibility='hidden';mode='wait';tune.push(rnd(n));if(tune.length===1&&K.age>8)tune.push(rnd(n));m.textContent='Listen...';gap=Math.max(330,620-tune.length*25);
+  tune.forEach((x,i)=>setTimeout(()=>{if(screen==='music')ping(x)},500+i*gap));timer=setTimeout(()=>{mode='copy';at=0;m.textContent='Your turn! '+tune.length+(tune.length>1?' notes':' note')},600+tune.length*gap)}
+ function over(){mode='wait';const len=tune.length-1;tone([220,180]);count('games');timer=setTimeout(()=>{show('musicdone');document.body.dataset.world=K.world;if(len){confetti();tone([523,659,784,1047])}
+   put(app,put(el('div','card'),el('div','pop','🎵'),el('h1','',len?'You copied '+len+(len===1?' note!':' notes!'):'Good try!'),len>was?el('div','','That is your longest tune yet!'):el('div','','Your longest is '+was+'.'),won?el('div','sum','+'+won+' ⭐'):len?el('div','small','You have all 20 of today’s music stars. Keep going for your longest tune!'):null),el('button','start','▶ Play again',()=>music(k)),el('button','','⬅ Back to games',()=>hub(k)));say(len?'Well done! You copied '+len+' notes.':'Good try!')},700)}
+ put(app,topbar(k,()=>hub(k)),el('h1','','Music'),quiet?el('button','','🔇 Sound is off. Tap to turn it on',()=>{quiet=false;music(k)}):null,m,box,go);
+}
+function play(k,s,lv,turn){
+ const d=data[k],band=d.at[s].b,used=new Set(),seen=new Set();let num=0,firsts=0,won=0;
+ function next(){
+  if(turn&&num===1)return turn.done(won);
+  if(num===ROUND)return finish();
+  let q;const make=levelsOf(k,s)[lv][2];if(make)q=anew(make,used,d,k,seen);else if(band)q=olderQ(s,lv,used,d,band);else if(s==='add')q=varied(d,()=>sumQ(lv,k));else q=s==='animals'?animalQ(lv,used,d):spellQ(lv,used,d,k);
+  ask(q);
+ }
+ function ask(q){
+  show('play');document.body.dataset.world=KIDS[k].world;let tries=0,typed=[],done=false,busy=false;
+  const card=el('div','card'),msg=el('div','msg'),area=el('div'),slots=el('div','slots'+((q.gap!=null?q.word:q.keys?q.ans:'').length>7?' many':''));msg.setAttribute('role','status');
+  if(s==='add'){
+   if(q.pics){const p=el('div','pics');put(p,el('div','group',q.pics[0]),el('span','sum','+'),el('div','group',q.pics[1]));card.append(p)}
+   card.append(el('div','sum',q.sum+(q.keys?'':' ?')));
+  }else{const a=q.art?q.art():el('div','big',q.emoji);if(a)card.append(a)}
+  card.append(el('div','',q.ask?q.ask:s==='add'?'How many altogether?':lv===0?'What does it start with?':lv===1?'Which word is it?':lv===2?'Which letter is missing?':'Spell the word'));
+  const length=q.keys?q.ans.length:0;
+  function draw(){
+   slots.replaceChildren();
+   if(q.gap!=null)[...q.word].forEach((c,i)=>slots.append(el('div','slot',i===q.gap?(done?c:''):c)));
+   else for(let i=0;i<length;i++)slots.append(el('div','slot',typed[i]?typed[i].ch:''));
+  }
+  draw();
+  if(q.flash){const w=el('div','sum',q.word),peek=()=>{w.style.visibility='visible';setTimeout(()=>w.style.visibility='hidden',3000)};peek();card.append(w,el('button','','👀 Look again',peek))}
+  card.append(slots,el('button','','🔊 Hear it',()=>say(q.prompt,q.lang)));
+  function judge(value,btn){
+   if(value===q.ans){
+    done=true;busy=true;const pts=tries===0?2:tries===1?1:0;num++;won+=pts;if(!tries)firsts++;
+    const got=earn(k,pts),day=d.days[today()];day.q++;if(!tries)day.f++;
+    if(!tries&&d.tricky[q.key]){if(--d.tricky[q.key]<1)delete d.tricky[q.key]}
+    const L=d.levels[levelKey(k,s,lv)]||(d.levels[levelKey(k,s,lv)]={rounds:0,q:0,f:0,best:0});L.q++;if(!tries)L.f++;
+    save(k);if(btn)btn.classList.add('right');draw();confetti();tone([523,659,784]);
+    
+    const cheer=pick(KIDS[k].cheers)+(pts?' +'+pts+' ⭐':'');
+    msg.textContent=cheer+(q.fact?' '+q.fact[0].toUpperCase()+q.fact.slice(1)+'.':'');if(q.after)say(q.after,q.lang||q.lang2);else say((s!=='add'&&q.word?q.word+'. ':'')+cheer.replace(/[^a-zA-Z !]/g,''));
+    timer=setTimeout(()=>got>=0?fanfare(k,got,next):next(),got>=0?1100:q.fact?2800:1900);
+   }else{
+    tries++;busy=true;tone([220,180]);if(tries===1){d.tricky[q.key]=(d.tricky[q.key]||0)+1;save(k)}
+    if(btn)btn.classList.add('wrong');
+    const help=tries>=2,answer=/^[a-z’0-9]+$/.test(q.ans)?q.ans:q.word;msg.textContent=help&&q.show?'The answer is: '+q.show+'. Now you try it.':help?'It is “'+(answer===q.ans?q.ans:q.ans+(q.ans===q.emoji?'':' '+answer))+'”. Now you try it.':'Nearly! Have another go.';
+    say(help&&q.show?'The answer is '+q.show+'. Now you try.':help?'It is '+(q.keys&&s!=='add'?q.ans.split('').join(', '):answer)+'. Now you try.':'Nearly. Try again.');
+    timer=setTimeout(()=>{busy=false;if(btn&&q.long)btn.classList.remove('wrong');if(q.reset)q.reset();if(q.keys){typed=[];draw();area.querySelectorAll('button').forEach(b=>b.disabled=false)}},700);
+   }
+  }
+  if(q.widget)q.reset=q.widget(area,v=>{if(!busy&&!done)judge(v)});
+  else if(q.choices){area.className=q.long||q.choices.some(c=>/^[a-z’' -]{4,}$/i.test(c))?'choices long':'choices';q.choices.forEach(c=>{const b=el('button','',c,()=>{if(!busy&&!done)judge(c,b)});area.append(b)})}
+  else{
+   area.className='pad';area.style.setProperty('--n',q.tiles?Math.min(q.keys.length,5):s==='add'?5:7);
+   q.keys.forEach(ch=>{const b=el('button','',ch,()=>{if(busy||done||typed.length>=length)return;typed.push({ch,b});if(q.tiles)b.disabled=true;draw();
+     if(typed.length===length)judge(typed.map(t=>t.ch).join(''))});area.append(b)});
+  }
+  if(q.tips)card.append(tipBox(q,area));
+  const rub=q.keys&&el('button','','⌫ Rub out',()=>{if(busy||done||!typed.length)return;const t=typed.pop();t.b.disabled=false;draw()});
+  put(app,put(el('div','bar'),el('button','','⬅ Stop',()=>turn?turn.stop():levels(k,s)),turn?el('span','pill',face(k)+' '+KIDS[k].name):put(el('span','track'),...[...Array(ROUND)].map((_,i)=>el('i',i<num?'on':i===num?'now':''))),el('span','pill','⭐ '+d.stars)),card,msg,area,rub);
+  say(q.prompt,q.lang);
+ }
+ function finish(){
+  show('done');document.body.dataset.world=KIDS[k].world;confetti();const L=d.levels[levelKey(k,s,lv)];count('games');L.rounds++;L.best=Math.max(L.best,firsts);
+  const up=firsts>=PASS&&d.at[s].l===lv&&lv<levelsOf(k,s).length-1;if(up)d.at[s].l++;save(k);
+  const text=up?'You unlocked level '+(lv+2)+'!':firsts>=PASS?'Amazing work!':'Great practising!';
+  const c=el('div','card');put(c,el('div','pop',up?'🏆':face(k)),put(el('div','party'),...KIDS[k].party.map((x,i)=>{const e=el('span','',x);e.style.animationDelay=i*.15+'s';return e})),el('h1','',text),el('div','sum','+'+won+' ⭐'),el('div','',firsts+' of '+ROUND+' right first time'));
+  put(app,c,el('button','','▶ Play again',()=>play(k,s,lv)),el('button','','Choose a level',()=>levels(k,s)),el('button','','Home',home));
+  tone([523,659,784,1047]);say(text);
+ }
+ next();
+}
+
+function record(k){
+ show('record');const d=data[k];
+ const days=[...Array(14)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-13+i);const key=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');return{n:t.getDate(),s:Number(d.days[key]?.s)||0}});
+ const max=Math.max(10,...days.map(x=>x.s)),chart=el('div','chart');
+ days.forEach(x=>{const bar=el('div');bar.style.height=(x.s/max*100)+'px';chart.append(put(el('div','col'),el('span','',x.s||''),bar,el('span','',x.n)))});
+ const c1=put(el('div','card'),el('h3','','Stars each day, last 2 weeks'),chart,el('div','','Days played: '+Object.keys(d.days).length+' · Total stars: '+d.stars),el('div','','Drawings finished: '+Object.values(drawOf(k).done).reduce((a,b)=>a+b,0)));
+ const table=el('table'),row=(cells,tag)=>table.append(put(el('tr'),...cells.map(v=>el(tag||'td','',v))));
+ row(['Level','Rounds','First time right','Best'],'th');
+ for(const s in TITLE)SETS.forEach((set,b)=>set[s].forEach(([t],i)=>{const L=d.levels[b+s+i];if(L&&L.q)row([ICON[s]+' '+t,L.rounds,Math.round(L.f/L.q*100)+'%',L.best+'/'+ROUND])}));
+ const c2=put(el('div','card'),el('h3','','Levels'),table.rows.length>1?table:el('div','','Play a game to start your record.'));
+ const hard=Object.entries(d.tricky).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
+ const c3=put(el('div','card'),el('h3','','Practise together'),el('div','',hard.length?hard.join(' · '):'Nothing tricky yet.'));
+ put(app,topbar(k,()=>hub(k)),el('h1','',KIDS[k].name+"'s record"),c1,c2,c3);
+}
+
+/* take turns: saved players use their own level, visitors get one that suits their age */
+const RELEASES=[
+ ['2.6','27 Dec 2026','Contact email removed'],
+ ['2.5','27 Dec 2026','Sign-in screen says what is in the parents’ area'],
+ ['2.4','27 Dec 2026','Parents choose their own PIN'],
+ ['2.3','27 Dec 2026','Privacy page, nicknames, and no names or emails in admin'],
+ ['2.2','27 Dec 2026','Ages 10 to 12: squares and square roots replace long multiplication'],
+ ['2.1','27 Dec 2026','Planet names stay easy to read once in place'],
+ ['2.0','26 Dec 2026','French and Spanish teach the words first, start with hello, and have hints'],
+ ['1.9','26 Dec 2026','Albums match their names, new Forces challenge level, clearer wording'],
+ ['1.8','26 Dec 2026','More variety in the planets game, and Music gives a star for every tune copied'],
+ ['1.7','26 Dec 2026','Science, time, money, world, French, Spanish, pairs and music'],
+ ['1.6','26 Dec 2026','Moving stickers with a big celebration, more sticker albums, and drawing'],
+ ['1.5','26 Dec 2026','One plain link, updates itself, version history in Site admin'],
+ ['1.4','26 Dec 2026','Version number shown on screen'],
+ ['1.3','26 Dec 2026','Import scores from the phone app'],
+ ['1.2','26 Dec 2026','Site password removed, opens at Google sign-in'],
+ ['1.1','26 Dec 2026','Fix for browsers keeping old files'],
+ ['1.0','26 Dec 2026','First online version: accounts, private children, parent settings, admin']];
+const VERSION=RELEASES[0][0];
+/* if a newer version is online, fetch it and reload, once per version, and never in the middle of a game */
+async function freshen(){
+ try{const v=(await (await fetch('version.json',{cache:'no-store'})).json()).version;
+  if(!v||v===VERSION||sessionStorage.getItem('ss-fresh')===v)return false;
+  sessionStorage.setItem('ss-fresh',v);await fetch(location.pathname,{cache:'reload'});await flush();location.reload();return true
+ }catch(e){return false}
+}
+const team={ids:[],subject:'mix',each:5};let guests=0;
+function addGuest(name,age){
+ const id='guest'+(++guests);
+ Object.defineProperty(KIDS,id,{configurable:true,value:{...makeKid(name,age,'ocean'),guest:true,face:'⭐',c:'#c2570c'}});
+ data[id]=blank(age);team.ids.push(id);
+}
+const levelFor=(k,s)=>data[k].at[s].l;
+function setup(note){
+ show('setup');
+ const list=el('div','two');
+ [...Object.keys(KIDS),...Array.from({length:guests},(_,i)=>'guest'+(i+1))].forEach(k=>{const on=team.ids.includes(k);
+  const b=el('button',on?'picked':'',(on?'✅ ':'')+face(k)+' '+KIDS[k].name,()=>{on?team.ids.splice(team.ids.indexOf(k),1):team.ids.push(k);setup()});b.setAttribute('aria-pressed',on);list.append(b)});
+ const name=el('input');name.id='guest-name';name.maxLength=12;name.placeholder='Child’s name';name.setAttribute('aria-label','Child’s name');
+ let age=0;const ages=el('div','ages');
+ [3,4,5,6,7,8,9,10,11,12].forEach(n=>{const b=el('button','',String(n),()=>{age=n;[...ages.children].forEach(x=>x.classList.toggle('picked',x===b))});ages.append(b)});
+ const msg=el('div','note',note||'');
+ const add=el('button','','➕ Add child',()=>{const t=name.value.trim();if(!t||!age){msg.textContent='Type a name and tap an age first.';return}addGuest(t,age);setup()});
+ const card=put(el('div','card'),el('h3','','Add another child'),name,el('div','','How old are they?'),ages,add,msg);
+ const choose=(key,options)=>{const r=el('div','ages');options.forEach(([v,t])=>r.append(el('button',team[key]===v?'picked':'',t,()=>{team[key]=v;setup()})));return r};
+ const go=el('button','start','▶ Start',startTurns);go.disabled=team.ids.length<2;
+ put(app,el('button','','⬅ Back',home),el('h1','','Take turns'),el('h2','','Tap who is playing'),list,card,
+  el('h2','','Which game?'),choose('subject',[['mix','🎲 Mix'],['add','➕ Maths'],['spell','🔤 Spelling'],['animals','🐾 Animals'],['sci','🔬 Science'],['time','🕰️ Time'],['money','💷 Money'],['world','🌍 World']]),
+  el('h2','','Questions each'),choose('each',[[3,'3'],[5,'5'],[8,'8']]),go,team.ids.length<2&&el('div','note','Pick at least two players.'));
+}
+function startTurns(){
+ const order=[...team.ids],score=order.map(()=>0);let n=0;
+ function handover(){
+  if(n===order.length*team.each)return results();
+  const i=n%order.length,k=order[i];show('turns');document.body.dataset.world=KIDS[k].world;
+  const go=el('button','start','I’m ready!',()=>{
+   const s=team.subject==='mix'?pick([...CORE,...SCI,'time','money','world']):team.subject==='sci'?pick(SCI):team.subject;
+   play(k,s,levelFor(k,s),{done:pts=>{score[i]+=pts;n++;handover()},stop:setup});
+  });
+  put(app,el('button','','⬅ Stop',setup),put(el('div','card'),avatar(k),el('h1','',KIDS[k].name+'’s turn'),el('div','','Question '+(Math.floor(n/order.length)+1)+' of '+team.each),go));
+  say(KIDS[k].name+', your turn');
+ }
+ function results(){
+  show('results');confetti();
+  const c=put(el('div','card'),el('div','pop','🎉'),el('h1','','Well played, everyone!'));
+  order.forEach((k,i)=>c.append(put(el('div','row'),avatar(k),el('b','',KIDS[k].name),el('span','pill','⭐ '+score[i]))));
+  put(app,c,el('button','start','▶ Play again',startTurns),el('button','','Change players',setup),el('button','','Home',home));
+  tone([523,659,784,1047]);say('Well played everyone!');
+ }
+ handover();
+}
+
+/* grown-ups: a times-table question keeps little fingers out */
+function sumGate(then,text){
+ show('gate');const a=13+rnd(7),b=6+rnd(4),len=String(a*b).length;let typed='';
+ const out=el('div','sum','_'),pad=el('div','pad');pad.style.setProperty('--n',5);
+ '1234567890'.split('').forEach(n=>pad.append(el('button','',n,()=>{typed+=n;out.textContent=typed;if(typed.length===len){if(+typed===a*b)then();else sumGate(then,text)}})));
+ put(app,el('button','','⬅ Back',home),el('h1','','Grown-ups only'),put(el('div','card'),el('div','',text||''),el('div','sum',a+' × '+b+' ='),out),pad);
+}
+start();
+</script>
+</body>
+</html>
