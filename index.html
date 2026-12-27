@@ -150,11 +150,13 @@ html,body{touch-action:manipulation}
 .tile{color:var(--ink)}
 .plink{color:#1673c4;font-weight:700;padding:8px;text-align:center}
 .pin .slot{flex:0 0 56px;font-size:34px}
+
+.golink{display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;color:#fff;font:700 24px var(--display);padding:16px;border-radius:22px;background:linear-gradient(#2f9e5f,#1a7f48);box-shadow:0 5px 0 #125c34}
 form.card input{max-width:none}form.card .start{width:100%}.card>button{width:100%}[role=alert]{color:#b3261e;font-weight:700}[role=alert]:empty{display:none}
 </style>
 <main id="app"></main>
-<script src="config.js?v=2.6"></script>
-<script src="firebase.js?v=2.6"></script>
+<script src="config.js?v=2.7"></script>
+<script src="firebase.js?v=2.7"></script>
 <script>
 const WORLDS={
  dino:{title:'Dinosaurs',face:'🦖',c:'#187a4b',icons:['🦖','🦕','🧱','💎','🥚','🦴'],
@@ -290,7 +292,18 @@ function form(on){const f=el('form','card');f.onsubmit=e=>{e.preventDefault();on
 function listen(){
  FB.onUser(u=>{if(u)enter(u);else{me=null;isAdmin=false;pinHash=null;for(const k in KIDS){delete KIDS[k];delete data[k]}team.ids=[];login()}})}
 const privacyLink=()=>{const a=el('a','plink','Privacy: what we keep and why');a.href='privacy.html';return a};
+/* Google sign-in fails inside the browsers built into Messenger, Facebook, Instagram and similar apps, so send people to their real browser */
+const UA=navigator.userAgent,ANDROID=/Android/i.test(UA),INAPP=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Snapchat|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Pinterest|Twitter|\bLine\/|; wv\)/i.test(UA);
+function openOutside(){
+ show('login');const at=location.host+location.pathname,m=el('div','');m.setAttribute('role','status');
+ const go=el('a','golink',ANDROID?'Open in Chrome':'Open in Safari');
+ go.href=ANDROID?'intent://'+at+'#Intent;scheme=https;package=com.android.chrome;end':'x-safari-https://'+at;
+ const copy=el('button','','Copy the link',async()=>{try{await navigator.clipboard.writeText('https://'+at);m.textContent='Copied! Now paste it into '+(ANDROID?'Chrome':'Safari')+'.'}catch(e){m.textContent='Type this into '+(ANDROID?'Chrome':'Safari')+': '+at}});
+ put(app,el('h1','','Star School'),put(el('div','card'),el('div','big','👋'),el('h2','','One quick step'),el('div','','Google sign-in does not work inside apps like Messenger, Facebook and Instagram. Open Star School in your normal browser to play.'),go,
+  el('div','note','Button not working? Tap the ••• menu at the top or bottom of this screen, then “Open in browser”.'),copy,m,privacyLink()));
+}
 function login(note){
+ if(INAPP)return openOutside();
  show('login');const m=el('div','',note||'');m.setAttribute('role','alert');
  const b=el('button','start','Continue with Google',async()=>{m.textContent='';try{await FB.login()}catch(e){
   const c=e&&e.code||'';m.textContent=/closed|cancelled/.test(c)?'Sign-in was closed. Tap the button to try again.':/blocked/.test(c)?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':'Sign-in did not work. Check your internet and try again.'}});
@@ -1766,6 +1779,7 @@ function record(k){
 
 /* take turns: saved players use their own level, visitors get one that suits their age */
 const RELEASES=[
+ ['2.7','27 Dec 2026','Links opened in Messenger, Facebook or Instagram now send people to their normal browser to sign in'],
  ['2.6','27 Dec 2026','Contact email removed'],
  ['2.5','27 Dec 2026','Sign-in screen says what is in the parents’ area'],
  ['2.4','27 Dec 2026','Parents choose their own PIN'],
