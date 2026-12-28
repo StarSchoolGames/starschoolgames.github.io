@@ -1,19 +1,23 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy | Star School</title>
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Titan+One&display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:linear-gradient(#171450,#6b4fc8) fixed;color:#1d2b53;font:18px/1.6 Andika,system-ui,sans-serif}
-main{max-width:660px;margin:0 auto;padding:20px 16px 48px}
-h1,h2{font-family:Fredoka,system-ui,sans-serif;line-height:1.15;margin:0}h1{color:#fff;font-size:38px;text-align:center;padding:14px 0 18px}
-h2{font-size:24px;margin:30px 0 8px}h2:first-child{margin-top:0}
-.card{background:#fff;border-radius:26px;padding:24px 20px;box-shadow:0 12px 30px rgba(20,12,70,.3)}
-.top{background:#fff6c9;margin-bottom:16px;font-size:20px}p{margin:0 0 12px}ul{margin:0 0 12px;padding-left:22px}li{margin-bottom:8px}
-a{color:#1259a0;font-weight:700}.back{display:inline-block;color:#fff;padding:10px 0}
+/* the same night layers as the sign-in page. Rules are in CLAUDE.md */
+*{box-sizing:border-box}
+body{margin:0;background:#2b1e5b;color:#fff;font:19px/1.55 Andika,system-ui,sans-serif}
+header{background:linear-gradient(#171450,#4a3aa6);padding:16px 18px 44px;text-align:center}
+section{position:relative;background:var(--b);padding:20px 18px 40px}section>*{max-width:660px;margin-left:auto;margin-right:auto}
+section>svg{position:absolute;left:0;top:-17px;width:100%;max-width:none;height:18px;fill:var(--b)}
+h1,h2{font-family:'Titan One',system-ui,sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}h1{font-size:clamp(32px,7vw,46px)}
+h2{font-size:26px;margin-top:26px;margin-bottom:8px}section>svg+h2{margin-top:8px}
+p{margin-top:0;margin-bottom:12px}ul{margin-top:0;margin-bottom:12px;padding-left:26px}li{margin-bottom:8px}small{font-size:17px}.top{font-size:21px}
+a{color:#ffd447;font-weight:700}a:focus-visible{outline:4px solid #fff;outline-offset:4px}
+.back{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#4a3a6b}.back svg{width:34px}
 </style></head><body><main>
-<a class="back" href="./">⬅ Back to Star School</a>
-<h1>Your family’s privacy</h1>
-<div class="card top"><p style="margin:0"><b>The short version 🙂</b> Only your Gmail and your children’s nicknames, ages and scores are stored, by Google, so the questions suit them and their progress can be tracked. No ads, and nothing is sold.</p></div>
-<div class="card">
+<header><a class="back" href="./" aria-label="Back to Star School"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<h1>Your family’s privacy</h1></header>
+<section style="--b:#5b409f"><svg viewBox="0 0 600 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10Q100 0 200 9T400 7T600 10V18H0Z"/></svg><p class="top"><b>The short version.</b> Only your Gmail and your children’s nicknames, ages and scores are stored, by Google, so the questions suit them and their progress can be tracked. No ads, and nothing is sold.</p></section>
+<section style="--b:#443080"><svg viewBox="0 0 600 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10Q100 0 200 9T400 7T600 10V18H0Z"/></svg>
 <h2>Who runs this</h2>
 <p>Star School is a free hobby project, made by a dad in the UK for his own kids. It is not a company.</p>
 <h2>What is kept, and why</h2>
@@ -32,16 +36,18 @@ a{color:#1259a0;font-weight:700}.back{display:inline-block;color:#fff;padding:10
 <li><b>Other families</b> cannot see your children or that you have an account.</li>
 <li><b>The dad who runs it</b> sees “Family 3, 2 children” on his admin page, with no nicknames, ages or emails. Because he looks after the database, he could look up the details there, but only would to fix a problem or to help you.</li>
 </ul>
-<h2>Where it is kept</h2>
+</section>
+<section style="--b:#372668"><svg viewBox="0 0 600 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10Q100 0 200 9T400 7T600 10V18H0Z"/></svg><h2>Where it is kept</h2>
 <p>Everything is kept in Google Firebase. Children’s profiles and scores are stored in Belgium. Google may handle sign-in details in other countries, including the United States. A copy of your children’s scores is also kept on your own device, so nothing is lost if the internet drops.</p>
 <p>The website itself is hosted by GitHub, and the lettering and moving stickers come from Google. Like any website, they receive your device’s internet address when the page loads.</p>
 <h2>What we never do</h2>
 <ul><li>Show ads</li><li>Sell your details, or share them with anyone for marketing</li><li>Use tracking or advertising cookies</li><li>Let children message anyone. There is no chat</li></ul>
-<h2>Deleting it</h2>
+</section>
+<section style="--b:#2b1e5b"><svg viewBox="0 0 600 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10Q100 0 200 9T400 7T600 10V18H0Z"/></svg><h2>Deleting it</h2>
 <p>Open <b>Parent settings</b> and tap <b>Remove</b> to delete one child, or <b>Delete my account</b> to delete everything. It is removed straight away, though Google may hold backup copies for a short time. Otherwise we keep your details for as long as you have an account.</p>
 <h2>Your rights</h2>
 <p>We use these details only to run the game you signed up for and to see whether it is being used. You can ask to see, correct or delete them, or object to how they are used.</p>
 <p><b>Questions?</b> Message the person who shared Star School with you, or reply to the post where you found it.</p>
 <p>If you are unhappy with how your details are handled, you can complain to the Information Commissioner’s Office at <a href="https://ico.org.uk/make-a-complaint/">ico.org.uk</a>.</p>
 <p><small>Last updated 27 December 2026</small></p>
-</div></main></body></html>
+</section></main></body></html>
