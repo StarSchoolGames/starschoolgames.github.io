@@ -59,5 +59,6 @@ Every new or changed screen follows these. The level screen (`levels`), subject 
 
 - Children's data is private. Never add names, emails or anything identifying to stats, and keep `privacy.html` true.
 - `localhost` uses the live database. Test with "Try it now", which saves nothing.
+- Full screen can only start from a tap. A button that opens a pop-up window needs `data-popup`, or going full screen will use up the tap and block it.
 - For a release, change the version in four places together: the top of `RELEASES`, `version.json`, and `?v=` on both script tags.
 - `mockups/` holds design sketches only. The game never uses it.

@@ -6,6 +6,8 @@
 <title>Star School</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#171450">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⭐%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Titan+One&display=swap" rel="stylesheet">
 <style>
@@ -171,6 +173,7 @@ table{width:100%;border-collapse:collapse;font-size:17px}td,th{padding:8px 4px;b
 .dig-say{position:absolute;left:14px;right:calc(var(--rope) + 14px);bottom:14px;background:var(--night);font-weight:700;font-size:20px;line-height:1.3;padding:14px 18px;text-align:center}
 /* layers made of ordinary boxes, for the subject screen and the sign-in page */
 .scene{position:relative;display:block;width:100%;height:190px;overflow:hidden}.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+@media(min-width:1200px) and (min-height:760px){.scene{height:clamp(190px,26vh,340px)}}
 .band{position:relative;background:var(--b);padding:26px 12px 34px;text-align:center}.band>.edge{position:absolute;left:0;top:-17px;width:100%;height:18px;pointer-events:none}
 .band h2{font:400 27px/1.15 var(--chunky);text-shadow:none;color:#fff}.band p{margin:8px auto 0;max-width:34em;font-size:19px;line-height:1.4}
 .pits{--p:clamp(78px,17vw,118px);position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;max-width:820px;margin:0 auto}
@@ -202,8 +205,8 @@ table{width:100%;border-collapse:collapse;font-size:17px}td,th{padding:8px 4px;b
 </head>
 <body>
 <main id="app"></main>
-<script src="config.js?v=3.1"></script>
-<script src="firebase.js?v=3.1"></script>
+<script src="config.js?v=3.2"></script>
+<script src="firebase.js?v=3.2"></script>
 <script>
 const WORLDS={
  dino:{title:'Dinosaurs',face:'🦖',c:'#187a4b',icons:['🦖','🦕','🧱','💎','🥚','🦴'],
@@ -374,17 +377,17 @@ function openOutside(){
  layer(0,el('h2','',trial?'Keep playing here':'Have a go now'),el('p','','No sign-in needed to try it.'),tryButton('go'));
  layer(1,el('h2','','Want to save stars and stickers?'),el('p','','Google sign-in does not work inside apps like Messenger, Facebook and Instagram, so open Star School in your normal browser.'),go,
   el('p','fine','Button not working? Tap the ••• menu at the top or bottom of this screen, then “Open in browser”.'),copy,m);
- layer(2,privacyLink());
+ layer(2,fillButton('go also',openOutside),privacyLink());
 }
 function login(note){
  if(INAPP)return openOutside();
  show('login');const m=el('div','',note||'');m.setAttribute('role','alert');
  const b=el('button','go','Continue with Google',async()=>{m.textContent='';try{await FB.login()}catch(e){
-  const c=e&&e.code||'';m.textContent=/closed|cancelled/.test(c)?'Sign-in was closed. Tap the button to try again.':/blocked/.test(c)?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':'Sign-in did not work. Check your internet and try again.'}});
+  const c=e&&e.code||'';m.textContent=/closed|cancelled/.test(c)?'Sign-in was closed. Tap the button to try again.':/blocked/.test(c)?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':'Sign-in did not work. Check your internet and try again.'}});b.dataset.popup='';
  landing('Learning games for ages 3 to 12.','Free, with no ads.');
  layer(0,el('h2','','Grown-ups, sign in'),el('p','','Use your Gmail. If you are new, this makes your account.'),b,m);
  layer(1,el('h2','',trial?'Not finished playing?':'Just want a go?'),el('p','',trial?'Your stars are still here.':'Try a few games first, with no sign-in.'),tryButton('go also'));
- layer(2,el('p','fine','Only your Gmail and your children’s nicknames, ages and scores are stored, by Google, so the questions suit them and their progress can be tracked.'),el('p','fine','The parents’ area is locked with your own PIN.'),privacyLink());
+ layer(2,fillButton('go also',()=>login()),el('p','fine','Only your Gmail and your children’s nicknames, ages and scores are stored, by Google, so the questions suit them and their progress can be tracked.'),el('p','fine','The parents’ area is locked with your own PIN.'),privacyLink());
 }
 async function enter(u){
  if(trial){carried=data.trial.stars?{age:KIDS.trial.age,d:data.trial}:null;trial=null;delete KIDS.trial;delete data.trial}
@@ -502,7 +505,7 @@ function parents(note){
    sure('Remove '+K.name,'Tap again to remove '+K.name+' and all their scores for good',async()=>{try{clearTimeout(waiting[k]);delete waiting[k];await FB.remove('kids/'+me.uid+'/'+k);store.del(slot(k));delete KIDS[k];delete data[k];team.ids=team.ids.filter(x=>x!==k);countKids();Object.keys(KIDS).length?parents():kidForm()}catch(e){parents('That did not work. Check your internet and try again.')}}));
   add(put(el('div','tools'),put(el('div','who'),avatar(k),el('h2','',K.name+', '+K.age),tally(d.stars)),c,acts))}
  add(sym('','add','Add a child',()=>kidForm()));
- add(el('h2','','Your account'),el('p','',me.email||''),privacyLink(),put(el('div','acts'),el('button','','Change my PIN',()=>setPin(()=>parents('Your PIN has been changed.'))),el('button','','Sign out',leave)),
+ add(el('h2','','Your account'),el('p','',me.email||''),privacyLink(),put(el('div','acts'),el('button','','Change my PIN',()=>setPin(()=>parents('Your PIN has been changed.'))),fillButton('',()=>parents()),el('button','','Sign out',leave)),
   sure('Delete my account','Tap again to delete your account, your children and all their scores for good',async()=>{
    try{await FB.confirm();for(const k in KIDS){clearTimeout(waiting[k]);delete waiting[k];store.del(slot(k))}await forget();await FB.remove('pins/'+me.uid).catch(e=>{if(!denied(e))throw e});store.del(pinSlot());pinHash=null;await FB.remove('kids/'+me.uid);await FB.remove('users/'+me.uid);await FB.erase()}catch(e){parents('Your account was not fully deleted. Please try again.')}}),
   el('p','fine','Moving stickers are Noto Animated Emoji by Google, used under CC BY 4.0. Flags are from flag-icons, under the MIT licence.'));
@@ -571,7 +574,7 @@ function home(){
  show('home');landing('Who is playing?');app.firstChild.classList.add('low');app.querySelector('.scene p').className='ask';
  Object.keys(KIDS).forEach((k,i)=>{const K=KIDS[k],C=DIG[K.world],b=el('button','kidrow',null,()=>{say('Hello '+K.name);hub(k)}),s=band(C.rock[i%3],b);
   s.classList.add('kid');s.style.setProperty('--pit',C.pit||C.hole);put(b,el('i','',face(k)),put(el('span'),el('b','',K.name),tally(data[k].stars)),svgOf('0 0 120 110',FRIEND[K.world]));app.append(s)});
- layer(0,Object.keys(KIDS).length>1&&sym('go also','turns','Take turns',()=>setup()),sym('go also',quiet?'mute':'hear',quiet?'Sound is off':'Sound is on',()=>{quiet=!quiet;home()}));
+ layer(0,Object.keys(KIDS).length>1&&sym('go also','turns','Take turns',()=>setup()),sym('go also',quiet?'mute':'hear',quiet?'Sound is off':'Sound is on',()=>{quiet=!quiet;home()}),fillButton('go also',home));
  layer(1,sym('go also','lock','Parent settings',gate),el('p','fine',saveNote));
 }
 function topbar(k,back,title){ground(k);const f=el('span','dig-face',face(k));f.setAttribute('role','img');f.setAttribute('aria-label',KIDS[k].name);return topline(title,back,f,tally(data[k].stars))}
@@ -1778,7 +1781,7 @@ const ICO={
  albums:'<path d="M8 4h30a4 4 0 0 1 4 4v36H10a5 5 0 0 1-5-5V8a4 4 0 0 1 3-4z" fill="#ff7f50"/><path d="M5 39a5 5 0 0 1 5-5h32v10H10a5 5 0 0 1-5-5z" fill="#fff0cf"/><path d="M25 8l3 6.5 7 .7-5 5 1.5 7-6.5-3.5-6 3.5 1-7-5-5 7-.7z" fill="#ffe38f"/>'};
 /* pictures for buttons take the colour of the words beside them */
 {const L=(d,w=5)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,F=d=>`<path d="${d}" fill="currentColor"/>`,cone='M4 17h9L25 6v36L13 31H4z';
-Object.assign(ICO,{hear:F(cone)+L('M32 17q5 7 0 14M38 10q11 14 0 28'),mute:F(cone)+L('M32 18l11 12M43 18L32 30'),lock:'<path d="M14 21v-7a10 10 0 0 1 20 0v7" fill="none" stroke="currentColor" stroke-width="5"/><path d="M12 20h24a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4zM24 28a4 4 0 0 0-2 7.400V40h4v-4.600A4 4 0 0 0 24 28z" fill="currentColor" fill-rule="evenodd"/>',
+Object.assign(ICO,{full:L('M6 17V6h11M31 6h11v11M42 31v11H31M17 42H6V31',6),hear:F(cone)+L('M32 17q5 7 0 14M38 10q11 14 0 28'),mute:F(cone)+L('M32 18l11 12M43 18L32 30'),lock:'<path d="M14 21v-7a10 10 0 0 1 20 0v7" fill="none" stroke="currentColor" stroke-width="5"/><path d="M12 20h24a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4zM24 28a4 4 0 0 0-2 7.400V40h4v-4.600A4 4 0 0 0 24 28z" fill="currentColor" fill-rule="evenodd"/>',
  turns:F('M15 6a8 8 0 1 0 .1 0zM33 6a8 8 0 1 0 .1 0zM2 43q0-18 13-18 6 0 9 5 3-5 9-5 13 0 13 18z'),hint:F('M24 3a15 15 0 0 0-8 27.500V35h16v-4.500A15 15 0 0 0 24 3zM17 38h14v3H17zM20 43h8v3h-8z'),rub:L('M17 9h26v30H17L4 24zM24 18l12 12M36 18L24 30'),
  eye:L('M3 24Q24 0 45 24 24 48 3 24z')+'<circle cx="24" cy="24" r="7" fill="currentColor"/>',bin:L('M6 12h36M18 12V6h12v6M11 12l3 31h20l3-31M20 20v15M28 20v15',4.5),undo:L('M17 7L6 18l11 11M7 18h22a12 12 0 0 1 0 24H16',6),rubber:'<path d="M28 6l15 14-20 22H13L4 33z" fill="#ff7aa8"/><path d="M17 18l15 14-9 10H13L4 33z" fill="#6a4fc4"/>',
  tick:L('M7 26l12 12L42 11',9),edit:F('M33 4l11 11-25 25-15 4 4-15z'),mix:'<rect x="5" y="5" width="38" height="38" rx="9" fill="#fff0cf"/><g fill="#c93a17"><circle cx="15" cy="15" r="4"/><circle cx="33" cy="15" r="4"/><circle cx="24" cy="24" r="4"/><circle cx="15" cy="33" r="4"/><circle cx="33" cy="33" r="4"/></g>'})}
@@ -1800,7 +1803,7 @@ function digFrame(k,title,back,up){
 const dugTo={};
 function levels(k,s){
  show('levels');const w=KIDS[k].world,C=DIG[w],up=!!C.up,d=data[k],b=d.at[s].b,list=levelsOf(k,s),n=list.length,now=d.at[s].l,view=digFrame(k,titleOf(k,s),()=>upFrom(k,s),up);
- const W=view.clientWidth,H=view.clientHeight,narrow=W<430,R=narrow?46:60,gap=narrow?16:W>700?110:34,hl=Math.max(narrow?190:H<500?160:178,n<4?Math.min(260,(H-230)/n):0),S=up?170:H<500?170:250,tail=Math.max(up?120:90,H-S-n*hl),tot=Math.round(S+n*hl+tail);
+ const W=view.clientWidth,H=view.clientHeight,narrow=W<430,R=narrow?46:60,gap=narrow?16:W>700?Math.max(110,(W-1000)/2):34,hl=Math.max(narrow?190:H<500?160:178,n<4?Math.min(260,(H-230)/n):0),S=up?170:H<500?170:250,tail=Math.max(up?120:90,H-S-n*hl),tot=Math.round(S+n*hl+tail);
  const yOf=i=>up?tot-S-(i+1)*hl:S+i*hl,cx=i=>i%2?W-R-gap:R+gap,cy=i=>yOf(i)+hl/2,ink=i=>rock(C,i,n);
  let seed=11+w.length*17;const r=()=>(seed=seed*16807%2147483647)/2147483647;
  let a=`<defs><linearGradient id="dsky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${C.sky[0]}"/><stop offset="1" stop-color="${C.sky[1]}"/></linearGradient></defs>`;
@@ -1837,13 +1840,14 @@ function levels(k,s){
 }
 /* ---------- the subject screen: the same layers, with a hole for each game ---------- */
 const hubAt={};
-function sceneOf(w){const C=DIG[w],s=svgOf('0 0 600 200',`<defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${C.sky[0]}"/><stop offset="1" stop-color="${C.sky[1]}"/></linearGradient></defs><rect width="600" height="200" fill="url(#hsky)"/>${surface(w,600,C.up?92:182)}<svg x="215" y="${w==='ocean'?84:78}" width="120" height="110" viewBox="0 0 120 110">${FRIEND[w]}</svg>`);s.setAttribute('preserveAspectRatio','xMidYMax slice');return put(el('div','scene'),s)}
+/* drawn to the real width, so a wide screen shows more hills and never crops the companion */
+function sceneOf(w,W){const C=DIG[w],s=svgOf(`0 -16 ${W} 216`,`<defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${C.sky[0]}"/><stop offset="1" stop-color="${C.sky[1]}"/></linearGradient></defs><rect y="-16" width="${W}" height="216" fill="url(#hsky)"/>${surface(w,W,C.up?92:182)}<svg x="${W/2-85}" y="${w==='ocean'?84:78}" width="120" height="110" viewBox="0 0 120 110">${FRIEND[w]}</svg>`);s.setAttribute('preserveAspectRatio','xMidYMax slice');return s}
 function band(colour,...inside){const b=el('section','band'),e=svgOf('0 0 600 18',`<path d="M0 10Q100 0 200 9T400 7T600 10V18H0Z" fill="${colour}"/>`,'edge');e.setAttribute('preserveAspectRatio','none');b.style.setProperty('--b',colour);return put(b,e,...inside)}
 function pit(pic,title,sub,go){const b=el('button','pit',null,()=>{say(title);go()}),i=el('i');ICO[pic]?i.append(svgOf('0 0 48 48',ICO[pic])):i.textContent=pic;return put(b,i,el('b','',title),sub&&el('small','',sub))}
 const row=list=>{const p=el('div','pits');p.style.setProperty('--n',list.length);return put(p,...list)};
 const subject=(k,s)=>pit(s,titleOf(k,s),'Level '+(data[k].at[s].l+1),()=>levels(k,s));
 function digStyle(view,w){const C=DIG[w],p=view.parentNode.style;p.setProperty('--pit',C.pit||C.hole);p.setProperty('--trail',w==='ocean'?'radial-gradient(circle,#8fe9f0 6px,transparent 7px) 0 50%/25px 100%':C.up?'radial-gradient(circle,#fff 9px,transparent 10px) 0 50%/22px 100%':C.hole);
- view.style.background=C.pit||C.hole;view.children.length||put(view,sceneOf(w))}
+ view.style.background=C.pit||C.hole;if(!view.children.length){const s=el('div','scene');put(view,s);put(s,sceneOf(w,Math.max(600,Math.ceil(s.clientWidth*216/s.clientHeight))))}}
 function group(k,g){show('group');const w=KIDS[k].world,C=DIG[w],[t,,list]=GROUPS[g],view=digFrame(k,t,()=>hub(k));digStyle(view,w);
  for(let i=0;i<list.length;i+=2)put(view,band(rock(C,i,8),row(list.slice(i,i+2).map(s=>subject(k,s)))));redo=()=>group(k,g)}
 function hub(k){
@@ -1859,6 +1863,18 @@ function hub(k){
 }
 /* turning the tablet round lays the screen out again */
 let redo=null,shape='';addEventListener('resize',()=>{const x=innerWidth+'x'+innerHeight;if(redo&&x!==shape){shape=x;clearTimeout(timer);timer=setTimeout(()=>redo&&redo(),150)}});
+/* full screen hides the tabs and web address. Browsers only allow it from a tap, so any tap asks for it, except on links, typing boxes
+   and the button that opens Google's window. Opened from the home screen it is full already. With a mouse, pressing Esc keeps it off for that visit */
+let shrunk=false,byMouse=false;
+const canFill=()=>!!document.fullscreenEnabled,fillOn=()=>store.get('ss-full')!=='off';
+/* the on and off button. The tap itself then opens full screen, below */
+const fillButton=(cls,again)=>canFill()&&sym(cls,'full',fillOn()?'Full screen is on':'Full screen is off',()=>{store.set('ss-full',fillOn()?'off':'on');shrunk=false;if(!fillOn()&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});again()});
+addEventListener('pointerdown',e=>byMouse=e.pointerType==='mouse',true);
+document.addEventListener('click',e=>{
+ if(!e.isTrusted||!canFill()||!fillOn()||shrunk||document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches||e.target.closest('a,input,textarea,[data-popup]'))return;
+ document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&byMouse&&screen!=='login')shrunk=true});
 /* pairs and music pay stars for the first few goes each day */
 function prize(k,game,pts,most){const G=data[k].games||(data[k].games={}),g=G[game]||(G[game]={});if(g.day!==today()){g.day=today();g.n=0}g.n++;const give=g.n<=most?pts:0,got=earn(k,give);save(k);count('games');return{give,got}}
 function after(k,got,then){got>=0?fanfare(k,got,then):then()}
@@ -2034,6 +2050,7 @@ function record(k,back){
 
 /* take turns: saved players use their own level, visitors get one that suits their age */
 const RELEASES=[
+ ['3.2','28 Dec 2026','Fills the whole screen from the first tap, and can be added to the home screen like an app. Scenery fits wide screens'],
  ['3.1','28 Dec 2026','Music is new: play real tunes by tapping the notes as they fall'],
  ['3.0','28 Dec 2026','A new look on every page: dig down through your world to reach new levels, with bigger buttons and a calmer voice'],
  ['2.8','27 Dec 2026','Try it now: play a few games before signing in, even inside Messenger, Facebook or Instagram'],
