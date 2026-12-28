@@ -78,6 +78,15 @@ table{width:100%;border-collapse:collapse;font-size:17px}td,th{padding:8px 4px;b
 .album .stk{aspect-ratio:1;min-height:0;padding:0;display:grid;place-items:center;background:none;box-shadow:none;font-size:clamp(28px,6.5vw,44px);line-height:1}
 @media(max-width:480px){h1{font-size:31px}.icons{gap:6px}.bar{gap:8px;padding:6px 10px;min-height:68px}.bar h1{font-size:24px}.bar h1.long{font-size:19px}.dig-face{font-size:32px}.tally b{font-size:20px}.tally svg{width:22px}.dig-back,.dig .dig-back{width:54px;height:54px}.track i svg{width:42px;margin-left:-21px}.acts{grid-template-columns:1fr}.level-set{grid-template-columns:1fr}.level-set .two{grid-column:1;grid-row:auto;margin-top:8px}.pad{gap:6px}.pad button{min-height:60px;font-size:27px}.card{padding:18px 14px}.two{gap:10px}button{font-size:18px}.slot{height:58px;font-size:38px;line-height:50px}.at-play .card{min-height:0;gap:10px}.at-play .big{font-size:64px}.hint-pal{width:90px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.songs{display:flex;flex-direction:column;gap:14px;width:min(100% - 32px,560px);margin:0 auto}.song{display:flex;align-items:center;gap:14px;min-height:76px;text-align:left;background:var(--stone);color:var(--dark)}.song i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font:400 22px var(--chunky);text-shadow:0 1px 3px #0009}.song span{flex:1;font:400 22px/1.15 var(--chunky)}.song small{font-size:22px;color:#8a5a00;white-space:nowrap}
+.layers>.songs+.go,.layers>.msg+.sym{align-self:center;margin-top:16px}.layers>.msg+.sym{margin-bottom:16px}
+#app.at-song{gap:8px;padding-bottom:0;height:100vh;height:100dvh;min-height:420px;overflow:hidden}
+.songbar{flex:none;height:10px;margin:0 16px;border-radius:5px;background:#0006;overflow:hidden}.songbar i{display:block;height:100%;background:var(--lamp);transform-origin:left;transform:scaleX(0)}
+.stage{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--lanes),1fr);gap:8px;width:min(100%,640px);margin:0 auto;padding:0 10px 10px}
+.stage .lane{position:relative;overflow:hidden;padding:0;min-height:0;height:100%;border-radius:22px;background:#0008;box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none}.stage .lane:active{transform:none;box-shadow:none}
+.pad-key{position:absolute;left:6px;right:6px;bottom:8px;height:74px;border-radius:40px;background:var(--c);border:5px solid #fff9}.lane.down .pad-key{transform:scale(.9);border-color:#fff}
+.drop{position:absolute;left:50%;top:0;width:64px;height:64px;border-radius:50%;background:var(--c);border:5px solid #fff;box-sizing:border-box;pointer-events:none;will-change:transform}.drop.now{box-shadow:0 0 0 8px #fff6}.drop.pop{scale:1.7;opacity:0;transition:scale .25s,opacity .25s}.drop.missed{opacity:0;transition:opacity .3s}
+.rated{font-size:52px;line-height:1;color:var(--lamp);letter-spacing:6px}
 </style>
 <style>
 /* the parts of a question, and the other games */
@@ -193,8 +202,8 @@ table{width:100%;border-collapse:collapse;font-size:17px}td,th{padding:8px 4px;b
 </head>
 <body>
 <main id="app"></main>
-<script src="config.js?v=3.0"></script>
-<script src="firebase.js?v=3.0"></script>
+<script src="config.js?v=3.1"></script>
+<script src="firebase.js?v=3.1"></script>
 <script>
 const WORLDS={
  dino:{title:'Dinosaurs',face:'🦖',c:'#187a4b',icons:['🦖','🦕','🧱','💎','🥚','🦴'],
@@ -1866,23 +1875,77 @@ function pairs(k,n){
   after(k,got,()=>{show('pairsdone');confetti();tone([523,659,784,1047]);put(app,topbar(k,()=>hub(k),'Pairs'),put(el('div','card'),friend(K.world,'hero'),el('h1','','All matched!'),el('div','ask','You did it in '+goes+' goes.'+(rec&&best?' That is your best yet!':best?' Your best is '+Math.min(best,goes)+'.':'')),give?award(give):el('div','small','You have earned today’s stars for this game')),el('button','start','Play again',()=>pairs(k,size)),el('button','','Back to games',()=>hub(k)));say('All matched! Well done.')})}
 }
 const NOTES=[[262,'#e4322b'],[294,'#ff8a1f'],[330,'#f2bd00'],[392,'#1f9d63'],[440,'#35aaf0'],[523,'#6a45cc']];
+/* old tunes anyone may use. A note is its name and, if not one beat, its length: G:2 is two beats. ' is an octave up */
+const SONGS=[
+ ['twinkle','Twinkle Twinkle',104,"C C G G A A G:2 F F E E D D C:2 G G F F E E D:2 G G F F E E D:2 C C G G A A G:2 F F E E D D C:2"],
+ ['mary','Mary Had a Little Lamb',108,"E D C D E E E:2 D D D:2 E G G:2 E D C D E E E E D D E D C:4"],
+ ['farm','Old MacDonald',112,"C C C G, A, A, G,:2 E E D D C:2 G, C C C G, A, A, G,:2 E E D D C:4"],
+ ['row','Row Your Boat',92,"C C C:.75 D:.25 E E:.75 D:.25 E:.75 F:.25 G:2 C':.33 C':.33 C':.34 G:.33 G:.33 G:.34 E:.33 E:.33 E:.34 C:.33 C:.33 C:.34 G:.75 F:.25 E:.75 D:.25 C:2"],
+ ['birthday','Happy Birthday',100,"G,:.75 G,:.25 A, G, C B,:2 G,:.75 G,:.25 A, G, D C:2 G,:.75 G,:.25 G E C B, A, F:.75 F:.25 E C D C:2"],
+ ['joy','Ode to Joy',108,"E E F G G F E D C C D E E:1.5 D:.5 D:2 E E F G G F E D C C D E D:1.5 C:.5 C:2"],
+ ['jingle','Jingle Bells',120,"E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E E:.5 E:.5 E D D E D:2 G:2 E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E E:.5 E:.5 G G F D C:4"]];
+const PITCH={C:0,D:2,E:4,F:5,G:7,A:9,B:11},semi=x=>PITCH[x[0]]+(x[1]==="'"?12:x[1]===','?-12:0);
+function tuneOf(song){let t=0;return song[3].split(' ').map(w=>{const[name,len]=w.split(':'),n={p:semi(name),f:262*2**(semi(name)/12),t,len:+len||1};t+=n.len;return n})}
+/* one note of an instrument: rings for as long as the note lasts */
+function voice(f,secs,loud=.2){if(quiet)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime;
+ [[1,loud],[2,loud*.25]].forEach(([h,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f*h;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+secs+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+secs+.3)})}catch(e){}}
+const musicOf=k=>{const G=data[k].games||(data[k].games={}),g=G.music||(G.music={});if(!g.songs)g.songs={};return g};
+const rating=r=>'★'.repeat(r)+'☆'.repeat(3-r);
 function music(k){
- const K=KIDS[k],n=K.age<6?4:K.age<9?5:6;let tune=[],at=0,mode='free',gap,won=0,was=((data[k].games||{}).music||{}).best||0;show('music');
- const m=el('div','msg','Play what you like, or copy the tune to win stars'),box=el('div','notes');m.setAttribute('role','status');
- const ping=i=>{const b=box.children[i];tone([NOTES[i][0]]);b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),260)};
- NOTES.slice(0,n).forEach(([,c],i)=>{const b=el('button','note-key',null);b.style.background=c;b.setAttribute('aria-label','Note '+(i+1));b.onpointerdown=e=>{e.preventDefault();press(i)};b.onclick=e=>{if(e.detail===0)press(i)};box.append(b)});
- const go=el('button','start','Copy the tune',()=>{tune=[];grow()});
- function press(i){if(mode==='wait')return;ping(i);if(mode==='free')return;if(tune[at]!==i)return over();if(++at===tune.length)right()}
- /* a star for every tune copied, straight away, up to 20 a day */
- function right(){mode='wait';const G=data[k].games||(data[k].games={}),g=G.music||(G.music={});if(g.starDay!==today()){g.starDay=today();g.stars=0}
-  const len=tune.length,star=g.stars<20?1:0;g.stars+=star;won+=star;if(len>(g.best||0))g.best=len;const got=earn(k,star);save(k);
-  const p=app.querySelector('.bar .tally');p.lastChild.textContent=data[k].stars;p.setAttribute('aria-label',data[k].stars+' stars');if(star){p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump')}
-  m.textContent=pick(K.cheers)+(star?' +1 star':'');setTimeout(()=>{if(screen==='music')tone([784,1047])},250);timer=setTimeout(()=>after(k,got,()=>{if(screen==='music')grow()}),1200)}
- function grow(){go.style.visibility='hidden';mode='wait';tune.push(rnd(n));if(tune.length===1&&K.age>8)tune.push(rnd(n));m.textContent='Listen...';gap=Math.max(330,620-tune.length*25);
-  tune.forEach((x,i)=>setTimeout(()=>{if(screen==='music')ping(x)},500+i*gap));timer=setTimeout(()=>{mode='copy';at=0;m.textContent='Your turn! '+tune.length+(tune.length>1?' notes':' note')},600+tune.length*gap)}
- function over(){mode='wait';const len=tune.length-1;tone([220,180]);count('games');timer=setTimeout(()=>{show('musicdone');if(len){confetti();tone([523,659,784,1047])}
-   put(app,topbar(k,()=>hub(k),'Music'),put(el('div','card'),friend(K.world,'hero'),el('h1','',len?'You copied '+len+(len===1?' note!':' notes!'):'Good try!'),el('div','ask',len>was?'That is your longest tune yet!':'Your longest is '+was+'.'),won?award(won):len?el('div','small','You have all 20 of today’s music stars. Keep going for your longest tune!'):null),el('button','start','Play again',()=>music(k)),el('button','','Back to games',()=>hub(k)));say(len?'Well done! You copied '+len+' notes.':'Good try!')},700)}
- put(app,topbar(k,()=>hub(k),'Music'),quiet?sym('','mute','Sound is off. Tap to turn it on',()=>{quiet=false;music(k)}):null,m,box,go);
+ const g=musicOf(k);show('music');app.className='layers';
+ const list=el('div','songs');SONGS.forEach(([id,name],i)=>{const r=g.songs[id]||0,b=el('button','song',null,()=>playSong(k,i)),n=el('i',null,i+1);n.style.background=NOTES[i%6][1];const st=el('small',null,rating(r));st.setAttribute('aria-label',r+' out of 3');put(b,n,el('span',null,name),st);list.append(b)});
+ put(app,topbar(k,()=>hub(k),'Music'),el('div','msg','Pick a tune and play it!'),quiet?sym('','mute','Sound is off. Tap to turn it on',()=>{quiet=false;music(k)}):null,list,el('button','go also','Make up my own',()=>freePlay(k)));
+ redo=()=>music(k);say('Pick a tune');
+}
+function freePlay(k){
+ const box=el('div','notes');show('music');
+ NOTES.forEach(([f,c],i)=>{const b=el('button','note-key',null);b.style.background=c;b.setAttribute('aria-label','Note '+(i+1));const ping=()=>{voice(f,.5);b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),200)};b.onpointerdown=e=>{e.preventDefault();ping()};b.onclick=e=>{if(e.detail===0)ping()};box.append(b)});
+ put(app,topbar(k,()=>music(k),'Music'),el('div','msg','Tap the colours to make a tune'),box);
+}
+/* notes fall down the lanes and each tap plays the next note of the tune. Under 6 the note waits on the line;
+   older children have to keep time */
+function playSong(k,index){
+ const K=KIDS[k],[id,name,bpm]=SONGS[index],little=K.age<6,lanes=K.age<6?3:4,beat=60/(bpm*(little?.65:K.age<9?.8:1)),travel=little?3:K.age<9?2.5:2,reach=.35;
+ const notes=tuneOf(SONGS[index]),pitches=[...new Set(notes.map(n=>n.p))].sort((a,b)=>a-b);
+ notes.forEach(n=>{n.lane=Math.floor(pitches.indexOf(n.p)*lanes/pitches.length);n.at=travel+n.t*beat});
+ let clock=0,last=null,hits=0,over=false,click=0;
+ show('song');app.className='at-song';ground(k);
+ const msg=el('div','msg',little?'Tap the colour when the note gets to the line':'Tap in time as each note reaches the line'),stage=el('div','stage'),bar=el('div','songbar',null),fill=el('i');bar.append(fill);
+ stage.style.setProperty('--lanes',lanes);
+ const cols=Array.from({length:lanes},(_,i)=>{const c=el('button','lane'),pad=el('span','pad-key');c.style.setProperty('--c',NOTES[[0,2,3,4][i]][1]);c.setAttribute('aria-label','Lane '+(i+1));c.append(pad);c.onpointerdown=e=>{e.preventDefault();press(i)};c.onclick=e=>{if(e.detail===0)press(i)};stage.append(c);return c});
+ function press(i){
+  if(over)return;cols[i].classList.add('down');setTimeout(()=>cols[i].classList.remove('down'),140);
+  const n=notes.find(n=>!n.done&&n.lane===i&&Math.abs(n.at-clock)<=(little?.7:reach));
+  if(!n){voice(110,.05,.06);return}
+  const off=Math.abs(n.at-clock);n.done=true;hits++;voice(n.f,Math.min(1.2,n.len*beat));
+  if(n.dot){n.dot.classList.add('pop');const d=n.dot;setTimeout(()=>d.remove(),260)}
+  msg.textContent=little||off<=.16?pick(['Great!','Lovely!','Yes!']):'Good';
+ }
+ function frame(now){
+  if(!stage.isConnected||screen!=='song')return;
+  const dt=last===null?0:Math.min(.05,(now-last)/1000);last=now;clock+=dt;
+  if(little){const n=notes.find(n=>!n.done);if(n)clock=Math.min(clock,n.at)}
+  else if(clock>travel+click*beat&&click*beat<=notes.at(-1).t){voice(110,.06,.05);click++}
+  const h=stage.clientHeight,line=h-70;
+  for(const n of notes){if(n.done)continue;const left=n.at-clock;
+   if(!little&&left<-reach){n.done=true;if(n.dot){n.dot.classList.add('missed');const d=n.dot;setTimeout(()=>d.remove(),300)}continue}
+   if(left>travel)continue;
+   if(!n.dot){n.dot=el('span','drop');cols[n.lane].append(n.dot)}
+   n.dot.style.transform='translate(-50%,'+(line*(1-left/travel)-32)+'px)';
+   n.dot.classList.toggle('now',Math.abs(left)<.05)}
+  fill.style.transform='scaleX('+Math.min(1,clock/notes.at(-1).at)+')';
+  if(notes.every(n=>n.done)){over=true;timer=setTimeout(done,1100);return}
+  requestAnimationFrame(frame)}
+ function done(){
+  if(screen!=='song')return;
+  const part=hits/notes.length,r=little?3:part>=.9?3:part>=.7?2:part>=.45?1:0,g=musicOf(k),best=g.songs[id]||0;
+  if(g.starDay!==today()){g.starDay=today();g.stars=0}
+  const give=Math.min(r,20-g.stars);g.stars+=give;g.songs[id]=Math.max(best,r);const got=earn(k,give);save(k);count('games');
+  after(k,got,()=>{show('musicdone');if(r){confetti();tone([523,659,784,1047])}
+   put(app,topbar(k,()=>music(k),'Music'),put(el('div','card'),friend(K.world,'hero'),el('h1','',r===3?'Brilliant playing!':r?'Well played!':'Good try!'),el('div','rated',rating(r)),el('div','ask',little?'You played '+name+'!':'You hit '+hits+' of '+notes.length+' notes in '+name+'.'),give?award(give):r?el('div','small','You have all of today’s music stars'):el('div','small','Hit about half the notes to win a star')),
+    el('button','start','Play it again',()=>playSong(k,index)),el('button','','Another tune',()=>music(k)));say(r?'Well played!':'Good try. Have another go.')})}
+ put(app,topbar(k,()=>music(k),name),msg,bar,stage);say(little?'Tap the colour when the note reaches the line':'Tap in time');
+ requestAnimationFrame(frame);
 }
 function play(k,s,lv,turn){
  const d=data[k],age=d.at[s].b,w=KIDS[k].world,used=new Set(),seen=new Set();let num=0,firsts=0,won=0;
@@ -1971,6 +2034,7 @@ function record(k,back){
 
 /* take turns: saved players use their own level, visitors get one that suits their age */
 const RELEASES=[
+ ['3.1','28 Dec 2026','Music is new: play real tunes by tapping the notes as they fall'],
  ['3.0','28 Dec 2026','A new look on every page: dig down through your world to reach new levels, with bigger buttons and a calmer voice'],
  ['2.8','27 Dec 2026','Try it now: play a few games before signing in, even inside Messenger, Facebook or Instagram'],
  ['2.7','27 Dec 2026','Links opened in Messenger, Facebook or Instagram now send people to their normal browser to sign in'],
