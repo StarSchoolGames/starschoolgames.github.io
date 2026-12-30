@@ -54,6 +54,17 @@ Every new or changed screen follows these. The level screen (`levels`), subject 
 ### Voice
 
 - All speech goes through `say()`. It picks a female British voice that is on the device and never chooses an online one, because that would send words away.
+- What it says back comes from `PRAISE`, through `praise()` or `fresh()`, never `pick()`, so nothing repeats until the rest of the list has been used. Praise the thinking and the trying, not being clever. Keep each line short.
+- Arabic, Russian, Hindi and Kurdish (`ku` Kurmanji, `ckb` Sorani) words play from `audio/`, one clip for each word, named after the English. A new or changed word in `TONGUES` needs its clip made again. The Kurdish voice is free for non-commercial use only. All are credited in `privacy.html`.
+- Arabic and Sorani run right to left. Add a new one like them to `RTL`.
+
+### Drawing and music
+
+- Colouring goes on its own canvas under the lines, so it can never cover them. A big shape gets a colouring stop (third item of a step in `ART`) before anything is drawn on top of it. Open shapes need a hidden wall (fourth item) so the fill tool does not leak.
+- Never change the order of the first five drawing levels, because saved progress counts through them. Extra sets go after `LADDER`, with the level that opens them.
+- Finished drawings live in IndexedDB on the device (`shelfAdd`, `gallery`), never in Firebase. Removing a child or an account clears them.
+- The line to trace always has a white halo, so it shows on any colour. Next, Rubber and Undo sit beside the page, so nothing needs scrolling to reach them.
+- Tunes always play at their real speed. Younger children get fewer notes to tap, never a slower tune. Only use tunes that are out of copyright.
 
 ## Things to keep right
 
