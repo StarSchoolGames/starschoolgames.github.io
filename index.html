@@ -188,6 +188,10 @@ table{width:100%;border-collapse:collapse;font-size:17px}td,th{padding:8px 4px;b
 .pit b{font:400 clamp(17px,3.7vw,23px)/1.12 var(--chunky);overflow-wrap:anywhere}.pit small{font-size:17px;line-height:1.3}
 .dig .album{max-width:560px;margin:14px auto 0;background:var(--pit);border-radius:20px;padding:12px}
 .dig .album .stk{background:none;font-size:clamp(28px,6.5vw,44px)}.dig .album span.no{background:rgba(255,255,255,.1);color:rgba(255,255,255,.55);border-radius:50%}
+.doors{display:flex;flex-direction:column}.doors .scene{flex:none;height:clamp(70px,15vh,210px)}.doors .band{flex:1;min-height:0;padding-top:14px;padding-bottom:16px}
+.ways{display:grid;gap:14px;height:100%;max-width:1100px;margin:0 auto;grid-template-rows:repeat(2,minmax(0,1fr))}@media(orientation:landscape){.ways{grid-template:minmax(0,1fr)/repeat(2,minmax(0,1fr))}}
+.dig .way{display:flex;flex-direction:column;align-items:center;min-height:0;background:var(--pit);border-radius:30px;overflow:hidden;padding-bottom:12px;text-align:center}.way img{display:block;width:100%;flex:1;min-height:0;object-fit:cover;object-position:50% 78%;margin-bottom:9px}.way b{font:400 clamp(22px,3.3vw,31px)/1.12 var(--chunky);padding:0 10px;text-wrap:balance}.way small{font-size:17px;line-height:1.25;padding:3px 12px 0}.way:active img{opacity:.8}
+iframe.pets{position:fixed;inset:0;width:100%;height:100%;border:0;background:#2b1e5b;z-index:5}
 .dig .go,.land .go{display:grid;place-items:center;width:min(100%,430px);margin:16px auto 0;min-height:76px;border-radius:20px;background:var(--lamp);color:#2b1c05;font:400 26px/1.15 var(--chunky);padding:14px 18px;text-align:center;text-decoration:none;box-shadow:0 7px 0 rgba(0,0,0,.35)}
 .dig .go:active,.land .go:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .land .go.also{background:#6a4fc4;color:#fff}
@@ -209,9 +213,9 @@ table{width:100%;border-collapse:collapse;font-size:17px}td,th{padding:8px 4px;b
 </head>
 <body>
 <main id="app"></main>
-<script src="config.js?v=3.4"></script>
-<script src="firebase.js?v=3.4"></script>
-<script src="donj.js?v=3.4"></script>
+<script src="config.js?v=3.5"></script>
+<script src="firebase.js?v=3.5"></script>
+<script src="donj.js?v=3.5"></script>
 <script>
 const WORLDS={
  dino:{title:'Dinosaurs',face:'🦖',c:'#187a4b',icons:['🦖','🦕','🧱','💎','🥚','🦴'],
@@ -359,11 +363,11 @@ const privacyLink=()=>{const a=el('a','plink','Privacy: what we keep and why');a
 /* ---------- try it now: play with no account. The player is a guest, so nothing is saved anywhere ---------- */
 let trial=null,carried=null;const trying=()=>!!trial&&!me;
 function tryIt(){
- if(trial)return hub('trial');
+ if(trial)return doors('trial');
  show('try');const ages=el('div','icons');
  [3,4,5,6,7,8,9,10,11,12].forEach(n=>ages.append(el('button','num',String(n),()=>{
   Object.defineProperty(KIDS,'trial',{configurable:true,value:{...makeKid('Star Player',n,pick(Object.keys(WORLDS))),guest:true}});
-  data.trial=blank(n);trial={n:0,next:3};hub('trial')})));
+  data.trial=blank(n);trial={n:0,next:3};doors('trial')})));
  put(app,topline('Try it now',()=>login()),put(el('div','card'),put(el('div','crew-row'),...Object.values(FRIEND).map(x=>svgOf('0 0 120 110',x))),el('h2','','How old is the player?'),ages,el('div','small','This sets the questions. Nothing is saved unless you sign in.')));
 }
 const keepText=()=>INAPP?'Sign in to save stars and stickers. You will start fresh in your normal browser.':'Sign in to save stars and stickers. If you are new, the ones you have won come with you.';
@@ -506,9 +510,9 @@ function parents(note){
    easy.setAttribute('aria-label','Make '+title()+' easier for '+K.name);hard.setAttribute('aria-label','Make '+title()+' harder for '+K.name);sub.setAttribute('aria-live','polite');draw();return put(box,lab,sub,put(el('div','two'),easy,hard))};
   for(const s in TITLE)(CORE.includes(s)?c:more).append(set(()=>titleOf(k,s),()=>{const {b,l}=d.at[s];return SETS[b][s][l][0]+' (level '+(l+1)+', '+BANDS[b]+')'},()=>{const {b,l}=d.at[s];return[!b&&!l,b===2&&l===SETS[2][s].length-1]},x=>{if(step(k,s,x))save(k)}));
   const D=()=>drawOf(k);c.append(set(()=>'Drawing',()=>ART[D().l][0]+' (level '+(D().l+1)+' of '+LADDER+')',()=>[!D().l,D().l===LADDER-1],x=>{D().l+=x;save(k)}),more);
-  const acts=put(el('div','acts'),sym('','record','See record',()=>record(k,parents)),sym('','edit','Nickname, age or world',()=>kidForm(k)),
+  const acts=put(el('div','acts'),sym('','record','See record',()=>record(k,parents)),sym('','edit','Nickname, age or world',()=>kidForm(k)),el('button','','Pet sanctuary: exercise and questions',()=>pets(k,true)),
    el('button','','Set to match age '+K.age,()=>{d.at=startAt(K.age);drawOf(k).l=drawStart(K.age);save(k);parents(K.name+' is back to the usual level for age '+K.age+'.')}),el('button','','Import scores',()=>importForm(k)),
-   sure('Reset scores','Tap again to erase all of '+K.name+'’s stars, stickers and record',()=>{const v=d.v,at=d.at;for(const x in d)delete d[x];Object.assign(d,blank(K.age),{v,at});save(k);parents(K.name+'’s scores have been reset.')}),
+   sure('Reset scores','Tap again to erase all of '+K.name+'’s stars, stickers and record',()=>{const v=d.v,at=d.at,pets=d.pets;for(const x in d)delete d[x];Object.assign(d,blank(K.age),{v,at},pets&&{pets});save(k);parents(K.name+'’s scores have been reset. Their pets are still in the sanctuary.')}),
    sure('Remove '+K.name,'Tap again to remove '+K.name+' and all their scores for good',async()=>{try{clearTimeout(waiting[k]);delete waiting[k];await FB.remove('kids/'+me.uid+'/'+k);store.del(slot(k));shelfClear(w=>w===slot(k));delete KIDS[k];delete data[k];team.ids=team.ids.filter(x=>x!==k);countKids();Object.keys(KIDS).length?parents():kidForm()}catch(e){parents('That did not work. Check your internet and try again.')}}));
   add(put(el('div','tools'),put(el('div','who'),avatar(k),el('h2','',K.name+', '+K.age),tally(d.stars)),c,acts))}
  add(sym('','add','Add a child',()=>kidForm()));
@@ -635,9 +639,9 @@ const medal=pic=>put(el('div','medal'),svgOf('0 0 48 48',ICO[pic]));
 const friend=(w,cls)=>put(el('div',cls),svgOf('0 0 120 110',FRIEND[w]));
 
 function home(){
- if(trying())return hub('trial');
+ if(trying())return doors('trial');
  show('home');landing('Who is playing?');app.firstChild.classList.add('low');app.querySelector('.scene p').className='ask';
- Object.keys(KIDS).forEach((k,i)=>{const K=KIDS[k],C=DIG[K.world],b=el('button','kidrow',null,()=>{say('Hello '+K.name);hub(k)}),s=band(C.rock[i%3],b);
+ Object.keys(KIDS).forEach((k,i)=>{const K=KIDS[k],C=DIG[K.world],b=el('button','kidrow',null,()=>{say('Hello '+K.name);doors(k)}),s=band(C.rock[i%3],b);
   s.classList.add('kid');s.style.setProperty('--pit',C.pit||C.hole);put(b,el('i','',face(k)),put(el('span'),el('b','',K.name),tally(data[k].stars)),svgOf('0 0 120 110',FRIEND[K.world]));app.append(s)});
  layer(0,Object.keys(KIDS).length>1&&sym('go also','turns','Take turns',()=>setup()),sym('go also',quiet?'mute':'hear',quiet?'Sound is off':'Sound is on',()=>{quiet=!quiet;home()}),fillButton('go also',home));
  layer(1,sym('go also','lock','Parent settings',gate),el('p','fine',saveNote));
@@ -2412,9 +2416,29 @@ function digStyle(view,w){const C=DIG[w],p=view.parentNode.style;p.setProperty('
  view.style.background=C.pit||C.hole;if(!view.children.length){const s=el('div','scene');put(view,s);put(s,sceneOf(w,Math.max(600,Math.ceil(s.clientWidth*216/s.clientHeight))))}}
 function group(k,g){show('group');const w=KIDS[k].world,C=DIG[w],[t,,list]=GROUPS[g],view=digFrame(k,t,()=>hub(k));digStyle(view,w);
  for(let i=0;i<list.length;i+=2)put(view,band(rock(C,i,8),row(list.slice(i,i+2).map(s=>subject(k,s)))));redo=()=>group(k,g)}
+/* ---------- two doors: school, or the pet sanctuary ---------- */
+function doors(k){
+ show('doors');const C=DIG[KIDS[k].world],view=digFrame(k,'Hello, '+KIDS[k].name+'!',trying()?()=>login():home),P=data[k].pets,n=P?((P.party||[]).length+Object.values(P.pens||{}).reduce((a,b)=>a+b,0)):0;digStyle(view,KIDS[k].world);
+ const door=(pic,title,sub,words,go)=>{const b=el('button','way',null,()=>{say(words);go()}),i=el('img');i.src='sanctuary/door-'+pic+'.webp?v='+VERSION;i.alt='';i.width=880;i.height=560;return put(b,i,el('b','',title),el('small','',sub))};
+ put(view,put(band(C.rock[0],put(el('div','ways'),
+  door('school','Go to school','Lessons, games and stickers','Off to school',()=>hub(k)),
+  door('sanctuary','Explore my pet sanctuary',n?n+(n===1?' pet friend':' pet friends'):'Get moving and make animal friends','Off to the pet sanctuary',()=>pets(k))))));
+ view.classList.add('doors');redo=()=>doors(k);
+}
+/* The sanctuary is its own small game in the sanctuary folder. It opens in a frame, so its look and code never mix with this page.
+   It asks for everything through window.PETS, explained in sanctuary/js/host.js. A child's pets are kept in data[k].pets, saved with their stars */
+function pets(k,parent){
+ show('pets');const f=el('iframe','pets');f.title='Pet sanctuary';f.allow='autoplay; fullscreen';const done=go=>()=>{window.PETS=null;go()};
+ window.PETS={kid:{id:k,name:KIDS[k].name,age:KIDS[k].age},settings:!!parent,read:()=>data[k].pets,write(p){if(!data[k])return;data[k].pets=p;save(k)},
+  quiet:()=>quiet,setQuiet(v){quiet=v},hasPin:()=>!!pinHash&&!KIDS[k].guest,
+  async checkPin(x){const w=locked();if(w)return'Too many tries. Wait '+w+' seconds.';if(await scramble(x)===pinHash){store.del('ss-tries');return true}
+   const t=tries(),n=(t.n>=5?0:t.n)+1;store.set('ss-tries',JSON.stringify({n,at:Date.now()}));return n>=5?'Too many tries. Wait a minute.':'That is not right. Try again.'},
+  leave:done(()=>parent?parents():doors(k)),school:done(()=>hub(k))};
+ f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};f.src='sanctuary/index.html?v='+VERSION;put(app,f);
+}
 function hub(k){
  const free=trying();if(free&&trial.n>=trial.next)return keepPage();
- show('hub');const w=KIDS[k].world,C=DIG[w],d=data[k],view=digFrame(k,KIDS[k].name+'’s games',free?()=>login():home),n=Math.floor(d.stars/PER),book=bookOf(k),a=Math.floor(n/ALBUM),A=ALBUMS[book[a]];digStyle(view,w);
+ show('hub');const w=KIDS[k].world,C=DIG[w],d=data[k],view=digFrame(k,'School',()=>doors(k)),n=Math.floor(d.stars/PER),book=bookOf(k),a=Math.floor(n/ALBUM),A=ALBUMS[book[a]];digStyle(view,w);
  const rows=[row(CORE.map(s=>subject(k,s))),row([...['sci','lang'].map(g=>pit(g,GROUPS[g][0],GROUPS[g][2].length+' subjects',()=>group(k,g))),DJ.hubPit(k)]),row(['time','money','world'].map(s=>subject(k,s))),
   row([pit('draw','Drawing','',()=>drawing(k)),pit('pairs','Pairs','',()=>pairs(k)),pit('music','Music','',()=>music(k))])];
  rows.forEach((x,i)=>put(view,band(C.rock[i],x)));
@@ -2644,6 +2668,7 @@ function record(k,back){
 
 /* take turns: saved players use their own level, visitors get one that suits their age */
 const RELEASES=[
+ ['3.5','31 Dec 2026','Two doors: go to school, or explore my pet sanctuary. The sanctuary is a new adventure with 18 animals to find, feed and befriend, real exercises to clear the way, and questions that level up'],
  ['3.4','31 Dec 2026','Meet Dr. Donj, a rainbow dragon who teaches a short lesson for every subject. Watching a whole lesson wins a sticker for her own sticker book'],
  ['3.3','30 Dec 2026','Arabic, Russian, Hindi and both kinds of Kurdish, with spoken words, their own letters and a new listening game. Music keeps proper time and has 24 tunes. Drawing has a fill tool, more colours, stamps and 33 new pictures, and big shapes are coloured before the details go on top. Finished drawings are kept in My drawings. The voice has over 200 different things to say, and answers what the child did'],
  ['3.2','28 Dec 2026','Fills the whole screen from the first tap, and can be added to the home screen like an app. Scenery fits wide screens'],

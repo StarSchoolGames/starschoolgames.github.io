@@ -1,6 +1,6 @@
 # Star School
 
-Free learning games for ages 3 to 12, played mostly on Amazon Fire tablets. The whole game is `index.html` (styles, questions and code), with `firebase.js` for accounts and `config.js` for its settings. There is no build step: serve the folder and open it.
+Free learning games for ages 3 to 12, played mostly on Amazon Fire tablets. School is `index.html` (styles, questions and code), with `firebase.js` for accounts and `config.js` for its settings. The pet sanctuary is its own small game in `sanctuary/`. After a child taps their name, `doors(k)` offers the two. There is no build step: serve the folder and open it.
 
 ## Design rules
 
@@ -64,6 +64,16 @@ Every new or changed screen follows these. The level screen (`levels`), subject 
 - A lesson takes about 30 seconds to hear, has one idea, two questions, and sentences of 12 words or fewer. Bright orange is only for the thing being taught. Pictures must be true as well as words.
 - Finishing a whole lesson wins that subject's sticker, once, kept in `data[k].donj`. There is no skip. Her stickers are separate from stars and albums.
 - Her voice is recorded, one file for each lesson in `donj/`, looked up by the exact words. Change any words and that lesson must be recorded again, or the line shows as text. Donj is one syllable, with "o" as in dog and a hard J. She never says a child's name.
+
+### Pet sanctuary
+
+- It runs in a frame, opened by `pets(k)`, and talks to this page only through `window.PETS` (explained in `sanctuary/js/host.js`). It has no sign-in, children or PIN of its own.
+- A child's pets, food and exercise totals are kept in `data[k].pets`, saved with their stars. The whole of `data[k]` must stay under 100,000 letters, which is the limit in the database rules. "Reset scores" keeps the pets.
+- It has its own levels for questions, starting from the child's age (`sanctuary/js/questions.js`). Exercise amounts are in `sanctuary/js/scaling.js`, and never go past a safe limit for the age or the parent's own limit.
+- Nothing checks an exercise: no camera, ever. The child says when it is done, and a grown-up can mark it done with the PIN. Every exercise has a standing and a seated way that count the same.
+- To make friends with a pet a child must feed it, so every food needs a spot they can reach. `quest.js` works out the next step, the hint and the paw prints. Anything new that blocks the way must be added there.
+- Dr. Donj's picture there is `sanctuary/donj.svg`, copied from `donj.js`. Her words use the device's voice, not her recorded one. A new file in `sanctuary/js` must be added to the list in `sanctuary/index.html`, or it can be out of date after a release.
+- The world is a canvas that moves, so the rule about not redrawing a whole picture does not apply there. Keep what is drawn each frame small.
 
 ### Drawing and music
 

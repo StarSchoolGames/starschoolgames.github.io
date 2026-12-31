@@ -1,0 +1,27 @@
+{
+ "id": "maths", "subject": "maths", "title": "Maths samples",
+ "questions": [
+  {"q": "Which number is bigger?", "a": "9", "w": ["4", "6"], "ages": [4, 5], "hint": "Which one do you reach last when you count?"},
+  {"q": "What comes after 7?", "a": "8", "w": ["6", "9"], "ages": [4, 5], "hint": "Count from 1 and see what comes next."},
+  {"q": "Which shape has 3 sides?", "a": "Triangle", "w": ["Square", "Circle"], "ages": [4, 6], "hint": "Tri means three, like a tricycle.", "pic": "🔺"},
+  {"q": "What is one less than 10?", "a": "9", "w": ["8", "11"], "ages": [5, 6], "hint": "Count backwards: ten…"},
+  {"q": "Which shape has no corners?", "a": "Circle", "w": ["Square", "Triangle"], "ages": [4, 6], "hint": "Think of a wheel."},
+  {"q": "What is double 4?", "a": "8", "w": ["6", "44"], "ages": [5, 7], "hint": "4 and another 4."},
+  {"q": "What is half of 10?", "a": "5", "w": ["2", "4"], "ages": [6, 8], "hint": "Share 10 between two people."},
+  {"q": "Which number is even?", "a": "14", "w": ["9", "21"], "ages": [6, 8], "hint": "Even numbers end in 0, 2, 4, 6 or 8."},
+  {"q": "How many sides does a hexagon have?", "a": "6", "w": ["5", "8"], "ages": [7, 9], "hint": "Hexagon and six both have an x."},
+  {"q": "How many minutes are in half an hour?", "a": "30", "w": ["15", "50"], "ages": [7, 9], "hint": "A whole hour is 60 minutes.", "pic": "⏰"},
+  {"q": "What is the value of the 5 in 352?", "a": "50", "w": ["5", "500"], "ages": [7, 9], "hint": "Hundreds, tens, ones. Which place is it in?"},
+  {"q": "What is one quarter of 20?", "a": "5", "w": ["4", "10"], "ages": [7, 9], "hint": "Halve it, then halve it again."},
+  {"q": "Which fraction is bigger?", "a": "1/2", "w": ["1/4", "1/8"], "ages": [7, 9], "hint": "Would you like half a pizza, or a quarter?", "pic": "🍕"},
+  {"q": "A rectangle is 5 cm long and 3 cm wide. What is its area?", "a": "15 square cm", "w": ["16 square cm", "8 square cm"], "ages": [8, 11], "hint": "Area is length times width."},
+  {"q": "How many degrees are in a right angle?", "a": "90", "w": ["45", "180"], "ages": [8, 11], "hint": "Four of them make a full turn of 360."},
+  {"q": "What is 3/4 as a decimal?", "a": "0.75", "w": ["0.34", "0.7"], "ages": [9, 12], "hint": "Think of 75p out of £1."},
+  {"q": "Which of these is a prime number?", "a": "17", "w": ["15", "21"], "ages": [9, 12], "hint": "It only divides by 1 and itself."},
+  {"q": "What is 7 squared?", "a": "49", "w": ["14", "42"], "ages": [10, 12], "hint": "Squared means times itself."},
+  {"q": "What is −3 + 5?", "a": "2", "w": ["−2", "8"], "ages": [10, 12], "hint": "Start at minus 3 on a number line and go up 5."},
+  {"q": "What is 2/3 of 18?", "a": "12", "w": ["9", "6"], "ages": [10, 12], "hint": "Find one third first, then double it."},
+  {"q": "The angles in a triangle add up to…", "a": "180 degrees", "w": ["360 degrees", "90 degrees"], "ages": [9, 12], "hint": "It is the same as a straight line."},
+  {"q": "If y = 4, what is 3y + 2?", "a": "14", "w": ["9", "36"], "ages": [10, 12], "hint": "3y means 3 times y."}
+ ]
+}

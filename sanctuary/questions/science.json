@@ -1,0 +1,17 @@
+{
+ "id": "science", "subject": "science", "title": "Science samples",
+ "questions": [
+  {"q": "What does a plant need to grow?", "a": "Water and light", "w": ["Toys and socks", "Only the dark"], "ages": [4, 6], "hint": "Think what you give a flower.", "pic": "🌱"},
+  {"q": "Where do otters like to swim?", "a": "In rivers", "w": ["In the sky", "In sand"], "ages": [4, 6], "hint": "Otters live near fresh water.", "pic": "🦦"},
+  {"q": "Which animal comes out at night?", "a": "Hedgehog", "w": ["Butterfly", "Hen"], "ages": [4, 7], "hint": "It has spines and snuffles about in the dark.", "pic": "🌙"},
+  {"q": "What do bees collect from flowers?", "a": "Nectar", "w": ["Leaves", "Stones"], "ages": [5, 8], "hint": "They use it to make honey.", "pic": "🐝"},
+  {"q": "What does your heart do when you jump about?", "a": "Beats faster", "w": ["Stops", "Falls asleep"], "ages": [5, 8], "hint": "Put a hand on your chest after an exercise.", "pic": "❤️"},
+  {"q": "What do we call an animal that eats only plants?", "a": "Herbivore", "w": ["Carnivore", "Omnivore"], "ages": [7, 10], "hint": "Think of herbs."},
+  {"q": "Why do your muscles need oxygen?", "a": "To release energy from food", "w": ["To change colour", "To grow hair"], "ages": [8, 11], "hint": "You breathe harder when you use more energy."},
+  {"q": "How do bats find their way in the dark?", "a": "By listening to echoes", "w": ["By using a torch", "By smelling the moon"], "ages": [7, 10], "hint": "They squeak, then listen.", "pic": "🦇"},
+  {"q": "What carries oxygen around your body?", "a": "Blood", "w": ["Bones", "Skin"], "ages": [7, 10], "hint": "Your heart pumps it."},
+  {"q": "Which kind of rock forms when lava cools?", "a": "Igneous", "w": ["Sedimentary", "Metamorphic"], "ages": [8, 12], "hint": "The name comes from the Latin word for fire.", "pic": "🌋"},
+  {"q": "What is a hedgehog doing when it hibernates?", "a": "Saving energy over winter", "w": ["Looking for a mate", "Growing new spines"], "ages": [7, 10], "hint": "There is not much food about when it is cold.", "pic": "🦔"},
+  {"q": "What do we call the process plants use to make food?", "a": "Photosynthesis", "w": ["Respiration", "Evaporation"], "ages": [9, 12], "hint": "Photo means light."}
+ ]
+}

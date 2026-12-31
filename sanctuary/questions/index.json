@@ -1,0 +1,10 @@
+{
+ "sets": [
+  "literacy.json",
+  "maths.json",
+  "science.json",
+  "star-school-literacy.json",
+  "star-school-animals.json",
+  "star-school-science.json"
+ ]
+}
