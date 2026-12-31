@@ -209,8 +209,9 @@ table{width:100%;border-collapse:collapse;font-size:17px}td,th{padding:8px 4px;b
 </head>
 <body>
 <main id="app"></main>
-<script src="config.js?v=3.3"></script>
-<script src="firebase.js?v=3.3"></script>
+<script src="config.js?v=3.4"></script>
+<script src="firebase.js?v=3.4"></script>
+<script src="donj.js?v=3.4"></script>
 <script>
 const WORLDS={
  dino:{title:'Dinosaurs',face:'🦖',c:'#187a4b',icons:['🦖','🦕','🧱','💎','🥚','🦴'],
@@ -2363,7 +2364,7 @@ function digFrame(k,title,back,up){
 /* ---------- one layer for each level ---------- */
 const dugTo={};
 function levels(k,s){
- show('levels');const w=KIDS[k].world,C=DIG[w],up=!!C.up,d=data[k],b=d.at[s].b,list=levelsOf(k,s),n=list.length,now=d.at[s].l,view=digFrame(k,titleOf(k,s),()=>upFrom(k,s),up);
+ show('levels');const w=KIDS[k].world,C=DIG[w],up=!!C.up,d=data[k],b=d.at[s].b,list=levelsOf(k,s),n=list.length,now=d.at[s].l,view=digFrame(k,titleOf(k,s),()=>upFrom(k,s),up);DJ.door(view,k,s);
  const W=view.clientWidth,H=view.clientHeight,narrow=W<430,R=narrow?46:60,gap=narrow?16:W>700?Math.max(110,(W-1000)/2):34,hl=Math.max(narrow?190:H<500?160:178,n<4?Math.min(260,(H-230)/n):0),S=up?170:H<500?170:250,tail=Math.max(up?120:90,H-S-n*hl),tot=Math.round(S+n*hl+tail);
  const yOf=i=>up?tot-S-(i+1)*hl:S+i*hl,cx=i=>i%2?W-R-gap:R+gap,cy=i=>yOf(i)+hl/2,ink=i=>rock(C,i,n);
  let seed=11+w.length*17;const r=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -2414,7 +2415,7 @@ function group(k,g){show('group');const w=KIDS[k].world,C=DIG[w],[t,,list]=GROUP
 function hub(k){
  const free=trying();if(free&&trial.n>=trial.next)return keepPage();
  show('hub');const w=KIDS[k].world,C=DIG[w],d=data[k],view=digFrame(k,KIDS[k].name+'’s games',free?()=>login():home),n=Math.floor(d.stars/PER),book=bookOf(k),a=Math.floor(n/ALBUM),A=ALBUMS[book[a]];digStyle(view,w);
- const rows=[row(CORE.map(s=>subject(k,s))),row(['sci','lang'].map(g=>pit(g,GROUPS[g][0],GROUPS[g][2].length+' subjects',()=>group(k,g)))),row(['time','money','world'].map(s=>subject(k,s))),
+ const rows=[row(CORE.map(s=>subject(k,s))),row([...['sci','lang'].map(g=>pit(g,GROUPS[g][0],GROUPS[g][2].length+' subjects',()=>group(k,g))),DJ.hubPit(k)]),row(['time','money','world'].map(s=>subject(k,s))),
   row([pit('draw','Drawing','',()=>drawing(k)),pit('pairs','Pairs','',()=>pairs(k)),pit('music','Music','',()=>music(k))])];
  rows.forEach((x,i)=>put(view,band(C.rock[i],x)));
  put(view,band(C.rock[4],el('h2','','My '+A.title+' album'),el('p','',n%ALBUM+' of '+ALBUM+' stickers'),grid(pageOf(k,a))),
@@ -2643,6 +2644,7 @@ function record(k,back){
 
 /* take turns: saved players use their own level, visitors get one that suits their age */
 const RELEASES=[
+ ['3.4','31 Dec 2026','Meet Dr. Donj, a rainbow dragon who teaches a short lesson for every subject. Watching a whole lesson wins a sticker for her own sticker book'],
  ['3.3','30 Dec 2026','Arabic, Russian, Hindi and both kinds of Kurdish, with spoken words, their own letters and a new listening game. Music keeps proper time and has 24 tunes. Drawing has a fill tool, more colours, stamps and 33 new pictures, and big shapes are coloured before the details go on top. Finished drawings are kept in My drawings. The voice has over 200 different things to say, and answers what the child did'],
  ['3.2','28 Dec 2026','Fills the whole screen from the first tap, and can be added to the home screen like an app. Scenery fits wide screens'],
  ['3.1','28 Dec 2026','Music is new: play real tunes by tapping the notes as they fall'],

@@ -58,6 +58,13 @@ Every new or changed screen follows these. The level screen (`levels`), subject 
 - Arabic, Russian, Hindi and Kurdish (`ku` Kurmanji, `ckb` Sorani) words play from `audio/`, one clip for each word, named after the English. A new or changed word in `TONGUES` needs its clip made again. The Kurdish voice is free for non-commercial use only. All are credited in `privacy.html`.
 - Arabic and Sorani run right to left. Add a new one like them to `RTL`.
 
+### Dr. Donj
+
+- She is a small rainbow dragon in a white lab coat and yellow glasses, and teaches one short lesson for each subject. Everything is in `donj.js`: the lessons, her picture, the player and her sticker book. How a lesson is written is explained at the top of that file.
+- A lesson takes about 30 seconds to hear, has one idea, two questions, and sentences of 12 words or fewer. Bright orange is only for the thing being taught. Pictures must be true as well as words.
+- Finishing a whole lesson wins that subject's sticker, once, kept in `data[k].donj`. There is no skip. Her stickers are separate from stars and albums.
+- Her voice is recorded, one file for each lesson in `donj/`, looked up by the exact words. Change any words and that lesson must be recorded again, or the line shows as text. Donj is one syllable, with "o" as in dog and a hard J. She never says a child's name.
+
 ### Drawing and music
 
 - Colouring goes on its own canvas under the lines, so it can never cover them. A big shape gets a colouring stop (third item of a step in `ART`) before anything is drawn on top of it. Open shapes need a hidden wall (fourth item) so the fill tool does not leak.
@@ -71,5 +78,5 @@ Every new or changed screen follows these. The level screen (`levels`), subject 
 - Children's data is private. Never add names, emails or anything identifying to stats, and keep `privacy.html` true.
 - `localhost` uses the live database. Test with "Try it now", which saves nothing.
 - Full screen can only start from a tap. A button that opens a pop-up window needs `data-popup`, or going full screen will use up the tap and block it.
-- For a release, change the version in four places together: the top of `RELEASES`, `version.json`, and `?v=` on both script tags.
+- For a release, change the version in four places together: the top of `RELEASES`, `version.json`, and `?v=` on all three script tags.
 - `mockups/` holds design sketches only. The game never uses it.
