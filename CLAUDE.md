@@ -72,6 +72,8 @@ Every new or changed screen follows these. The level screen (`levels`), subject 
 - It has its own levels for questions, starting from the child's age (`sanctuary/js/questions.js`). Exercise amounts are in `sanctuary/js/scaling.js`, and never go past a safe limit for the age or the parent's own limit.
 - Nothing checks an exercise: no camera, ever. The child says when it is done, and a grown-up can mark it done with the PIN. Every exercise has a standing and a seated way that count the same.
 - To make friends with a pet a child must feed it, so every food needs a spot they can reach. `quest.js` works out the next step, the hint and the paw prints. Anything new that blocks the way must be added there.
+- New lands are in `sanctuary/js/lands.js` (map, colours, food, who lives where), with their creatures in `pets.js` and their exercises and obstacles in `moves.js`. The balloon (`travel.js`) gives one ticket for every 3 kinds of friend, and the child chooses where to spend it. Everything a land needs, except the basket, must be found in that land.
+- Homes grow from pen to garden to farm (`farm.js`, `homes.js`). Crops and toys come from moving and answering, never from waiting or paying. Every toy in `toys.js` has its own exercise.
 - Dr. Donj's picture there is `sanctuary/donj.svg`, copied from `donj.js`. Her words use the device's voice, not her recorded one. A new file in `sanctuary/js` must be added to the list in `sanctuary/index.html`, or it can be out of date after a release.
 - The world is a canvas that moves, so the rule about not redrawing a whole picture does not apply there. Keep what is drawn each frame small.
 

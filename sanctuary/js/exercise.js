@@ -10,13 +10,15 @@ import { play } from './sound.js';
 import { store, reward } from './store.js';
 import { gate } from './grownups.js';
 import { today } from './ui.js';
+import { addEnergy } from './store.js';
+import './moves.js';
 
 const WAYS = { full: 'Full', gentle: 'Standing', seated: 'Seated' };
 export function doExercise(o, cleared) {
   const kid = store.kid, unit = MOVES[o.move].unit, goal = target(o.move, kid), beat = pace(o.move, kid.age), total = unit === 'secs' ? goal : goal * beat;
-  let way = kid.look.wheels ? 'seated' : kid.moves, phase = 'brief', at = 0, last = 0, reps = 0, paused = false, timer, shown = 0;
+  let way = kid.look.wheels ? 'seated' : kid.moves, turn = () => ex().beat || MOVES[o.move].beat || 3, phase = 'brief', at = 0, last = 0, reps = 0, paused = false, timer, shown = 0;
   const ex = () => EXERCISES[o.move][way];
-  const amount = () => unit === 'secs' ? `Hold ${ex().name} for ${goal} seconds` : `${goal} ${goal === 1 ? ex().name.replace(/es$|s$/, '') : ex().name}`;
+  const amount = () => unit === 'secs' ? (ex().beat || MOVES[o.move].beat ? `${ex().name.replace(/^a /, '').replace(/^./, x => x.toUpperCase())} for ${goal} seconds` : `Hold ${ex().name} for ${goal} seconds`) : `${goal} ${goal === 1 ? ex().name.replace(/es$|s$/, '') : ex().name}`;
   const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); };
   const p = panel('move', () => leave()); p.setAttribute('aria-label', o.name); p.onclosed = () => { clearTimeout(timer); hush(); };
   const leave = () => p.close();
@@ -27,19 +29,20 @@ export function doExercise(o, cleared) {
     if (phase === 'go' && !paused && !document.hidden) { at += dt; tick(); }
     backdrop(c, w, h, o.place, .62); const s = Math.min(w / 215, h / 128), y = h * .88, x = w / 2 - 38 * s, e = ex();
     const part = phase === 'go' || phase === 'ask' ? Math.min(1, at / total) : phase === 'won' ? 1 : 0; shown += (part - shown) * .14;
-    c.save(); c.translate(w / 2 + (o.id === 'log' ? 46 : 62) * s, y - (o.id === 'boulder' ? 16 : 22) * s); c.scale(s * .7, s * .7); obstacle(c, o.id, o.id === 'log' ? (phase === 'won' ? shown : 0) : shown * (phase === 'won' ? 1 : .8)); 
+    if (o.pic || o.land) { c.save(); c.translate(w / 2 + 50 * s, y); c.scale(s * .74, s * .74); const d = phase === 'won' ? shown : shown * .92; o.pic ? o.pic(c, d, t) : obstacle(c, o.id, d, calm() ? 0 : t); c.restore(); }
+    else { c.save(); c.translate(w / 2 + (o.id === 'log' ? 46 : 62) * s, y - (o.id === 'boulder' ? 16 : 22) * s); c.scale(s * .7, s * .7); obstacle(c, o.id, o.id === 'log' ? (phase === 'won' ? shown : 0) : shown * (phase === 'won' ? 1 : .8)); 
     if (o.id === 'log' && phase === 'go') { c.fillStyle = '#ffd98f'; for (let i = 0; i < 5; i++) { const f = (at / beat) % 1; if (f > .5) { c.beginPath(); c.arc((i - 2) * 16 * (f * 2), -20 - i * 6 + (f - .5) * 60, 3.5, 0, 7); c.fill(); } } }
-    c.restore();
+    c.restore(); }
     c.save(); c.translate(x, y); c.scale(s, s);
     if (e.wall && phase !== 'won' && phase !== 'ask') { c.fillStyle = '#7b4a2e'; c.fillRect(e.wall - 1, -92, 10, 94); c.fillStyle = '#d9a35f'; c.fillRect(e.wall - 1, -92, 5, 94); }
     shadow(c, 0, 0, (phase === 'demo' || phase === 'count' || phase === 'go') && e.pose(0).flat ? 46 : 20);
-    const cycle = phase === 'go' ? (unit === 'secs' ? at / 3 : at / beat) : t / (unit === 'secs' ? 3 : beat * 1.15);
+    const cycle = phase === 'go' ? (unit === 'secs' ? at / turn() : at / beat) : t / (unit === 'secs' ? turn() : beat * 1.15);
     const pose = phase === 'won' || phase === 'ask' ? (kid.look.wheels || way === 'seated' ? { ...EXERCISES.starJumps.seated.pose(.35 + Math.sin(t * 5) * .1) } : cheering(t * .9 % 1)) : phase === 'brief' ? standing(t * .4 % 1, 'front', 0, { wheels: kid.look.wheels }) : phase === 'count' ? e.pose(0) : e.pose(cycle % 1, Math.floor(cycle));
     explorer(c, kid.look, pose); c.restore();
     if (phase === 'demo') light(Math.min(2, Math.floor((cycle % 1) * 3)));
   });
   const big = el('div', 'big'), scene = put(el('div', 'pic'), pic, big), side = el('div', 'side'), talk = guide(p);
-  const x = round('back', 'Back to the map', leave, 'corner'); put(p, put(el('div', 'split'), put(scene, x), side));
+  const x = round('back', o.make ? 'Back' : 'Back to the map', leave, 'corner'); put(p, put(el('div', 'split'), put(scene, x), side));
   let light = () => {};
   const grown = () => sym('quiet', 'tick', 'Grown-up: mark as done', () => { const was = paused; paused = true; gate(() => { at = total; finish(true); }, () => { paused = was; }); });
   const show = (...stuff) => { side.replaceChildren(talk, ...stuff.filter(Boolean)); };
@@ -85,7 +88,7 @@ export function doExercise(o, cleared) {
     show(sym('go', 'tick', 'I did it!', () => finish(false)), sym('go also', 'play', 'Try again', () => { shown = 0; count(); }));
   }
   function finish() {
-    if (phase === 'won') return; clearTimeout(timer); phase = 'won'; big.textContent = ''; kid.did[o.move] += goal; kid.cleared[o.id] = today(); const won = reward(20 + goal);
+    if (phase === 'won') return; clearTimeout(timer); phase = 'won'; big.textContent = ''; kid.did[o.move] = (kid.did[o.move] || 0) + goal; kid.did.moves = (kid.did.moves || 0) + 1; addEnergy(2); if (o.make) o.make(); else kid.cleared[o.id] = today(); const won = reward(20 + goal);
     show(el('h2', 'goal', o.won), winnings(won), sym('go', 'play', 'Carry on', leave)); cheer(p, 'done'); x.remove(); cleared(); side.querySelector('.go').focus();
   }
   brief(); side.querySelector('.go').focus({ preventScroll: true });

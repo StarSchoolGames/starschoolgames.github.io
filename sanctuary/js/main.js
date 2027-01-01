@@ -3,7 +3,10 @@ import { $, el, put, round, sym, panel, icon } from './ui.js';
 import { host } from './host.js';
 import { store, save, openKid, PARTY } from './store.js';
 import { loadQuestions } from './questions.js';
-import { startWorld } from './world.js';
+import { startWorld, use, here } from './world.js';
+import { landOf } from './lands.js';
+import { travel } from './travel.js';
+import { homeView, workshop, living } from './homes.js';
 import { byId, PLACES } from './creatures.js';
 import { meet } from './capture.js';
 import { doExercise } from './exercise.js';
@@ -24,8 +27,9 @@ const app = $('app'); let world, letGo;
 const leaveWorld = () => { if (world) { world.stop(); world = null; } if (letGo) { letGo(); letGo = null; } hush(); };
 
 /* ---------- the world ---------- */
-function explore() {
-  leaveWorld(); reset(); const kid = store.kid; app.className = 'world';
+function explore(land) {
+  if (!landOf[land]) land = 'hub';
+  leaveWorld(); use(land); reset(); const kid = store.kid; app.className = 'world';
   const map = el('canvas', 'map'), words = el('p', 'words'), bubble = put(el('div', 'caption'), donjPic(), words), act = el('button', 'act'), me = el('button', 'me'), bag = round('bag', 'Backpack', () => backpack(home)), count = el('b', 'count'), sign = el('div', 'place');
   map.setAttribute('role', 'application'); map.setAttribute('aria-label', 'The world. Walk with the arrow keys or W A S D. Press space to use what is close by.'); map.tabIndex = 0; words.setAttribute('aria-live', 'polite'); words.dataset.fade = 1; bag.append(count); act.hidden = true;
   const bar = el('i'), lv = el('small');
@@ -35,17 +39,17 @@ function explore() {
   put(app.replaceChildren() || app, map, put(left, me), put(el('nav', 'tools'), round('scan', 'Pet Scanner', () => scanner(world.nearby())), bag, round('home', 'Go home to the Sanctuary', () => home()), round('gear', 'Menu', () => menu())), sign, bubble, dpad(), act);
   letGo = captionsIn(words);
   const home = () => { play('home'); world.home(); bigSanctuary(refresh); };
-  const DO = { creature: ['heart', t => 'Meet ' + (kid.met[t.id] ? byId[t.id].name : 'creature')], obstacle: ['bolt', t => t.o.verb], house: ['home', () => 'Sanctuary'], sign: ['book', () => 'Read sign'], spot: ['leaf', t => t.food === 'fish' ? 'Go fishing' : 'Pick ' + FOODS[t.food].name], tool: ['star', t => 'Pick up ' + TOOLS[t.id].name] };
+  const DO = { creature: ['heart', t => 'Meet ' + (kid.met[t.id] ? byId[t.id].name : 'creature')], obstacle: ['bolt', t => t.o.verb], house: ['home', () => 'Sanctuary'], sign: ['book', () => 'Read sign'], spot: ['leaf', t => t.food === 'fish' ? 'Go fishing' : 'Pick ' + FOODS[t.food].name], tool: ['star', t => 'Pick up ' + TOOLS[t.id].name], stand: ['balloon', t => t.id === 'balloon' ? 'Fly away' : 'Make toys'] };
   const tell = () => say(step.hint, { caption: step.hint.replace(' Follow the paw prints.', '') });   // shorter to read than to hear
   const findFood = w => { if (w) seek({ w }); think(); if (step) tell(); };
   world = startWorld(map, {
-    near(t) { act.hidden = !t; if (!t) return; const [pic, name] = DO[t.type]; act.replaceChildren(icon(pic), el('span', '', name(t))); act.onclick = () => { world.use(); }; },
+    near(t) { act.hidden = !t; if (!t) return; const [pic, name] = t.id === 'workshop' ? ['hammer', DO.stand[1]] : DO[t.type]; act.replaceChildren(icon(pic), el('span', '', name(t))); act.onclick = () => { world.use(); }; },
     meet: w => { meet(w, { made: x => { world.befriended(x); seek(null); refresh(); think(); }, goHome: home, find: findFood }); },
     spot: s => { arrived(); gather(s, { done: got => { if (got) world.picked(s); else world.forget(); refresh(); think(); }, lead: t => { seek({ food: s.food }); think(); if (step) tell(); } }); },
     tool: t => { arrived(); foundTool(t.id, () => { world.forget(); refresh(); think(); if (step) tell(); }); },
     tick: () => { think(); mini.draw(); },
     obstacle: o => doExercise(o, () => { world.refresh(); refresh(); }),
-    house: pen => bigSanctuary(refresh, pen), sign: s => say(s.say),
+    house: pen => pen && living(kid, pen).length && !kid.party.length ? homeView(pen, refresh) : bigSanctuary(refresh, pen), stand: id => id === 'balloon' ? travel(explore) : workshop(refresh), sign: s => say(s.say),
     place(z, first) { if (first) return; sign.textContent = PLACES[z]; sign.classList.remove('show'); void sign.offsetWidth; sign.classList.add('show'); }
   });
   const mini = miniMap(world, () => bigMap(world, () => { think(); }));
@@ -58,11 +62,11 @@ function explore() {
   function menu() {
     const p = panel('menu', () => p.close()); p.setAttribute('aria-label', 'Menu'); p.onclosed = refresh;
     put(p, put(el('div', 'inner card'), put(el('header', 'top'), round('back', 'Back to the map', () => p.close()), el('h1', '', 'Menu')),
-      sym('go', 'book', 'Go to school', () => host.school()), sym('go also', 'star', 'Change my look', () => { p.close(); maker(explore); }), sym('go also', 'back', 'Leave the sanctuary', () => host.leave()), sym('go also', 'shield', 'Grown-ups', () => { p.close(); grownups(() => {}); }), soundControls(),
+      sym('go', 'book', 'Go to school', () => host.school()), sym('go also', 'star', 'Change my look', () => { p.close(); maker(() => explore(here().id)); }), sym('go also', 'back', 'Leave the sanctuary', () => host.leave()), sym('go also', 'shield', 'Grown-ups', () => { p.close(); grownups(() => {}); }), soundControls(),
       el('p', 'fine', 'Walk with the arrow keys, W A S D, the pad, or by tapping where to go. Space or the yellow button uses what is close by.'))); p.querySelector('button').focus({ preventScroll: true });
   }
   refresh(); save(); think(); mini.draw(); map.focus({ preventScroll: true });
-  say(kid.tools.basket ? 'Welcome back! Your pets have missed you.' : 'Welcome to the sanctuary! The pets are hungry. Follow the paw prints to find the basket.');
+  say(land !== 'hub' ? landOf[land].hello : kid.tools.basket ? 'Welcome back! Your pets have missed you.' : 'Welcome to the sanctuary! The pets are hungry. Follow the paw prints to find the basket.');
   window.sanctuary = { world, store };                                     // handy when testing in the browser console
 }
 /* One round pad: press or slide anywhere on it */
@@ -79,5 +83,5 @@ else (async () => {
   openKid(); sound.volume = store.kid.volume; sound.muted = host.quiet(); await loadQuestions();
   addEventListener('pagehide', hush);
   if (host.settings) return grownups(() => host.leave());
-  store.kid.made ? explore() : maker(explore, true, () => host.leave());
+  store.kid.made ? explore() : maker(() => explore(), true, () => host.leave());
 })();

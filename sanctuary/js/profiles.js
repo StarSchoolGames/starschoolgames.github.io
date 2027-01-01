@@ -21,7 +21,7 @@ export function maker(done, first, back) {
     const g = el('fieldset', 'choice'), row = el('div', 'swatches'); put(g, el('legend', '', LOOK_NAMES[part]), row);
     const draw = () => row.replaceChildren(...WORDS[part].map((w, i) => { const c = part === 'skin' || part === 'hair' ? LOOKS[part][i] : part === 'colour' ? LOOKS.colour[i][0] : null, b = el('button', (c ? 'dab' : 'word') + (i === look[part] ? ' on' : ''), c || part === 'badge' ? '' : w, () => { look[part] = i; if (part === 'wheels' && i && first) { moves = 'seated'; ways(); } play('tap'); draw(); row.children[i].focus(); }); if (c) { b.style.setProperty('--c', c); if (part === 'colour') b.style.setProperty('--d', LOOKS.colour[i][1]); } if (part === 'badge') { b.classList.replace('word', 'glyph'); b.append(icon(LOOKS.badge[i])); } b.setAttribute('aria-label', w); b.setAttribute('aria-pressed', i === look[part]); return b; })); draw(); f.append(g);
   }
-  if (first) { ways(); f.append(how, el('p', 'fine', 'You will do real star jumps, planks and press-ups. Standing and seated ways count just the same.')); }
+  if (first) { ways(); f.append(how, el('p', 'fine', 'You will do real exercises, such as star jumps and bunny hops. Standing and seated ways count just the same.')); }
   f.append(go);
   put(p, put(el('div', 'split'), put(el('div', 'pic'), pic, round('back', 'Back', out, 'corner')), f)); go.focus({ preventScroll: true }); f.scrollTop = 0;
 }

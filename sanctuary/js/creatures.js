@@ -1,6 +1,7 @@
 /* The creatures. All original. Each has a small true fact about a real animal, so the scanner teaches too.
    To add one: add an entry here with a draw function. Feet at 0,0, about 60 units tall, facing right. */
 import { ink, dot, blob, INK } from './art.js';
+import { LANDS, LANDPETS } from './lands.js';
 const face = (g, x1, x2, y, r = 4.2, mouth = [(x1 + x2) / 2, y + 7]) => g.top(c => {
   for (const x of [x1, x2]) { blob(c, INK, x, y, r, r * 1.25); blob(c, '#fff', x + r * .3, y - r * .45, r * .38); }
   blob(c, 'rgba(255,95,110,.38)', x1 - r * 1.7, y + r * 1.8, r, r * .65); blob(c, 'rgba(255,95,110,.38)', x2 + r * 1.7, y + r * 1.8, r, r * .65);
@@ -116,10 +117,11 @@ export const CREATURES = [
     draw(g, t) {
       g.fill('#8a5f4a', dot(-9, -5, 8, 5)); g.fill('#8a5f4a', dot(12, -5, 8, 5)); g.fill('#9c6d55', dot(1, -20, 19, 18)); g.top(c => blob(c, '#dcb795', 2, -15, 12, 11.500)); g.fill('#9c6d55', dot(-12, -57, 7)); g.fill('#9c6d55', dot(16, -57, 7)); g.top(c => { blob(c, '#e9a996', -12, -56, 3.600); blob(c, '#e9a996', 16, -56, 3.600); }); g.fill('#a97a61', dot(2, -45, 18.5, 16)); g.top(c => { blob(c, '#ecd0b0', 3, -38, 9, 7); blob(c, INK, 3, -42, 3.600, 2.500); });
       face(g, -6, 12, -47, 3.600, [3, -37]); g.line([[-15, -26], [-3, -14]], 8, '#8a5f4a'); g.line([[18, -26], [8, -14]], 8, '#8a5f4a'); g.fill('#b7c0d4', dot(3, -13, 7.500, 6)); g.top(c => blob(c, '#e2e7f2', 1, -15, 3, 2));
-    } }
+    } },
+  ...LANDPETS                                                             // the new lands, from lands.js and pets.js
 ];
 export const byId = Object.fromEntries(CREATURES.map(x => [x.id, x]));
-export const PLACES = { meadow: 'Meadow', river: 'Riverbank', lane: 'Hedgerow Lane', crags: 'Rocky Crags', hub: 'Sanctuary' };
+export const PLACES = { meadow: 'Meadow', river: 'Riverbank', lane: 'Hedgerow Lane', crags: 'Rocky Crags', hub: 'Sanctuary', ...Object.fromEntries(LANDS.map(l => [l.id, l.name])) };
 
 /* dark: a shadow shape, for creatures not met yet. land: flyers sit on the ground */
 export function creature(c, id, t = 0, { flip, dark, land } = {}) {

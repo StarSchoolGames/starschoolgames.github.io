@@ -15,7 +15,7 @@ const give = (f, n) => { const k = store.kid; k.food[f] = Math.min(MOST, (k.food
 /* finding the basket or the rod */
 export function foundTool(id, done) {
   store.kid.tools[id] = 1; const p = panel('meet', () => p.close()), side = el('div', 'side'); p.setAttribute('aria-label', TOOLS[id].name); p.onclosed = () => { hush(); done(); };
-  const pic = stage('scene', (c, w, h, t) => { backdrop(c, w, h, id === 'rod' ? 'meadow' : 'hub', .62); const s = Math.min(w / 90, h / 80); c.translate(w / 2, h * .6 + (calm() ? 0 : Math.sin(t * 2) * 5)); blob(c, 'rgba(255,240,150,.6)', 0, 0, 34 * s); c.scale(s, s); drawTool(c, id); });
+  const pic = stage('scene', (c, w, h, t) => { backdrop(c, w, h, TOOLS[id].land || (id === 'rod' ? 'meadow' : 'hub'), .62); const s = Math.min(w / 90, h / 80); c.translate(w / 2, h * .6 + (calm() ? 0 : Math.sin(t * 2) * 5)); blob(c, 'rgba(255,240,150,.6)', 0, 0, 34 * s); c.scale(s, s); drawTool(c, id); });
   const talk = guide(p); put(p, put(el('div', 'split'), put(el('div', 'pic'), pic), side));
   put(side, talk, el('h2', 'goal', `You found the ${TOOLS[id].name}!`), winnings(reward(10)), sym('go', 'play', 'Carry on', () => p.close())); cheer(p, 'found'); say(TOOLS[id].got); side.querySelector('.go').focus({ preventScroll: true });
 }
@@ -27,7 +27,7 @@ export function gather(spot, { done, lead }) {
   if (!kid.tools[F.tool]) {                                              // no basket or rod yet: say what's needed and offer to lead the way
     const pic = stage('scene', (c, w, h) => { backdrop(c, w, h, regionOf(spot.x, spot.y) || 'meadow', .62); const s = Math.min(w / 90, h / 70); c.translate(w / 2, h * .62); c.scale(s, s); drawFood(c, f); });
     put(p, put(el('div', 'split'), put(el('div', 'pic'), pic, out()), side)); show(el('h2', 'goal', F.title), put(el('div', 'need'), toolPic(F.tool), el('span', '', `You need the ${TOOLS[F.tool].name} first. ${TOOLS[F.tool].find}`)), sym('go', 'map', 'Show me the way', () => { p.close(); lead(F.tool); }));
-    say(`You need the ${TOOLS[F.tool].name} first. ${TOOLS[F.tool].find}`, { caption: `This is where ${F.name} ${/s$/.test(F.name) && f !== 'moss' ? 'are' : 'is'} found!` }); return;
+    say(`You need the ${TOOLS[F.tool].name} first. ${TOOLS[F.tool].find}`, { caption: `This is where ${F.name} ${/s$/.test(F.name) && f !== 'moss' && !F.one || f === 'icefish' ? 'are' : 'is'} found!` }); return;
   }
   f === 'fish' ? fishing() : picking();
 

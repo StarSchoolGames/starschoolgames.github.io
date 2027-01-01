@@ -39,6 +39,8 @@ const LINES = {
   right: ['Yes, good thinking.', 'That is it.', 'You worked that out.', 'Spot on.', 'Yes! You read that carefully.', 'Correct. Nice and careful.', 'You remembered.', 'Yes, that makes sense.', 'Good thinking there.'],
   retry: ['Not that one. Here is a clue.', 'Good try. Have a look at this clue.', 'Nearly. This might help.', 'Let us think about it together.', 'That is a tricky one. Try this clue.'],
   friend: ['You have made a new friend!', 'They trust you now.', 'They want to come with you!', 'What a gentle new friend.'],
+  made: ['You made that with your own hard work.', 'The pets are going to love this.', 'Look what you built!', 'What a busy workshop.'],
+  grew: ['You grew that yourself.', 'Fresh from your own garden.', 'All that moving and thinking helped it grow.', 'The pets will be so pleased.'],
   home: ['They love it here.', 'Safe and cosy.', 'What a happy new home.', 'They are settling in already.']
 };
 const left = {};

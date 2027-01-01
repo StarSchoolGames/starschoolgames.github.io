@@ -39,6 +39,11 @@ const ICON = {
   play: '<path d="M13 6l27 18-27 18z" fill="currentColor"/>',
   hook: '<path d="M30 5v22a11 11 0 1 1-22 0v-5l8 7" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="6" r="4.500" fill="currentColor"/>',
   bulb: '<path d="M24 4a15 15 0 0 0-8 27q2 2 2 5h12q0-3 2-5a15 15 0 0 0-8-27zM18 39h12v3q-6 5-12 0z" fill="currentColor"/>',
+  balloon: '<path d="M24 4c10 0 16 7 16 15 0 7-7 12-10 16H18C15 31 8 26 8 19 8 11 14 4 24 4z" fill="currentColor"/><path d="M18 38h12v7H18z" fill="currentColor"/><path d="M24 5q-9 14-2 29M24 5q9 14 2 29" fill="none" stroke="#2b1e5b" stroke-width="2.5"/>',
+  hammer: '<path d="M11 42L29 20" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M20 8h14l9 9-8 8-15-12z" fill="currentColor"/>',
+  sprout: '<path d="M24 44V24" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M24 27Q4 28 5 10q19 0 19 17zM24 22Q25 5 43 6q0 18-19 16z" fill="currentColor"/>',
+  up: '<path d="M24 6l16 18H30v18H18V24H8z" fill="currentColor"/>',
+  lock: '<path d="M10 21h28v22H10z" fill="currentColor"/><path d="M16 21v-6a8 8 0 0 1 16 0v6" fill="none" stroke="currentColor" stroke-width="5"/>',
   tick: '<path d="M8 25l11 11L40 12" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
 };
 export function icon(name) {

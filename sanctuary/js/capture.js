@@ -9,7 +9,7 @@ import { FOODS, drawFood } from './food.js';
 import { foodPic } from './forage.js';
 import { say, hush, fresh } from './voice.js';
 import { play } from './sound.js';
-import { store, save, reward, PARTY } from './store.js';
+import { store, save, reward, addEnergy, PARTY } from './store.js';
 
 /* A pet has to be fed first. If there is no food yet, Dr. Donj says what it likes and offers to lead the way. */
 export function meet(w, { made, goHome, find }) {
@@ -19,7 +19,7 @@ export function meet(w, { made, goHome, find }) {
   const pic = stage('scene', (c, W, H, t) => {
     clock = t; backdrop(c, W, H, k.place, .62); const s = Math.min(W / 130, H / 105), j = t - hop, y = !calm() && j < 1.2 ? Math.abs(Math.sin(j * 7.8)) * 16 * (1.2 - j) : 0;
     c.translate(W / 2, H * .87); c.scale(s, s); shadow(c, 0, 0, 24 - y * .4); c.translate(0, -y); creature(c, k.id, calm() ? 0 : t * (happy ? 1.8 : 1));
-    const m = t - ate; if (m < 1.5) { c.globalAlpha = Math.min(1, (1.5 - m) * 3); c.translate(28 - m * 12, -8 - m * 16); c.scale(.8 - m * .4, .8 - m * .4); drawFood(c, k.food); }
+    const m = t - ate; if (m < 1.5) { c.save(); c.globalAlpha = Math.min(1, (1.5 - m) * 3); c.translate(28 - m * 12, -8 - m * 16); c.scale(.8 - m * .4, .8 - m * .4); drawFood(c, k.food); c.restore(); }
   });
   const row = el('div', 'hearts'), side = el('div', 'side'), talk = guide(p); row.setAttribute('role', 'img');
   const draw = () => { row.replaceChildren(...Array.from({ length: need }, (_, i) => { const h = icon('heart'); if (i < hearts) h.classList.add('full'); return h; })); row.setAttribute('aria-label', `${hearts} of ${need} hearts`); };
@@ -50,7 +50,7 @@ export function meet(w, { made, goHome, find }) {
     q.choices.forEach(a => { const b = el('button', 'stone', a, () => {
       if (b.classList.contains('gone')) return;
       if (a === q.a) {
-        list.querySelectorAll('button').forEach(x => x.disabled = true); b.classList.add('yes'); b.prepend(icon('tick')); hearts++; draw(); hop = clock; play('right'); const up = marked(kid, q, first); if (up) { play('level'); hint.hidden = false; hint.classList.add('up'); hint.textContent = `${SUBJECTS[q.subject] || 'Your questions'}: level ${levelIn(kid, q.subject)}!`; say(`You have moved up to level ${levelIn(kid, q.subject)}! The questions will stretch you a bit more now.`); } else say(fresh('right')); save();
+        list.querySelectorAll('button').forEach(x => x.disabled = true); b.classList.add('yes'); b.prepend(icon('tick')); hearts++; draw(); hop = clock; play('right'); addEnergy(1); const up = marked(kid, q, first); if (up) { play('level'); hint.hidden = false; hint.classList.add('up'); hint.textContent = `${SUBJECTS[q.subject] || 'Your questions'}: level ${levelIn(kid, q.subject)}!`; say(`You have moved up to level ${levelIn(kid, q.subject)}! The questions will stretch you a bit more now.`); } else say(fresh('right')); save();
         setTimeout(() => p.isConnected && (hearts >= need ? friend() : next()), up ? 3400 : 1300);
       } else { first = false; b.classList.add('gone'); b.disabled = true; play('nearly'); const t = q.hint || 'Read what is left, then try again.'; hint.textContent = t; hint.hidden = false; const l = fresh('retry'); say(l + ' ' + t, { caption: l }); (list.querySelector('button:not(:disabled)')).focus({ preventScroll: true }); }
     }); list.append(b); });

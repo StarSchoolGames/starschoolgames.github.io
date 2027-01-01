@@ -126,9 +126,9 @@ export function explorer(c, L, p) {
 }
 
 /* ---------- poses ---------- */
-const wave = t => (1 - Math.cos(t * TAU)) / 2;                                        // 0 → 1 → 0 once per repeat
-const armAt = (s, a, len = 13) => { const [x, y] = [Math.sin(a), Math.cos(a)]; return [[s * 12, -46], [s * (12 + x * len), -46 + y * len], [s * (12 + x * len * 1.9), -46 + y * len * 1.9]]; };
-const upright = o => ({ view: 'front', neck: [0, -50], hip: [0, -27], head: [0, -73], legs: [[[-6, -24], [-7, -13], [-7, -2]], [[6, -24], [7, -13], [7, -2]]], arms: [armAt(-1, .35), armAt(1, .35)], ...o });
+export const wave = t => (1 - Math.cos(t * TAU)) / 2;                                        // 0 → 1 → 0 once per repeat
+export const armAt = (s, a, len = 13) => { const [x, y] = [Math.sin(a), Math.cos(a)]; return [[s * 12, -46], [s * (12 + x * len), -46 + y * len], [s * (12 + x * len * 1.9), -46 + y * len * 1.9]]; };
+export const upright = o => ({ view: 'front', neck: [0, -50], hip: [0, -27], head: [0, -73], legs: [[[-6, -24], [-7, -13], [-7, -2]], [[6, -24], [7, -13], [7, -2]]], arms: [armAt(-1, .35), armAt(1, .35)], ...o });
 
 export function standing(t, view = 'front', walk = 0, L = {}) {
   const s = Math.sin(t * TAU), b = walk ? -Math.abs(s) * 2 : -wave(t) * .8;
@@ -142,7 +142,7 @@ export function standing(t, view = 'front', walk = 0, L = {}) {
   return upright({ view, y: b, legs: [[[-6, -24], [-7, -13 - l * .5], [-7, -2 - l]], [[6, -24], [7, -13 - r * .5], [7, -2 - r]]], arms: [armAt(-1, .3 + (walk ? r * .04 : 0)), armAt(1, .3 + (walk ? l * .04 : 0))] });
 }
 export const cheering = t => upright({ y: -Math.abs(Math.sin(t * TAU)) * 9, arms: [armAt(-1, 2.6 + Math.sin(t * TAU * 2) * .2, 19), armAt(1, 2.6 - Math.sin(t * TAU * 2) * .2, 19)], armsOver: true });
-function seated(view) {
+export function seated(view) {
   return view === 'side'
     ? { view, seat: true, neck: [-3, -50], hip: [-4, -27], head: [0, -73], legs: [[[-3, -25], [15, -24], [17, -4]], [[-3, -25], [13, -24], [14, -4]]], arms: [[[-1, -45], [4, -35], [12, -29]], [[-1, -45], [4, -35], [12, -29]]] }
     : upright({ seat: true, legs: [[[-7, -22], [-9, -16], [-9, -2]], [[7, -22], [9, -16], [9, -2]]] });
@@ -184,10 +184,13 @@ export const PLACE = {
   crags: { sky: ['#ffc9a3', '#ffe9bd'], far: '#d9a9a6', mid: '#b385a0', near: '#8b6a96', ground: '#d8b48c' }
 };
 const ridge = (c, w, y, a, n, col, base, k = 0) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, base); c.lineTo(0, y); for (let i = 0; i < n; i++) { const x = w / n; c.quadraticCurveTo(x * (i + .5), y + ((i + k) % 2 ? a : -a), x * (i + 1), y); } c.lineTo(w, base); c.fill(); };
+/* Scenery for the new lands. lands.js fills this in */
+export const DECO = {};
 /* horizon: how far down the ground starts, 0 to 1 */
 export function backdrop(c, w, h, place, horizon = .68) {
   const P = PLACE[place], y = h * horizon, u = Math.min(w, h) / 300, g = c.createLinearGradient(0, 0, 0, y);
   g.addColorStop(0, P.sky[0]); g.addColorStop(1, P.sky[1]); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  if (DECO[place]) { c.save(); DECO[place](c, w, h, y, u); c.restore(); return; }
   blob(c, '#fffbe2', w * .82, y * .28, 20 * u); c.fillStyle = 'rgba(255,255,255,.75)';
   for (const [x, z, s] of [[.16, .2, 1], [.55, .12, .7]]) { c.beginPath(); for (const [a, b, r] of [[-20, 0, 12], [0, -6, 17], [20, 0, 12]]) dot(w * x + a * u * s, y * z + b * u * s + 14 * u, r * u * s)(c); c.fill(); }
   if (place === 'crags') for (const [col, k, d] of [[P.far, .62, 0], [P.mid, .4, .13]]) { c.fillStyle = col; c.beginPath(); c.moveTo(0, h); for (let i = 0; i <= 5; i++) { const x = w * (i / 5 + d - .1); c.lineTo(x, y); c.lineTo(x + w * .05, y - y * k * (i % 2 ? .75 : 1)); c.lineTo(x + w * .11, y - y * k * (i % 2 ? .68 : .92)); } c.lineTo(w, y); c.lineTo(w, h); c.fill(); }
