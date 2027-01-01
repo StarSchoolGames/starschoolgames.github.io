@@ -5,7 +5,7 @@ import { ink, dot, blob, shadow } from './art.js';
 import { P } from './pets.js';
 import { game, level, learned, jobDone, scenery, sky, helpers, petAt } from './farmgame.js';
 import { farmOf } from './farmland.js';
-import { squares, plant } from './crops.js';
+import { squares, plant, RIPE } from './crops.js';
 import { drawCan, drawDrop } from './vehicles.js';
 import { doExercise } from './exercise.js';
 import { store, save, energy } from './store.js';
@@ -83,7 +83,7 @@ export function wateringTime(place, field, pet, done) {
     const n = row.length, two = w < 430 && n > 3, per = two ? Math.ceil(n / 2) : n, W = w / per, s = Math.min(W / 92, h * (two ? .36 : .62) / 150);
     row.forEach((p, i) => { const r = two && i >= per ? 1 : 0, k = two && r ? i - per : i, x = W * (k + .5), y = two ? h * (r ? .95 : .52) : h * .9; geo[i] = [x, y, W, s]; p.fall += dt; p.wet = Math.max(0, p.wet - dt); p.grow += (p.ok - p.grow) * Math.min(1, dt * 3);
       const puddle = p.wet ? Math.min(1, (2.2 - p.wet) * 4) : 0; if (puddle) { ink(c, g => g.fill(G.L.drop === 'warm drop' ? '#ffb13d' : '#6fd0f0', dot(x, y + 2, 42 * s * puddle, 13 * s * puddle))); for (let d = 0; d < 5; d++) blob(c, '#bfeeff', x + (d - 2) * 17 * s, y - Math.abs(Math.sin(p.wet * 5 + d)) * 22 * s, 3.5 * s); }
-      c.save(); c.translate(x, y); const pop = 1 + Math.sin(Math.min(1, p.grow) * 3.14) * .25; c.scale(s * 1.22 * pop, s * 1.22 * pop); if (!p.ok && !still) c.rotate(Math.sin(t * 1.5 + i) * .03); plant(c, crop, p.ok ? 1 : 0, 2); face(c, p); c.restore();
+      c.save(); c.translate(x, y); const pop = 1 + Math.sin(Math.min(1, p.grow) * 3.14) * .25; c.scale(s * 1.22 * pop, s * 1.22 * pop); if (!p.ok && !still) c.rotate(Math.sin(t * 1.5 + i) * .03); plant(c, crop, p.ok ? 3 : 0, 2); face(c, p); c.restore();
       if (p.fall < .5) { c.save(); c.translate(x, y - (150 - p.fall / .5 * 120) * s * .8); c.scale(s * 1.1, s * 1.1); drawDrop(c, G.L); c.restore(); }
       ask(c, x, y - 92 * s, s, p); });
     const g = geo[can.to] || [w / 2, h * .3, 0, 1]; can.x += (Math.max(42 * g[3] * .78, g[0] - 34 * g[3]) - can.x) * Math.min(1, dt * 9); can.y += (g[1] - 126 * g[3] - can.y) * Math.min(1, dt * 9); can.tilt += ((phase === 'row' && row[can.to] && row[can.to].fall < .45 ? .6 : .05) - can.tilt) * Math.min(1, dt * 14);
@@ -106,7 +106,7 @@ export function wateringTime(place, field, pet, done) {
   }
   const relay = () => { if (!G.live()) return removeEventListener('resize', relay); G.soon(() => row.forEach(p => p.lay && p.lay()), 250); };
   function give(i) {
-    const p = row[i]; if (phase !== 'row' || p.wet) return; if (p.ok) return say('That one is happy now.'); if (timer && can.to !== i) judge(can.to); if (phase !== 'row') return; can.to = i; p.got++; p.fall = 0; play('drop'); say(String(p.got), { caption: at <= 5 ? `${p.got}!` : null }); clearTimeout(timer); timer = G.soon(() => judge(i), at <= 5 ? 1500 : 1250);
+    const p = row[i]; if (phase !== 'row' || p.wet) return; if (p.ok) return say('That one is happy now.'); if (timer && can.to !== i) judge(can.to); if (phase !== 'row') return; can.to = i; p.got++; p.fall = 0; play('drop'); say(String(p.got), { caption: at <= 5 ? `${p.got}!` : null }); clearTimeout(timer); timer = null; if (at <= 5 && p.got >= p.n) return judge(i); timer = G.soon(() => judge(i), at <= 5 ? 1500 : 1250);
   }
   function judge(i) {
     const p = row[i]; clearTimeout(timer); timer = null; if (p.ok || p.wet || !p.got) return;
@@ -115,8 +115,8 @@ export function wateringTime(place, field, pet, done) {
     wrong++; p.wet = 2.2; play('splash'); p.got = 0; say(at <= 5 ? `Splish splash, a puddle! It only wanted ${drop(p.n)}. Let’s try again.` : `Splish splash, a puddle! ${p.ask} is fewer than that. Try again.`);
   }
   function finish() {
-    phase = 'done'; G.foot_(); beds.remove(); G.nudge(null); rainbow = .01; play('level'); over = true; extra = learned(G, 'maths', wrong + Math.max(0, slips - 1) < 2); if (q) { q.s = 2; q.at = energy(kid); q.b = 0; } jobDone(kid, place, 'water'); save();
-    say('Look, a rainbow! Every plant has had a drink.'); G.soon(() => G.end('You made a rainbow!', { speak: q ? 'The seeds have sprouted. Do another job and they will keep growing.' : 'The flowers love you for it.', extra }), 2600);
+    phase = 'done'; G.foot_(); beds.remove(); G.nudge(null); rainbow = .01; play('level'); over = true; extra = learned(G, 'maths', wrong + Math.max(0, slips - 1) < 2); if (q) { q.s = 2; q.at = energy(kid); q.b = RIPE; } jobDone(kid, place, 'water'); save();
+    say('Look, a rainbow! Every plant has had a drink.'); G.soon(() => G.end('You made a rainbow!', { speak: q ? 'They have grown! Now bring them in with the tractor.' : 'The flowers love you for it.', extra }), 2600);
   }
   choose();
 }

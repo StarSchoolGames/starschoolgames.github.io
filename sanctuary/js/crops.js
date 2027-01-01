@@ -10,7 +10,7 @@ import { FOODS, drawFood } from './food.js';
 import { drawCrop, canPlant } from './farm.js';
 import { energy } from './store.js';
 
-export const COLS = 5, ROWS = 4, RIPE = 4;                                // RIPE: one more job after watering is enough
+export const COLS = 5, ROWS = 4, RIPE = 4;                                // RIPE: how much growing a crop needs. Watering Time gives it all at once
 const leaf = (g, x, y, a, r = 8, col = '#5dae49') => g.fill(col, dot(x, y, r, r * .46, a));
 const shine = (g, x, y, r = 3) => g.top(c => blob(c, 'rgba(255,255,255,.5)', x, y, r, r * 1.5, .4));
 /* one: a single one. colour and the first letter are used on order cards. grow: can be planted in a field */
