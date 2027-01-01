@@ -11,6 +11,8 @@ import { look, LOOK, PAINTS, drawDigger, drawTractor, drawCan } from './vehicles
 import { bigDigger } from './digger.js';
 import { wateringTime } from './watering.js';
 import { tractorHarvest, drawCrate } from './harvest.js';
+import { haveAGo } from './rideplay.js';
+import { RIDES, rideName, idle } from './rides.js';
 import { MUD, drawMud } from './mud.js';
 import { jobDone } from './farmgame.js';
 import { doExercise } from './exercise.js';
@@ -27,7 +29,7 @@ export function jobs(kid, place) {
   if (ripe >= 0) add('pick', 'field' + ripe, `Harvest the ${many(Q(ripe).f)}`, `The ${many(Q(ripe).f)} are ripe! Let’s bring them in with the tractor.`, drive, 'wheel');
   if (dry >= 0) add('water', 'field' + dry, 'Water the seeds', 'The seeds are thirsty. They need a drink before they can grow.', can, 'drop');
   if (bare >= 0) add('plant', 'field' + bare, 'Plant some seeds', 'This soil is ready. What shall we plant?', c => { ink(c, g => { g.fill('#8a5636', dot(0, -6, 48, 14)); for (const [x, y] of [[-24, -28], [0, -44], [24, -30], [-8, -10], [14, -12]]) g.fill('#f3dca4', dot(x, y, 6, 8, .3)); }); }, 'sprout');
-  if (deal) add('shop', 'shop', `Get the ${SHOP[deal[0]].name.toLowerCase()}`, `You have enough crates for the ${SHOP[deal[0]].name.toLowerCase()}. Let’s go to the farm shop.`, c => wares(c, deal[0], L, place), 'star');
+  if (deal) add('shop', 'shop', `Get the ${rideName(deal[0], place)}`, `You have enough crates for the ${rideName(deal[0], place)}. Let’s go to the farm shop.`, c => wares(c, deal[0], L, place), 'star');
   if (grass >= 0) add('dig', 'field' + grass, 'Dig a new patch', 'There is room for another patch. Climb into the digger!', dig, 'spade');
   if (young >= 0) add('help', 'field' + young, 'Help the plants grow', 'The plants are growing. Show them how to stretch up tall.', crop(young, 2), 'up');
   if (B.treats > 0 && living(kid, place).length) add('feed', 'pet', 'Give a pet a treat', 'The pets would love something from the field. Walk up to one and feed it.', (c, t) => { c.scale(1.05, 1.05); creature(c, living(kid, place)[0], calm() ? 0 : t, { land: true }); }, 'heart');
@@ -39,6 +41,7 @@ const one = place => { const g = giantOf(place); return VEG[g] ? VEG[g].one : { 
 /* three different things to do. Two ways of doing the same kind of job don't both go up */
 const three = list => { const kind = { beds: 'water', lorry: 'pick', treasure: 'dig' }, seen = new Set(), out = []; for (const j of list) { const k = kind[j.id] || j.id; if (!seen.has(k)) { seen.add(k); out.push(j); } } return out.slice(0, 3); };
 function wares(c, id, L, place) {
+  if (RIDES[id]) { const s = id === 'coaster' ? .39 : id === 'wheel' ? .47 : .6; c.scale(s, s); idle(c, id, place, [], 0, 1); }
   if (id === 'paint') { c.scale(.8, .8); drawTractor(c, L); } if (id === 'windmill') { c.scale(.66, .66); windmill(c, .4); } if (id === 'tree') { c.scale(.58, .58); treehouse(c); }
   if (id === 'ducks') { ink(c, g => { g.fill('#4db9df', dot(0, -12, 50, 20)); }); for (const [x, y, s] of [[-20, -14, 1], [18, -20, .8]]) { c.save(); c.translate(x, y); c.scale(s, s); ink(c, g => { g.fill('#fff6d8', dot(0, -7, 15, 9)); g.fill('#fff6d8', dot(11, -19, 7.5)); g.fill('#ff9d3c', dot(20, -18, 5, 2.6)); g.top(c => { c.fillStyle = '#33204d'; c.beginPath(); c.arc(13, -21, 1.7, 0, 7); c.fill(); }); }); c.restore(); } }
 }
@@ -63,7 +66,10 @@ export function farmActions(place, W) {
   const help = i => { const q = F.p[i]; doExercise({ quick: 1, id: 'grow', move: 'reaches', place, name: 'Help the plants grow', problem: 'Plants stretch up to the sun. Let’s show them how!', how: 'Every stretch helps them grow.', won: 'Look how tall they are!', pic: (c, d, t, cycle) => { const u = cycle ? (1 - Math.cos(cycle * 6.283)) / 2 : 0; [-34, 0, 34].forEach((x, n) => { c.save(); c.translate(x, n % 2 * -8); c.scale(1.1 - u * .06, (.75 + d * .35) * (1 + u * .14)); drawPlant(c, q.f, d > .6 ? 3 : d > .2 ? 2 : 1); c.restore(); }); }, make() { q.b = (q.b || 0) + 2; } }, () => { jobDone(kid, place, 'help'); after(true); }); };
 
   function field(i) { const n = needs(kid, F.p[i]); n === 'dig' ? dig(i) : n === 'plant' ? seeds(i) : n === 'water' ? water(i) : n === 'help' ? help(i) : drive(i); }
+  const PLAY = Object.keys(SHOP).filter(k => k !== 'paint');
+  const goOn = id => { if (F.up[id]) return haveAGo(place, id, pet(), () => back(false)); const need = SHOP[id].cost - B.crates; if (need <= 0) return shop(); play('tap'); say(`This spot is for the ${rideName(id, place)}. You need ${need} more ${need === 1 ? 'crate' : 'crates'} for it.`); };
   function farm(id) {
+    if (PLAY.includes(id)) return goOn(id);
     if (id === 'gate') return W.leave(); if (id === 'board') return board(); if (id === 'barn') return homeView(place, () => { W.refresh(); W.think(); }, true); if (id === 'shop') return shop(); if (id === 'giant') return F.g >= GIANT ? pull() : say(`The giant ${one(place)} grows a little after every job. ${GIANT - F.g} more ${GIANT - F.g === 1 ? 'job' : 'jobs'} and it will be ready to pull up.`);
     const go = (n, f) => { const i = first(F, kid, n); f(i >= 0 ? i : null); }; if (id === 'digger') go('dig', dig); if (id === 'pump') go('water', water); if (id === 'tractor') go('pick', drive);
   }
@@ -89,12 +95,12 @@ export function farmActions(place, W) {
   function shop() {
     const [p, talk] = open('farmshop', 'Farm shop'), body = el('div', 'inner wide'); put(p, title(p, 'Farm shop'), body); const crates = n => `${n} ${n === 1 ? 'crate' : 'crates'}`;
     function draw() {
-      body.replaceChildren(talk, put(el('div', 'purse'), ...Array.from({ length: Math.min(12, B.crates) }, () => crate()), el('b', '', B.crates ? `You have ${crates(B.crates)}` : 'No crates yet. Bring in a harvest to fill one.')), put(el('div', 'jobs four'), ...Object.entries(SHOP).map(([id, S]) => { const got = id !== 'paint' && F.up[id], can = B.crates >= S.cost; return put(el('button', 'job' + (got ? ' got' : can ? '' : ' shut'), null, () => { if (got) { play('tap'); return say(`You already have the ${S.name.toLowerCase()}. Go and have a look!`); } if (!can) { play('nearly'); return say(`The ${S.name.toLowerCase()} needs ${crates(S.cost)}. You have ${B.crates}, so you need ${S.cost - B.crates} more.`); } id === 'paint' ? paint() : pay(id); }), scene(c => wares(c, id, look(place, F.up.paint), place), true), el('b', '', S.name), put(el('small'), got && icon('tick'), got ? 'On your farm' : crates(S.cost))); })));
+      body.replaceChildren(talk, put(el('div', 'purse'), ...Array.from({ length: Math.min(12, B.crates) }, () => crate()), el('b', '', B.crates ? `You have ${crates(B.crates)}` : 'No crates yet. Bring in a harvest to fill one.')), put(el('div', 'jobs four'), ...Object.entries(SHOP).map(([id, S]) => { const got = id !== 'paint' && F.up[id], can = B.crates >= S.cost, name = id === 'paint' ? S.name : rideName(id, place); return put(el('button', 'job' + (got ? ' got' : can ? '' : ' shut'), null, () => { if (got) { play('tap'); return say(`You already have the ${name}. Walk over and have a go!`); } if (!can) { play('nearly'); return say(`The ${name} needs ${crates(S.cost)}. You have ${B.crates}, so you need ${S.cost - B.crates} more.`); } id === 'paint' ? paint() : pay(id); }), scene(c => wares(c, id, look(place, F.up.paint), place), true), el('b', '', name), put(el('small'), got && icon('tick'), got ? 'On your farm' : crates(S.cost))); })));
     }
     const crate = () => canvas('food', (c, w, h) => { c.translate(w / 2, h * .9); c.scale(w / 62, w / 62); drawCrate(c, 'carrot'); }, true);
     function pay(id, then, words) {
       const S = SHOP[id]; let n = 0; const count = el('h2', 'askline', `0 of ${S.cost}`), pile = el('div', 'purse'), desk = el('div', 'purse desk'); talk.remove();
-      for (let i = 0; i < Math.min(10, B.crates); i++) { const b = put(el('button', 'pay', null, () => { if (n >= S.cost) return; n++; desk.append(crate()); b.remove(); count.textContent = `${n} of ${S.cost}`; play('tip'); say(String(n)); if (n === S.cost) setTimeout(() => { if (!p.isConnected) return; B.crates -= S.cost; then ? then() : F.up[id] = 1; save(); p.close(); const won = cheer(document.body, 'farm'); say(`${words || `It’s yours! The ${S.name.toLowerCase()} is on your farm.`} ${won}`); }, 900); }), crate()); b.setAttribute('aria-label', 'Put a crate on the counter'); pile.append(b); }
+      for (let i = 0; i < Math.min(10, B.crates); i++) { const b = put(el('button', 'pay', null, () => { if (n >= S.cost) return; n++; desk.append(crate()); b.remove(); count.textContent = `${n} of ${S.cost}`; play('tip'); say(String(n)); if (n === S.cost) setTimeout(() => { if (!p.isConnected) return; B.crates -= S.cost; then ? then() : F.up[id] = 1; save(); p.close(); const won = cheer(document.body, 'farm'); say(`${words || `It’s yours! The ${rideName(id, place)} is on your farm. Walk over and have a go.`} ${won}`); }, 900); }), crate()); b.setAttribute('aria-label', 'Put a crate on the counter'); pile.append(b); }
       body.replaceChildren(talk, el('h2', '', `Put ${crates(S.cost)} on the counter`), desk, count, pile); say(`Put ${crates(S.cost)} on the counter. Tap them one at a time.`); pile.firstChild.focus({ preventScroll: true });
     }
     function paint() { body.replaceChildren(talk, el('h2', '', 'Pick a colour'), put(el('div', 'jobs'), ...PAINTS.map(([name], i) => put(el('button', 'job', null, () => pay('paint', () => { F.up.paint = i; }, `Your machines are ${name.toLowerCase()} now.`)), scene(c => wares(c, 'paint', look(place, i), place), true), el('b', '', name))))); say('What colour would you like?'); }
@@ -107,7 +113,7 @@ export function farmActions(place, W) {
 
   const LABEL = { gate: ['back', 'Leave the farm'], board: ['book', 'Look at the jobs'], barn: ['home', 'Go in the barn'], shop: ['star', 'Farm shop'], giant: ['sprout', () => F.g >= GIANT ? 'Pull it up!' : `Giant ${one(place)}`], digger: ['spade', 'Drive the digger'], pump: ['drop', 'Use the pump'], tractor: ['wheel', 'Drive the tractor'] }, FIELD = { dig: ['spade', 'Dig here'], plant: ['sprout', 'Plant seeds'], water: ['drop', 'Water them'], help: ['up', 'Help them grow'], pick: ['leaf', 'Harvest!'] };
   return { field, farm, pet: treat, board,
-    label: t => { if (t.type === 'pet') return ['heart', t.follow ? byId[t.id].name : B.treats > 0 ? 'Give a treat' : 'Say hello']; const l = t.type === 'field' ? FIELD[needs(kid, F.p[t.i])] : LABEL[t.id]; return [l[0], typeof l[1] === 'function' ? l[1]() : l[1]]; },
+    label: t => { if (t.type === 'farm' && PLAY.includes(t.id)) return ['star', F.up[t.id] ? `Play: ${rideName(t.id, place)}` : 'What goes here?']; if (t.type === 'pet') return ['heart', t.follow ? byId[t.id].name : B.treats > 0 ? 'Give a treat' : 'Say hello']; const l = t.type === 'field' ? FIELD[needs(kid, F.p[t.i])] : LABEL[t.id]; return [l[0], typeof l[1] === 'function' ? l[1]() : l[1]]; },
     /* what to do next, in the same form as quest.js */
     next() { const j = current(); let to = null; if (j.to === 'pet') { const me = W.world().me, w = W.world().wild.filter(w => !w.follow).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0]; if (w) to = { x: w.x, y: w.y, reach: 1.4 }; } return { pic: j.icon, ...(to || spotOf(j.to === 'pet' ? 'board' : j.to)), text: j.title, hint: j.hint }; },
     hello: () => `Welcome to your ${farmName(place)}! ${current().hint}`

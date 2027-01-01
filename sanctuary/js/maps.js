@@ -1,4 +1,6 @@
 /* The little map in the corner and the big map. Tapping something on the big map makes the paw prints lead there. */
+import { farmOf, SHOP } from './farmland.js';
+import { rideName } from './rides.js';
 import { el, put, round, panel, stage, calm, icon } from './ui.js';
 import { mapPicture, SIZE, OBSTACLES, SPOTS, FINDS, STANDS, here } from './world.js';
 import { creature, byId, PLACES, CREATURES } from './creatures.js';
@@ -34,7 +36,9 @@ export function bigMap(world, done) {
   function marks() {
     sheet.querySelectorAll('.flag, .spotname').forEach(e => e.remove());
     if (here().farm) {                                                   // on a farm: the places to go, and where you are
-      for (const s of STANDS) { const [n, i] = { board: ['Job board', 'book'], barn: ['Barn', 'home'], pump: ['Pump', 'drop'], digger: ['Digger', 'spade'], tractor: ['Tractor', 'wheel'], giant: ['Giant vegetable', 'sprout'], shop: ['Farm shop', 'star'], gate: ['Gate', 'back'] }[s.id]; sheet.append(pin('home', s.x, s.y - .8, n, null, () => { play('go'); p.close(); world.walkTo(s.x, s.y); say(`Off to the ${n.toLowerCase()}!`); })); sheet.lastChild.append(icon(i)); }
+      const up = farmOf(kid, here().farm).up;
+      for (const s of STANDS) { if (s.id in SHOP && !up[s.id]) continue;                // a play thing goes on the map once it is there
+        const [n, i] = s.id in SHOP ? [rideName(s.id, here().farm), 'star'] : { board: ['Job board', 'book'], barn: ['Barn', 'home'], pump: ['Pump', 'drop'], digger: ['Digger', 'spade'], tractor: ['Tractor', 'wheel'], giant: ['Giant vegetable', 'sprout'], shop: ['Farm shop', 'star'], gate: ['Gate', 'back'] }[s.id]; sheet.append(pin('home', s.x, s.y - .8, n, null, () => { play('go'); p.close(); world.walkTo(s.x, s.y); say(`Off to the ${n.toLowerCase()}!`); })); sheet.lastChild.append(icon(i)); }
       return sheet.append(pin('me-pin', world.me.x, world.me.y - .5, 'You are here', c => { c.translate(0, 27); c.scale(.56, .56); explorer(c, kid.look, standing(0, 'front', 0, { wheels: kid.look.wheels })); }, () => say('You are here.')));
     }
     for (const [k, x, y] of here().names) sheet.append(at(el('span', 'spotname', PLACES[k]), x, y));

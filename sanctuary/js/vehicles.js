@@ -21,7 +21,7 @@ export const look = (place, paint) => ({ ...LOOK[place], ...(paint != null && PA
 const eye = (g, x, y, r = 3.2) => g.top(c => { blob(c, '#fff', x, y, r * 1.3); blob(c, INK, x + .7, y, r * .8, r); blob(c, '#fff', x + 1.4, y - 1, r * .3); });
 const smile = (g, x, y, r = 5) => g.top(c => { c.strokeStyle = INK; c.lineWidth = 1.8; c.beginPath(); c.arc(x, y, r, .3, 2); c.stroke(); });
 /* who is riding on the front, about 34 tall, neck at 0,0 */
-const HEAD = {
+export const HEAD = {
   duck(g) { g.fill('#ffa23f', dot(17, -14, 9, 4)); g.fill('#ffe27a', dot(3, -16, 13)); eye(g, 7, -19); },
   hedgehog(g) { for (const [x, y] of [[-9, -6], [-10, -16], [-4, -25], [5, -28]]) g.fill('#6b3fa0', dot(x, y, 7)); g.fill('#f2cfa4', P('M2 -26 C14 -26 18 -18 27 -12 C22 -3 8 -2 0 -5Z')); g.top(c => blob(c, INK, 26, -12, 3)); eye(g, 11, -16, 2.8); },
   dino(g) { g.fill('#58b85a', P('M-8 2 L-8 -24 C-4 -36 14 -36 18 -28 C32 -28 36 -20 32 -13 C22 -8 12 -8 8 -6 L8 2Z')); g.top(c => { c.fillStyle = '#fff'; for (const x of [16, 22, 28]) { c.beginPath(); c.moveTo(x - 3, -13); c.lineTo(x, -7); c.lineTo(x + 3, -14); c.fill(); } blob(c, '#2f7a38', 29, -23, 1.6); }); eye(g, 10, -26); },

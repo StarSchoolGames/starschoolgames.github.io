@@ -10,6 +10,8 @@ import { look, drawDigger, drawTractor, drawDrop } from './vehicles.js';
 import { COLS, squares, growth, needs, plant, sprite, drawVeg } from './crops.js';
 import { PLACES } from './creatures.js';
 import { energy } from './store.js';
+import { RIDES, idle, mascot } from './rides.js';
+import { byId } from './creatures.js';
 
 const T = 48;
 export const farmOf = (kid, place) => { const h = homeOf(kid, place); h.farm = h.farm || { p: [null, null, null, null, null, null], up: {}, g: 0 }; return h.farm; };
@@ -20,8 +22,8 @@ export const GIANT = 8;                                                // jobs u
 export const SHOP = {
   paint: { name: 'Tractor paint', cost: 1, say: 'Choose a new colour for your machines.' },
   ducks: { name: 'Duck pond', cost: 2, say: 'Three ducks would love to live on your pond.' },
-  windmill: { name: 'Windmill', cost: 4, say: 'A big windmill that turns in the wind.' },
-  tree: { name: 'Treehouse', cost: 6, say: 'A treehouse with a ladder and a flag.' }
+  slide: { cost: 3 }, windmill: { name: 'Windmill', cost: 4, say: 'A big windmill that turns in the wind.' }, bouncy: { cost: 4 }, roundabout: { cost: 5 },
+  tree: { name: 'Treehouse', cost: 6, say: 'A treehouse with a ladder and a flag.' }, wheel: { cost: 8 }, coaster: { cost: 10 }
 };
 
 /* ---- colours for the four places near home. The other lands bring their own ---- */
@@ -39,12 +41,14 @@ const theme = place => ({ ...(landOf[place] || { path: pathy, pool: water, ...HE
 
 /* ---- the map ---- measured in squares, like world.js */
 export const FIELDS = [[17, 3.2], [22.6, 3.2], [17, 7.6], [22.6, 7.6], [17, 12], [22.6, 12]], FW = 4, FH = 3;
-const SPOT = { gate: [15, 19.7], board: [11.6, 17.9], barn: [5.6, 5.3], pump: [8.9, 14.5], digger: [10, 12.3], tractor: [13, 12.3], giant: [11.8, 6.4], shop: [22.6, 17.9], windmill: [9.6, 4.2], tree: [3.9, 18.9], pond: [5.1, 14.4] };
-const CELLS = { board: [11, 17, 12, 17], barn: [4, 4, 6, 4], pump: [8, 14, 8, 14], digger: [9, 12, 10, 12], tractor: [12, 12, 13, 12], giant: [11, 5, 12, 6], shop: [21, 17, 23, 17] };
+const SPOT = { gate: [15, 19.7], board: [11.6, 17.9], barn: [5.6, 5.3], pump: [8.9, 14.5], digger: [10, 12.3], tractor: [13, 12.3], giant: [11.8, 6.4], shop: [22.6, 17.9], slide: [30.6, 6.2], bouncy: [35.2, 6.2], roundabout: [30.6, 10.8], wheel: [35.4, 11.8], coaster: [32.8, 17.2], windmill: [9.6, 4.2], tree: [3.9, 18.9], pond: [5.1, 14.4] };
+const CELLS = { board: [11, 17, 12, 17], barn: [4, 4, 6, 4], pump: [8, 14, 8, 14], digger: [9, 12, 10, 12], tractor: [12, 12, 13, 12], giant: [11, 5, 12, 6], shop: [21, 17, 23, 17], slide: [29, 5, 31, 5], bouncy: [34, 5, 36, 5], roundabout: [29, 10, 31, 10], wheel: [34, 11, 36, 11], coaster: [30, 16, 35, 16], windmill: [9, 3, 10, 3], tree: [3, 18, 4, 18] };
+/* where to stand to play with the pond */
+const BANK = { ducks: [5.1, 16] };
 export const farmMap = place => ({
-  id: 'farm:' + place, farm: place, land: theme(place), W: 29, H: 22, GROUND: [['farm', 2, 2, 26, 19]], GAPS: [], BLOCKS: [[2, 2, 2, 3], [26, 19, 26, 19], [2, 10, 2, 10]], OBSTACLES: [], PENS: [], SIGNS: [], SPOTS: [], FINDS: [], HOUSE: null,
-  POOLS: [[SPOT.pond[0], SPOT.pond[1], 2.5, 1.7]], PATHS: [[[15, 20.2], [15, 3.6]], [[15, 9.5], [5.6, 9.5], [5.6, 6]], [[15, 15.1], [9, 15.1]], [[11.6, 18.5], [22.6, 18.5]]],
-  STANDS: Object.keys(CELLS).concat('gate').map(id => ({ type: 'farm', id, x: SPOT[id][0], y: SPOT[id][1] + (id === 'gate' ? 0 : .5), cells: CELLS[id] || [0, 0, 0, 0] })),
+  id: 'farm:' + place, farm: place, land: theme(place), W: 40, H: 22, GROUND: [['farm', 2, 2, 37, 19]], GAPS: [], BLOCKS: [[2, 2, 2, 3], [37, 19, 37, 19], [2, 10, 2, 10]], OBSTACLES: [], PENS: [], SIGNS: [], SPOTS: [], FINDS: [], HOUSE: null,
+  POOLS: [[SPOT.pond[0], SPOT.pond[1], 2.5, 1.7]], PATHS: [[[15, 20.2], [15, 3.6]], [[15, 9.5], [5.6, 9.5], [5.6, 6]], [[15, 15.1], [9, 15.1]], [[11.6, 18.5], [27.6, 18.5], [27.6, 6.8], [35.2, 6.8]], [[27.6, 11.8], [33.4, 11.8]]],
+  STANDS: Object.keys(CELLS).concat('gate').map(id => ({ type: 'farm', id, x: SPOT[id][0], y: SPOT[id][1] + (id === 'gate' ? 0 : .5), cells: CELLS[id] || [0, 0, 0, 0] })).concat({ type: 'farm', id: 'ducks', x: BANK.ducks[0], y: BANK.ducks[1], cells: [0, 0, 0, 0] }),
   start: [13.5, 17.7], back: { x: 15, y: 18 }, gates: {}, names: [], home: place
 });
 
@@ -57,7 +61,7 @@ function stall(c) { shadow(c, 0, 0, 74); ink(c, g => { for (const x of [-62, 62]
 function gate(c) { ink(c, g => { for (const x of [-52, 52]) g.line([[x, 6], [x, -66]], 11, '#8a5a33'); g.fill('#fff0cf', c => c.roundRect(-60, -94, 120, 30, 8)); for (const s of [-1, 1]) { g.at(s * 48, 0, s * .12, () => { for (const y of [-12, -26, -40]) g.line([[0, y], [s * -20, y + 6]], 5, '#d9a35f'); g.line([[s * -20, -2], [s * -20, -38]], 6, '#d9a35f'); }); } g.top(c => { c.fillStyle = INK; c.font = '400 21px "Titan One", sans-serif'; c.textAlign = 'center'; c.fillText('Farm', 0, -72); }); }); }
 export function windmill(c, t = 0) { shadow(c, 0, 0, 36); ink(c, g => { g.fill('#fff0cf', P('M-27 0 L-17 -88 L17 -88 L27 0Z')); g.fill('#e2604f', P('M-22 -86 Q0 -118 22 -86Z')); g.fill('#a5683d', c => c.roundRect(-9, -26, 18, 26, [9, 9, 0, 0])); g.fill('#9fe4f5', dot(0, -54, 7)); g.at(0, -88, t * .9, () => { for (let i = 0; i < 4; i++) g.at(0, 0, i * 1.571, () => { g.line([[0, 0], [0, -48]], 4, '#8a5a33'); g.fill('#ffd84d', c => c.roundRect(1, -48, 14, 34, 2)); }); g.fill('#8a5a33', dot(0, 0, 5)); }); }); }
 export function treehouse(c) { shadow(c, 0, 0, 46); ink(c, g => { g.line([[0, 0], [0, -62]], 22, '#7d4f33'); for (const [x, y, r] of [[-40, -76, 26], [40, -76, 26], [0, -124, 32], [-26, -106, 26], [28, -106, 26]]) g.fill('#4ba355', dot(x, y, r)); g.fill('#e9b877', c => c.roundRect(-34, -100, 68, 42, 4)); g.fill('#e2604f', P('M-42 -98 L0 -126 L42 -98Z')); g.fill('#5a3420', c => c.roundRect(-26, -90, 20, 32, 4)); g.fill('#9fe4f5', c => c.roundRect(6, -88, 18, 16, 3)); for (const x of [14, 28]) g.line([[x, -58], [x, 0]], 4, '#c98242'); for (let y = -50; y < 0; y += 11) g.line([[14, y], [28, y]], 4, '#c98242'); g.line([[0, -126], [0, -150]], 3, '#8a5a33'); g.fill('#ffc93c', P('M0 -150 L22 -142 L0 -134Z')); }); }
-const duck = (c, flip) => { c.save(); if (flip) c.scale(-1, 1); ink(c, g => { g.fill('#fff6d8', dot(0, -7, 15, 9)); g.fill('#fff6d8', dot(11, -19, 7.5)); g.fill('#ff9d3c', dot(20, -18, 5, 2.6)); g.top(c => { blob(c, '#ffe08a', -4, -8, 7, 4, .2); blob(c, INK, 13, -21, 1.6); }); }); c.restore(); };
+export const duck = (c, flip) => { c.save(); if (flip) c.scale(-1, 1); ink(c, g => { g.fill('#fff6d8', dot(0, -7, 15, 9)); g.fill('#fff6d8', dot(11, -19, 7.5)); g.fill('#ff9d3c', dot(20, -18, 5, 2.6)); g.top(c => { blob(c, '#ffe08a', -4, -8, 7, 4, .2); blob(c, INK, 13, -21, 1.6); }); }); c.restore(); };
 /* the giant vegetable: a little bigger after every job */
 const KIND = { meadow: 'pumpkin', river: 'cabbage', lane: 'beetroot', crags: 'potato', sea: 'mushroom', dino: 'plum', cloud: 'strawberry', lagoon: 'mango', snow: 'carrot', sav: 'melon', lava: 'chilli' };
 export const giantOf = place => KIND[place];
@@ -72,6 +76,10 @@ export function drawFarm(place, { c, see, put, list, time, still, kid, scale }) 
   stand('barn', 4, () => { c.scale(1.9, 1.9); pic('barn', 104, 104, drawBarn)(); }); stand('board', 3, pic('board', 130, 120, board)); stand('pump', 2, pic('pump', 100, 90, pump)); stand('shop', 3, pic('stall', 170, 120, stall)); stand('gate', 3, pic('gate' + fontReady(), 150, 120, gate), .6);
   stand('digger', 3, pic('digger' + place + F.up.paint, 190, 130, q => { q.translate(-14, 0); shadow(q, 0, 0, 44); drawDigger(q, L, { arm: .35 }); })); stand('tractor', 3, pic('tractor' + place + F.up.paint, 150, 120, q => { shadow(q, 0, 0, 50); drawTractor(q, L); }));
   stand('giant', 3, () => { if (F.g >= GIANT && !still) c.rotate(Math.sin(time * 3) * .04); giant(c, place, F.g); });
+  /* the things to play on, each with a pet or two already having fun. An empty spot has a sign saying what could go there */
+  const mine = Object.keys(kid.pens).filter(id => kid.pens[id] && byId[id] && byId[id].place === place);
+  Object.keys(RIDES).forEach((id, n) => { if (!F.up[id]) return stand(id, 3, pic('sign:' + place + id, 110, 110, q => sign(q, place, id)));
+    const pets = [...new Set([mine[(n * 2) % mine.length], mine[(n * 2 + 1) % mine.length]])].filter(Boolean); stand(id, id === 'coaster' ? 5 : 4, () => idle(c, id, place, pets, time, scale)); });
   if (F.up.windmill) stand('windmill', 3, () => windmill(c, t)); if (F.up.tree) stand('tree', 4, pic('treehouse', 150, 170, treehouse));
   if (F.up.ducks) for (let i = 0; i < 3; i++) { const a = t * .25 + i * 2.1, x = SPOT.pond[0] + Math.cos(a) * 1.3, y = SPOT.pond[1] + .1 + Math.sin(a) * .7; if (see(x, y, 1)) list.push([y - 3, () => put(x, y, () => { const k = 1 - i * .12; c.scale(k, k); duck(c, Math.sin(a) > 0); })]); }
   home.plots.forEach((p, i) => { const x = i < 3 ? 2.9 + i * .85 : 7.2 + (i - 3) * .85, y = 7.6; if (p && see(x, y, 1)) list.push([y, () => put(x, y, () => { c.scale(.62, .62); const g = stageOf(kid, p); sprite(c, `c:${p.f}:${g}`, 76, 86, 1, q => drawCrop(q, p.f, g)); })]); });
@@ -83,6 +91,7 @@ export function drawFarm(place, { c, see, put, list, time, still, kid, scale }) 
     else mid(() => bubble(c, t, i, c => ink(c, g => { for (const [x, y] of [[-7, 3], [7, 3], [0, -6]]) g.fill('#f3dca4', dot(x, y, 4, 5.5, .4)); })));
   });
 }
+function sign(c, place, id) { shadow(c, 0, 0, 30); ink(c, g => { g.line([[0, 0], [0, -36]], 8, '#8a5a33'); g.fill('#c98a4b', x => x.roundRect(-40, -84, 80, 52, 9)); }); c.save(); c.translate(0, -37); c.scale(.24, .24); idle(c, id, place, [], 0, 1); c.restore(); mascot(c, place, 30, -80, .6); }
 const fontReady = () => +(document.fonts ? document.fonts.check('400 21px "Titan One"') : 1);
 const bubble = (c, t, i, f) => { c.translate(0, Math.sin(t * 2.4 + i) * 3); ink(c, g => { g.fill('#fff', dot(0, -2, 23, 20)); g.fill('#fff', dot(-4, 24, 4)); }, 1.8); c.save(); f(c); c.restore(); };
 /* an open gate beside a pen in the ordinary world, to show there is a farm to walk into */
