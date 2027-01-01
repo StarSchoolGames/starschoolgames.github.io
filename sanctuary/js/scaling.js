@@ -18,7 +18,11 @@ export const MOVES = {
   swims:     { unit: 'reps', from: 6, to: 14, grow: .6, top5: 14, top12: 30, pace: [1.8, 1.4], name: 'swimming strokes' },
   crab:      { unit: 'secs', from: 6, to: 15, grow: .7, top5: 15, top12: 30, pace: [1, 1], beat: 1.2, name: 'crab walk' },
   leaps:     { unit: 'reps', from: 4, to: 10, grow: .5, top5: 10, top12: 22, pace: [2, 1.7],   name: 'lava leaps' },
-  breaths:   { unit: 'reps', from: 3, to: 5,  grow: .1, top5: 4,  top12: 7,  pace: [6, 7],     name: 'dragon breaths' }
+  breaths:   { unit: 'reps', from: 3, to: 5,  grow: .1, top5: 4,  top12: 7,  pace: [6, 7],     name: 'dragon breaths' },
+  /* the farm */
+  pumps:     { unit: 'reps', from: 5, to: 12, grow: .5, top5: 12, top12: 24, pace: [2.2, 1.8], name: 'big pumps' },
+  rainDance: { unit: 'secs', from: 10, to: 20, grow: .6, top5: 20, top12: 40, pace: [1, 1], beat: 1.3, name: 'rain dance' },
+  bounces:   { unit: 'reps', from: 6, to: 14, grow: .6, top5: 14, top12: 30, pace: [1.2, 1],  name: 'tractor bounces' }
 };
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const between = (a, b, age) => a + (b - a) * (clamp(age, 5, 12) - 5) / 7;

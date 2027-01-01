@@ -40,7 +40,7 @@ function area(closed) {
   put(p, put(el('header', 'top'), round('back', 'Back', () => p.close()), el('h1', '', `${k.name}’s sanctuary`)), body);
   const draw = () => {
     body.replaceChildren(choice('Way of moving', WAY, k.moves, v => { k.moves = v; save(); }), el('h3', '', 'The most to ask for in one go'), el('p', 'fine', `The game picks an amount for age ${k.age} and level ${k.level}. It will never go past these.`));
-    const more = put(el('details', 'child'), el('summary', '', 'Exercises in the new lands')), old = ['starJumps', 'pressUps', 'plank'];
+    const more = put(el('details', 'child'), el('summary', '', 'Exercises in the new lands and on the farm')), old = ['starJumps', 'pressUps', 'plank'];
     for (const m in MOVES) { const top = safeLimit(m, k.age), unit = MOVES[m].unit === 'secs' ? ' seconds' : ''; (old.includes(m) ? body : more).append(slider(m, MOVES[m].name[0].toUpperCase() + MOVES[m].name.slice(1), 1, top, Math.min(top, k.caps[m] || top), v => `up to ${v}${unit}, asks for ${target(m, { ...k, caps: { ...k.caps, [m]: v } })} now`, v => { k.caps[m] = v; save(); })); }
     put(body, more, choice('Sanctuary questions', [[-1, 'Easier'], [0, 'For their age'], [1, 'Harder'], [2, 'Much harder']], k.nudge, v => { k.nudge = v; save(); draw(); }),
       el('p', 'fine', 'Getting questions for about ' + Object.keys(SUBJECTS).map(s => `age ${stage(k, s)} in ${SUBJECTS[s].toLowerCase()}`).join(', ') + '. Each subject moves up as they get more right first time, and eases off if it gets too hard. School has its own levels.'),

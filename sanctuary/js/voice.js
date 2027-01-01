@@ -41,6 +41,8 @@ const LINES = {
   friend: ['You have made a new friend!', 'They trust you now.', 'They want to come with you!', 'What a gentle new friend.'],
   made: ['You made that with your own hard work.', 'The pets are going to love this.', 'Look what you built!', 'What a busy workshop.'],
   grew: ['You grew that yourself.', 'Fresh from your own garden.', 'All that moving and thinking helped it grow.', 'The pets will be so pleased.'],
+  farm: ['What a helpful farmer you are.', 'The farm looks better already.', 'You got that job done yourself.', 'Good farm work. Look what has changed.', 'You stuck at it, just like a real farmer.', 'The pets were watching you work.'],
+  grown: ['Look at it perk up!', 'That is just right.', 'Ahh, lovely.', 'It is smiling at you.', 'You counted that carefully.'],
   home: ['They love it here.', 'Safe and cosy.', 'What a happy new home.', 'They are settling in already.']
 };
 const left = {};

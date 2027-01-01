@@ -31,12 +31,15 @@ export function homePic(kid, place, decor) {
 const toyPic = id => stage('food', (c, w, h) => { c.translate(w / 2, h * .9); c.scale(w / 76, w / 76); drawToy(c, id, .3); }, true);
 const pageTop = (p, title) => put(el('header', 'top'), round('back', 'Back', () => p.close()), el('h1', '', title));
 
-export function homeView(place, changed) {
+/* main.js puts the way into the farm here */
+export const farmGate = { open: null };
+/* inside: opened from the barn, so there is no need for the gate */
+export function homeView(place, changed, inside) {
   const kid = store.kid, home = homeOf(kid, place), p = panel('homeview', () => p.close()), body = el('div', 'inner wide'), talk = guide(p); p.setAttribute('aria-label', PLACES[place] + ' home'); const was = p.onclosed; p.onclosed = () => { was && was(); hush(); changed && changed(); };
   const pic = put(el('div', 'pic tall'), homePic(kid, place)); put(p, pageTop(p, `${PLACES[place]} home`), body);
   function draw(won) {
     const all = living(kid, place), L = LEVELS[home.lv], next = LEVELS[home.lv + 1]; while (home.plots.length < L.plots) home.plots.push(null);
-    const bits = [talk, won && winnings(won), pic];
+    const bits = [talk, won && winnings(won), pic, home.lv > 1 && !inside && farmGate.open && sym('go', 'play', 'Walk into the farm', () => farmGate.open(place))];
     if (next) {
       const more = next.need - all.length, crops = (next.crops || 0) - (home.crops || 0), card = put(el('div', 'build'), icon('hammer'), put(el('span'), el('b', '', `Turn it into a ${next.name.toLowerCase()}`), el('small', '', next.plots === 3 ? 'You can plant food for your pets.' : 'It has a barn, more toys and twice as much room to plant.')));
       if (more > 0) put(card, el('small', 'ask-for', `Needs ${more} more ${more === 1 ? 'friend' : 'friends'} living here`)); else if (crops > 0) put(card, el('small', 'ask-for', 'Pick your first crop here to unlock it')); else put(card, sym('go', 'hammer', next.title, upgrade));

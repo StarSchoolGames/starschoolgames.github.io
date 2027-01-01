@@ -33,6 +33,10 @@ export function bigMap(world, done) {
   const lead = (w, words) => { seek(w); play('go'); p.close(); say(words); };
   function marks() {
     sheet.querySelectorAll('.flag, .spotname').forEach(e => e.remove());
+    if (here().farm) {                                                   // on a farm: the places to go, and where you are
+      for (const s of STANDS) { const [n, i] = { board: ['Job board', 'book'], barn: ['Barn', 'home'], pump: ['Pump', 'drop'], digger: ['Digger', 'spade'], tractor: ['Tractor', 'wheel'], giant: ['Giant vegetable', 'sprout'], shop: ['Farm shop', 'star'], gate: ['Gate', 'back'] }[s.id]; sheet.append(pin('home', s.x, s.y - .8, n, null, () => { play('go'); p.close(); world.walkTo(s.x, s.y); say(`Off to the ${n.toLowerCase()}!`); })); sheet.lastChild.append(icon(i)); }
+      return sheet.append(pin('me-pin', world.me.x, world.me.y - .5, 'You are here', c => { c.translate(0, 27); c.scale(.56, .56); explorer(c, kid.look, standing(0, 'front', 0, { wheels: kid.look.wheels })); }, () => say('You are here.')));
+    }
     for (const [k, x, y] of here().names) sheet.append(at(el('span', 'spotname', PLACES[k]), x, y));
     for (const o of OBSTACLES) if (!isClear(o.id)) sheet.append(put(pin('block', o.at[0], o.at[1] - .4, o.name, null, () => lead({ spot: { x: o.at[0], y: o.at[1], reach: 1.9, text: o.verb } }, `${o.problem} Follow the paw prints.`)), icon('bolt')));
     if (show === 'pets') for (const w of world.wild) { const k = byId[w.id], m = kid.met[w.id], n = m ? k.name : 'A mystery pet'; sheet.append(pin(m === 2 ? 'known' : 'new', w.x, w.y - .4, `${n}. Likes ${FOODS[k.food].name}`, c => { c.translate(0, k.floats ? 20 : 24); c.scale(.72, .72); creature(c, w.id, 0, m ? { land: true } : { land: true, dark: '#33204d' }); }, () => lead({ w }, `Let’s find ${m ? k.name : 'that mystery pet'}! It likes ${FOODS[k.food].name}. Follow the paw prints.`))); }
@@ -43,7 +47,7 @@ export function bigMap(world, done) {
     const me = pin('me-pin', world.me.x, world.me.y - .5, 'You are here', c => { c.translate(0, 27); c.scale(.56, .56); explorer(c, kid.look, standing(0, 'front', 0, { wheels: kid.look.wheels })); }, () => say('You are here.')); sheet.append(me);
   }
   function tab() { tabs.replaceChildren(...[['pets', 'Pets'], ['food', 'Food']].map(([k, t]) => { const b = el('button', k === show ? 'on' : '', t, () => { show = k; play('tap'); tab(); marks(); say(k === 'pets' ? 'Tap a pet to follow the paw prints to it. Shadows are pets you have not met.' : 'Tap a food to find where it grows.'); }); b.setAttribute('aria-pressed', k === show); return b; })); }
-  put(p, put(el('header', 'top'), round('back', 'Back to the world', () => p.close()), el('h1', '', 'Map'), tabs), put(el('div', 'inner wide'), talk, view));
-  tab(); marks(); say('Tap a pet to follow the paw prints to it. Shadows are pets you have not met.');
+  put(p, put(el('header', 'top'), round('back', 'Back to the world', () => p.close()), el('h1', '', 'Map'), here().farm ? null : tabs), put(el('div', 'inner wide'), talk, view));
+  tab(); marks(); say(here().farm ? 'Tap a place to walk there.' : 'Tap a pet to follow the paw prints to it. Shadows are pets you have not met.');
   requestAnimationFrame(() => { view.scrollLeft = sheet.offsetWidth * world.me.x / W - view.clientWidth / 2; view.scrollTop = sheet.offsetHeight * world.me.y / H - view.clientHeight / 2; }); p.querySelector('button').focus({ preventScroll: true });
 }

@@ -12,6 +12,7 @@ import { LANDS, landOf } from './lands.js';
 import { drawBlock, BLOCKINFO } from './moves.js';
 import { drawToy } from './toys.js';
 import { drawCrop, stageOf } from './farm.js';
+import { farmMap, drawFarm, farmSign, farmOf, FIELDS, FW, FH } from './farmland.js';
 
 let W = 44, H = 34; const T = 48;                                     // 44 x 34 squares, each 48 units wide
 /* ---------- the map ---------- [left, top, right, bottom] of the ground you can walk on */
@@ -78,7 +79,7 @@ function build() {
 /* swap to another map. 'hub' is the first world */
 const maps = { hub: HOME };
 export function use(id) {
-  M = maps[id] = maps[id] || landMap(landOf[id]); ({ W, H, GROUND, GAPS, BLOCKS, OBSTACLES, PENS, PATHS, SIGNS, SPOTS, FINDS, HOUSE, STANDS } = M); SIZE = [W, H]; build();
+  M = maps[id] = maps[id] || (id.startsWith('farm:') ? farmMap(id.slice(5)) : landMap(landOf[id])); ({ W, H, GROUND, GAPS, BLOCKS, OBSTACLES, PENS, PATHS, SIGNS, SPOTS, FINDS, HOUSE, STANDS } = M); SIZE = [W, H]; build();
 }
 export const here = () => M;
 /* which obstacles stand between the start and this spot */
@@ -188,7 +189,7 @@ function helmet(c) { c.fillStyle = 'rgba(190,240,255,.28)'; c.beginPath(); c.arc
 let PROPS = [];
 function props() {
   if (HOUSE) PROPS.push({ y: 21, x: 9, r: 4, d: house }); if (M.MARK) PROPS.push({ y: M.MARK.y, x: M.MARK.x, r: 4, d: M.MARK.draw });
-  STANDS.forEach(s => PROPS.push({ x: s.x, y: s.y - .2, r: 5, d: s.id === 'balloon' ? balloon : workshop }));
+  if (!M.farm) STANDS.forEach(s => PROPS.push({ x: s.x, y: s.y - .2, r: 5, d: s.id === 'balloon' ? balloon : workshop }));
   SIGNS.forEach(s => PROPS.push({ x: s.x, y: s.y, r: 2, d: c => sign(c, s.text) }));
   PENS.forEach(([k, a, b, x, y]) => { const w = (x - a + 1) * T, h = (y - b + 1) * T; PROPS.push({ x: a, y: b, r: 6, d: c => fence(c, w, h, false) }, { x: a, y: y + 1, r: 6, d: c => { c.translate(0, -h); fence(c, w, h, true); } }); });
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (wall[I(x, y)] && (M.land || kindOf(x, y) === 'wood')) { const s = seed(x, y, 6), edge = [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([a, b]) => x + a >= 0 && x + a < W && y + b >= 0 && y + b < H && !wall[I(x + a, y + b)]); if (edge ? s > .45 : s > .8) PROPS.push({ x: x + .3 + s * .3, y: y + .75, r: 3, tree: M.land ? Math.floor(s * 97) % 3 : y > 14 && x > 17 && x < 30 && s > .86 ? 2 : Math.floor(s * 20) % 2 }); }
@@ -241,6 +242,8 @@ export function startWorld(canvas, on) {                                // on: {
   const wild = []; const open = {}; for (const g of GROUND) { open[g[0]] = []; for (let y = g[2]; y <= g[4]; y++) for (let x = g[1]; x <= g[3]; x++) if (!solid[I(x, y)]) open[g[0]].push([x + .5, y + .6]); }
   const empty = {};                                                     // food spots that are growing back, and when they'll be ready
   const spawn = id => { const z = byId[id].zone || byId[id].place, far = open[z].filter(p => Math.hypot(p[0] - me.x, p[1] - me.y) > 5 && (M.land || Math.hypot(p[0] - 25, p[1] - 14) > 2.5) && !wild.some(w => Math.hypot(w.x - p[0], w.y - p[1]) < 2.5)), p = pick(far.length ? far : open[z]); wild.push({ id, x: p[0], y: p[1], tx: p[0], ty: p[1], wait: 1 + rnd(4), flip: rnd(2), ph: rnd(9), type: 'creature' }); };
+  /* on a farm, the pets who live there wander about instead. The one you fed last follows you */
+  if (M.farm) { farmOf(k, M.farm); CREATURES.filter(x => x.place === M.farm && k.pens[x.id]).sort(() => Math.random() - .5).slice(0, 6).forEach(({ id }) => { const p = pick(open.farm.filter(p => Math.hypot(p[0] - me.x, p[1] - me.y) < 9)); wild.push({ id, x: p[0], y: p[1], tx: p[0], ty: p[1], wait: rnd(3), flip: rnd(2), ph: rnd(9), type: 'pet', zone: 'farm' }); }); }
   CREATURES.filter(x => M.land ? x.place === M.id : !x.zone).forEach((x, i) => { spawn(x.id); if (x.questions === 2 && i % 3 === 0) spawn(x.id); });
 
   function size() {
@@ -266,11 +269,12 @@ export function startWorld(canvas, on) {                                // on: {
     return p;
   }
   const ready = s => !(empty[s.id] > time);
-  const things = () => [...wild, ...SPOTS.filter(ready), ...FINDS.filter(f => !k.tools[f.id]), ...OBSTACLES.filter(o => !isClear(o.id)).map(o => ({ type: 'obstacle', o, x: o.at[0], y: o.at[1], far: -.4 })), ...(HOUSE ? [{ type: 'house', x: HOUSE.x, y: HOUSE.y }] : []), ...STANDS, ...PENS.map(p => ({ type: 'house', pen: p[0], x: (p[1] + p[3] + 1) / 2, y: p[4] + .6, far: .5 })), ...SIGNS.map(s => ({ type: 'sign', s, x: s.x, y: s.y }))];
+  const fields = M.farm ? FIELDS.map(([x, y], i) => ({ type: 'field', id: 'field' + i, i, x: x + FW / 2, y: y + FH / 2, far: .3 })) : [];
+  const things = () => [...wild, ...fields, ...SPOTS.filter(ready), ...FINDS.filter(f => !k.tools[f.id]), ...OBSTACLES.filter(o => !isClear(o.id)).map(o => ({ type: 'obstacle', o, x: o.at[0], y: o.at[1], far: -.4 })), ...(HOUSE ? [{ type: 'house', x: HOUSE.x, y: HOUSE.y }] : []), ...STANDS, ...PENS.map(p => ({ type: 'house', pen: p[0], x: (p[1] + p[3] + 1) / 2, y: p[4] + .6, far: .5 })), ...SIGNS.map(s => ({ type: 'sign', s, x: s.x, y: s.y }))];
   const gap = t => Math.hypot(t.x - me.x, (t.y - me.y) * 1.05);
   const rank = t => gap(t) + (t.far || 0) - (target && Math.hypot(target.x - t.x, target.y - t.y) < .3 ? 1 : 0);   // whatever they were heading for comes first
-  const REACH = { creature: 1.7, obstacle: 2.2, house: 2.2, sign: 1.4, spot: 1.5, tool: 1.4, stand: 1.9 };
-  function use(t = near) { if (!t || busy()) return; me.path = null; keys.clear(); if (t.x !== me.x) { me.flip = t.x < me.x; } play('tap'); if (t.type === 'creature') { t.flip = me.x < t.x; on.meet(t); } else if (t.type === 'obstacle') on.obstacle(t.o); else if (t.type === 'house') on.house(t.pen); else if (t.type === 'spot') on.spot(t); else if (t.type === 'tool') on.tool(t); else if (t.type === 'stand') on.stand(t.id); else on.sign(t.s); }
+  const REACH = { creature: 1.7, obstacle: 2.2, house: 2.2, sign: 1.4, spot: 1.5, tool: 1.4, stand: 1.9, farm: 2, field: 2.7, pet: 1.5 };
+  function use(t = near) { if (!t || busy()) return; me.path = null; keys.clear(); if (t.x !== me.x) { me.flip = t.x < me.x; } play('tap'); if (t.type === 'creature') { t.flip = me.x < t.x; on.meet(t); } else if (t.type === 'obstacle') on.obstacle(t.o); else if (t.type === 'house') on.house(t.pen); else if (t.type === 'spot') on.spot(t); else if (t.type === 'tool') on.tool(t); else if (t.type === 'stand') on.stand(t.id); else if (t.type === 'field') on.field(t.i); else if (t.type === 'farm') on.farm(t.id); else if (t.type === 'pet') { t.flip = me.x < t.x; on.pet(t); } else on.sign(t.s); }
 
   const KEY = { ArrowUp: 'u', w: 'u', ArrowDown: 'd', s: 'd', ArrowLeft: 'l', a: 'l', ArrowRight: 'r', d: 'r' };
   const down = e => { if (busy() || e.ctrlKey || e.metaKey || e.altKey) return; const n = KEY[e.key] || KEY[e.key.toLowerCase()]; if (n) { keys.add(n); me.path = null; e.preventDefault(); } else if ((e.key === ' ' || e.key === 'Enter' || e.key === 'e') && !(document.activeElement && document.activeElement.tagName === 'BUTTON' && e.key !== 'e')) { use(); e.preventDefault(); } };
@@ -279,7 +283,7 @@ export function startWorld(canvas, on) {                                // on: {
   const cam = () => { const w = vw / Z / T, h = vh / Z / T; return [w > W ? (W - w) / 2 : Math.min(W - w, Math.max(0, me.x - w / 2)), h > H ? (H - h) / 2 : Math.min(H - h, Math.max(0, me.y - .6 - h / 2))]; };
   canvas.onpointerdown = e => {
     if (busy()) return; const r = canvas.getBoundingClientRect(), [cx, cy] = cam(), x = cx + (e.clientX - r.left) / Z / T, y = cy + (e.clientY - r.top) / Z / T;
-    const hit = things().map(t => [t, t.type === 'creature' ? Math.hypot(t.x - x, t.y - .7 - y) - .9 : t.type === 'house' && !t.pen ? Math.max(Math.abs(t.x - x) - 2, Math.abs(t.y - 1.6 - y) - 1.6) : t.pen ? Math.max(Math.abs(t.x - x) - 2, Math.abs(t.y - 1.8 - y) - 1.600) : t.type === 'obstacle' ? Math.hypot(t.x - x, t.y - .4 - y) - 1.4 : t.type === 'stand' ? Math.max(Math.abs(t.x - x) - 1.2, Math.abs(t.y - 1.4 - y) - 1.5) : Math.hypot(t.x - x, t.y - .8 - y) - .7]).filter(t => t[1] < 0).sort((a, b) => a[1] - b[1])[0];
+    const hit = things().map(t => [t, t.type === 'field' ? Math.max(Math.abs(t.x - x) - 2, Math.abs(t.y - y) - 1.5) + .4 : t.type === 'farm' ? Math.max(Math.abs(t.x - x) - 1.5, Math.abs(t.y - 1.1 - y) - 1.4) : t.type === 'creature' || t.type === 'pet' ? Math.hypot(t.x - x, t.y - .7 - y) - .9 : t.type === 'house' && !t.pen ? Math.max(Math.abs(t.x - x) - 2, Math.abs(t.y - 1.6 - y) - 1.6) : t.pen ? Math.max(Math.abs(t.x - x) - 2, Math.abs(t.y - 1.8 - y) - 1.600) : t.type === 'obstacle' ? Math.hypot(t.x - x, t.y - .4 - y) - 1.4 : t.type === 'stand' ? Math.max(Math.abs(t.x - x) - 1.2, Math.abs(t.y - 1.4 - y) - 1.5) : Math.hypot(t.x - x, t.y - .8 - y) - .7]).filter(t => t[1] < 0).sort((a, b) => a[1] - b[1])[0];
     if (hit) { const t = hit[0]; if (gap(t) < REACH[t.type]) return use(t); me.path = route(t.x, t.y, REACH[t.type] - .3); me.then = t; } else { me.path = route(x, y); me.then = null; }
     tap = { x: hit ? hit[0].x : x, y: hit ? hit[0].y : y, t: time };
   };
@@ -296,13 +300,14 @@ export function startWorld(canvas, on) {                                // on: {
       me.walk += dt; idle = 0; if (Math.abs(dx) > Math.abs(dy) * .9) { me.view = 'side'; me.flip = dx < 0; } else { me.view = dy < 0 ? 'back' : 'front'; me.flip = false; }
     } else { me.walk = 0; if ((idle += dt) > 2.5) { me.view = 'front'; me.flip = false; } }
     for (const w of wild) {
+      if (w.follow && gap(w) > 1.7) { const d = gap(w), v = Math.min(4, d * 1.5) * dt; w.x += (me.x - w.x) / d * v; w.y += (me.y - w.y) / d * v; w.flip = me.x < w.x; w.go = 1; continue; } w.go = 0;
       if (gap(w) < 2.2) { w.flip = me.x < w.x; continue; }                // it stops and looks at you
       if ((w.wait -= dt) > 0) continue; const d = Math.hypot(w.tx - w.x, w.ty - w.y);
-      if (d < .08) { w.wait = 1.5 + rnd(4); const o = [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0]].map(([a, b]) => [w.x + a, w.y + b, a, b]).filter(([x, y, a]) => !blocked(x, y) && !blocked(x - Math.sign(a), y) && placeAt(x, y) === (byId[w.id].zone || byId[w.id].place) && !(!M.land && x > 23 && x < 27 && y > 11 && y < 16)); if (o.length) [w.tx, w.ty] = pick(o); }
+      if (d < .08) { w.wait = 1.5 + rnd(4); const o = [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0]].map(([a, b]) => [w.x + a, w.y + b, a, b]).filter(([x, y, a]) => !blocked(x, y) && !blocked(x - Math.sign(a), y) && placeAt(x, y) === (w.zone || byId[w.id].zone || byId[w.id].place) && !(!M.land && x > 23 && x < 27 && y > 11 && y < 16)); if (o.length) [w.tx, w.ty] = pick(o); }
       else { w.x += (w.tx - w.x) / d * dt * .9; w.y += (w.ty - w.y) / d * dt * .9; if (Math.abs(w.tx - w.x) > .05) w.flip = w.tx < w.x; }
     }
-    const best = things().filter(t => gap(t) < REACH[t.type]).sort((a, b) => rank(a) - rank(b))[0] || null;
-    if ((best && (best.id || best.type)) !== (near && (near.id || near.type)) || (best && near && best.x !== near.x && best.type !== 'creature')) on.near(best); near = best;
+    const best = things().filter(t => gap(t) < (t.id === 'gate' ? 1.4 : REACH[t.type])).sort((a, b) => rank(a) - rank(b))[0] || null;
+    if ((best && (best.id || best.type)) !== (near && (near.id || near.type)) || (best && near && best.x !== near.x && best.type !== 'creature' && best.type !== 'pet')) on.near(best); near = best;
     const z = placeAt(me.x, me.y); if (z && z !== place) { const first = !place, was = place; place = z; const n = z.split(':')[0]; if (!k.zones[n] && n !== 'hub') { k.zones[n] = 1; save(); } if (!was || was.split(':')[0] !== n) on.place(n, first); }
   }
 
@@ -333,15 +338,16 @@ export function startWorld(canvas, on) {                                // on: {
     for (const f of FINDS) if (!k.tools[f.id] && see(f.x, f.y, 2)) list.push([f.y, () => put(f.x, f.y, () => { shadow(c, 0, 4, 20); if (!calmly) c.translate(0, -8 + Math.sin(time * 3) * 3); c.fillStyle = 'rgba(255,240,150,.5)'; c.beginPath(); c.arc(0, -4, 30, 0, 7); c.fill(); drawTool(c, f.id); })]);
     for (const p of PROPS) if (see(p.x, p.y, p.r)) list.push([p.y, () => put(p.x, p.y, () => p.d ? p.d(c) : c.drawImage(treePics[p.tree], -52, -110, 104, 124))]);
     for (const o of OBSTACLES) { const done = isClear(o.id), [a, b] = o.mid; if (see(a, b, 3.5)) list.push([done ? o.flat : b + .4, () => put(a, b, () => { obstacle(c, o.id, done ? 1 : 0, calmly ? 0 : time); })]); }
-    for (const [z, a, b, x, y] of PENS) if (see((a + x) / 2, (b + y) / 2, 4)) { const mine = Object.entries(k.pens).filter(([id, n]) => n && byId[id].place === z).flatMap(([id, n]) => Array(Math.min(2, n)).fill(id)).slice(0, 4); const own = k.homes[z] || {}; (own.toys || []).slice(0, 3).forEach((id, i) => { const tx = a + .9 + i * 1.3, ty = b + 2.1; list.push([ty - .9, () => put(tx, ty - .75, () => { c.scale(.62, .62); drawToy(c, id, calmly ? 0 : time + i); })]); }); (own.plots || []).forEach((p, i) => { if (p) list.push([y + .8, () => put(a + .6 + i * (x - a) / 5.2, y + .92, () => { c.scale(.5, .5); drawCrop(c, p.f, stageOf(k, p)); })]); }); mine.forEach((id, i) => { const sx = a + 1 + (i % 2) * 1.9 + (calmly ? 0 : Math.sin(time * .5 + i * 2) * .3), sy = b + 1.25 + Math.floor(i / 2) * 1.25; list.push([sy, () => put(sx, sy, () => { shadow(c, 0, 0, 18); c.scale(.72, .72); creature(c, id, calmly ? 0 : time + i, { flip: Math.cos(time * .5 + i * 2) < 0 }); })]); }); }
-    for (const w of wild) if (see(w.x, w.y, 2)) list.push([w.y, () => put(w.x, w.y, () => { const go = w.wait <= 0 && gap(w) >= 2.2 && !byId[w.id].floats ? Math.abs(Math.sin(time * 8)) * 5 : 0; shadow(c, 0, 0, 21); c.translate(0, -go); creature(c, w.id, calmly ? 0 : time + w.ph, { flip: w.flip }); if (!w.fed && gap(w) < 4.5) { c.translate(0, go); const y = -82 - (byId[w.id].floats || 0); if (near !== w) { ink(c, g => { g.fill('#ffffff', dot(24, y, 19, 16)); g.fill('#ffffff', dot(13, y + 21, 4)); }, 1.8); c.translate(24, y); c.scale(.68, .68); drawFood(c, byId[w.id].food); } } })]);
-    list.push([me.y, () => put(me.x, me.y, () => { shadow(c, 0, 0, k.look.wheels ? 24 : 18); c.scale(.92, .92); explorer(c, k.look, { ...standing(me.walk ? me.walk * 1.7 % 1 : calmly ? 0 : time * .4 % 1, me.view, me.walk ? 1 : 0, { wheels: k.look.wheels }), flip: me.flip && me.view === 'side' }); if (M.id === 'sea') helmet(c); })]);
+    if (M.farm) drawFarm(M.farm, { c, see, put, list, time, still: calmly, kid: k, scale: Z * D });
+    for (const [z, a, b, x, y] of PENS) if (see((a + x) / 2, (b + y) / 2, 4)) { const mine = Object.entries(k.pens).filter(([id, n]) => n && byId[id].place === z).flatMap(([id, n]) => Array(Math.min(2, n)).fill(id)).slice(0, 4); const own = k.homes[z] || {}; if (own.lv > 1) list.push([y + 1.15, () => put((a + x + 1) / 2, y + 1.1, () => { c.scale(.8, .8); farmSign(c, Z * D); })]); (own.toys || []).slice(0, 3).forEach((id, i) => { const tx = a + .9 + i * 1.3, ty = b + 2.1; list.push([ty - .9, () => put(tx, ty - .75, () => { c.scale(.62, .62); drawToy(c, id, calmly ? 0 : time + i); })]); }); (own.plots || []).forEach((p, i) => { if (p) list.push([y + .8, () => put(a + .6 + i * (x - a) / 5.2, y + .92, () => { c.scale(.5, .5); drawCrop(c, p.f, stageOf(k, p)); })]); }); mine.forEach((id, i) => { const sx = a + 1 + (i % 2) * 1.9 + (calmly ? 0 : Math.sin(time * .5 + i * 2) * .3), sy = b + 1.25 + Math.floor(i / 2) * 1.25; list.push([sy, () => put(sx, sy, () => { shadow(c, 0, 0, 18); c.scale(.72, .72); creature(c, id, calmly ? 0 : time + i, { flip: Math.cos(time * .5 + i * 2) < 0 }); })]); }); }
+    for (const w of wild) if (see(w.x, w.y, 2)) list.push([w.y, () => put(w.x, w.y, () => { const go = (w.go || w.wait <= 0 && gap(w) >= 2.2) && !byId[w.id].floats ? Math.abs(Math.sin(time * 8)) * 5 : 0; shadow(c, 0, 0, 21); c.translate(0, -go); creature(c, w.id, calmly ? 0 : time + w.ph, { flip: w.flip }); if (!w.fed && w.type === 'creature' && gap(w) < 4.5) { c.translate(0, go); const y = -82 - (byId[w.id].floats || 0); if (near !== w) { ink(c, g => { g.fill('#ffffff', dot(24, y, 19, 16)); g.fill('#ffffff', dot(13, y + 21, 4)); }, 1.8); c.translate(24, y); c.scale(.68, .68); drawFood(c, byId[w.id].food); } } })]);
+    list.push([me.y, () => put(me.x, me.y, () => { shadow(c, 0, 0, k.look.wheels ? 24 : 18); c.scale(.92, .92); explorer(c, k.look, { ...standing(me.walk ? me.walk * 1.7 % 1 : calmly ? 0 : time * .4 % 1, me.view, me.walk ? 1 : 0, { wheels: k.look.wheels }), flip: me.flip && me.view === 'side' }); if (M.land && M.land.id === 'sea') helmet(c); })]);
     list.sort((a, b) => a[0] - b[0]).forEach(p => p[1]());
     /* bubbles, snow, sparks or stars drifting past */
-    const air = M.land && M.land.air; if (air && !calmly) { c.fillStyle = air[0]; for (let i = 0; i < 16; i++) { const s = seed(i, 31), y = ((s * 900 + time * (22 + s * 26) * air[1]) % (vh + 20) + vh + 20) % (vh + 20) - 10, x = ((seed(i, 32) * 1400 + Math.sin(time * .8 + i) * 16 - cx * S * .25) % vw + vw) % vw; c.globalAlpha = .35 + s * .5; c.beginPath(); c.arc(x, y, 1.6 + s * 3.4, 0, 7); M.id === 'sea' ? (c.strokeStyle = air[0], c.lineWidth = 1.6, c.stroke()) : c.fill(); } c.globalAlpha = 1; }
+    const air = M.land && M.land.air; if (air && !calmly) { c.fillStyle = air[0]; for (let i = 0; i < 16; i++) { const s = seed(i, 31), y = ((s * 900 + time * (22 + s * 26) * air[1]) % (vh + 20) + vh + 20) % (vh + 20) - 10, x = ((seed(i, 32) * 1400 + Math.sin(time * .8 + i) * 16 - cx * S * .25) % vw + vw) % vw; c.globalAlpha = .35 + s * .5; c.beginPath(); c.arc(x, y, 1.6 + s * 3.4, 0, 7); M.land.id === 'sea' ? (c.strokeStyle = air[0], c.lineWidth = 1.6, c.stroke()) : c.fill(); } c.globalAlpha = 1; }
     /* a yellow marker over anything you can use */
     const mark = (x, y, big) => put(x, y, () => { const b = calmly ? 0 : Math.sin(time * 5) * 4; c.translate(0, b); if (!big) c.scale(.75, .75); ink(c, g => g.fill('#ffc93c', c => { c.moveTo(-13, -14); c.lineTo(13, -14); c.lineTo(0, 4); c.closePath(); }), 3); });
-    const top = t => t.type === 'creature' ? 1.75 + (byId[t.id].floats || 0) / 48 : t.type === 'house' && !t.pen ? 3.75 : t.type === 'obstacle' ? 1.9 : t.type === 'sign' ? 1.45 : t.type === 'tool' ? 1.1 : t.type === 'stand' ? (t.id === 'balloon' ? 3.5 : 2.4) : t.type === 'spot' ? { clover: .7, fish: .8, moss: 1, berries: 1.2, acorns: 2.500 }[t.food] || 1.3 : 3.3;
+    const top = t => t.type === 'field' ? 2.2 : t.type === 'farm' ? { barn: 3.6, shop: 2.3, gate: 2.2, giant: 1.4, board: 2.3 }[t.id] || 2.2 : t.type === 'creature' || t.type === 'pet' ? 1.75 + (byId[t.id].floats || 0) / 48 : t.type === 'house' && !t.pen ? 3.75 : t.type === 'obstacle' ? 1.9 : t.type === 'sign' ? 1.45 : t.type === 'tool' ? 1.1 : t.type === 'stand' ? (t.id === 'balloon' ? 3.5 : 2.4) : t.type === 'spot' ? { clover: .7, fish: .8, moss: 1, berries: 1.2, acorns: 2.500 }[t.food] || 1.3 : 3.3;
     for (const o of OBSTACLES) if (!isClear(o.id) && see(o.at[0], o.at[1], 2) && !(near && near.o === o)) mark(o.at[0], o.at[1] - 1.9); if (near) mark(near.x, near.y - top(near), true);
   }
   function loop(t) { if (!running) return; requestAnimationFrame(loop); if (t - last < 22) return; const dt = Math.min(.06, (t - last) / 1000 || 0); last = t; if (busy()) { return; } time += dt; if ((trailWait -= dt) < 0) { trailWait = .3; makeTrail(); on.tick && on.tick(); } if (!vw) return size(); step(dt); draw(); }
@@ -352,7 +358,7 @@ export function startWorld(canvas, on) {                                // on: {
     walkTo(x, y) { me.path = route(x, y, 1.2); me.then = null; }, picked(s) { empty[s.id] = time + 40; near = null; on.near(null); }, forget() { near = null; on.near(null); }, near: () => near, place: () => place,
     nearby: () => things().filter(t => (t.type === 'creature' || t.type === 'obstacle' || t.type === 'spot') && gap(t) < 5.5).sort((a, b) => gap(a) - gap(b)),
     befriended(w) { const i = wild.indexOf(w); if (i >= 0) wild.splice(i, 1); near = null; on.near(null); setTimeout(() => running && spawn(w.id), 30000); },
-    home() { me.x = M.start[0]; me.y = M.start[1]; me.path = null; me.view = 'front'; },
+    pet: () => wild.find(w => w.follow), at(x, y) { me.x = x; me.y = y; }, home() { me.x = M.start[0]; me.y = M.start[1]; me.path = null; me.view = 'front'; },
     refresh() { refreshObstacles(); near = null; on.near(null); },
     stop() { running = false; watch.disconnect(); removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', drop); canvas.onpointerdown = null; }
   };

@@ -74,6 +74,11 @@ Every new or changed screen follows these. The level screen (`levels`), subject 
 - To make friends with a pet a child must feed it, so every food needs a spot they can reach. `quest.js` works out the next step, the hint and the paw prints. Anything new that blocks the way must be added there.
 - New lands are in `sanctuary/js/lands.js` (map, colours, food, who lives where), with their creatures in `pets.js` and their exercises and obstacles in `moves.js`. The balloon (`travel.js`) gives one ticket for every 3 kinds of friend, and the child chooses where to spend it. Everything a land needs, except the basket, must be found in that land.
 - Homes grow from pen to garden to farm (`farm.js`, `homes.js`). Crops and toys come from moving and answering, never from waiting or paying. Every toy in `toys.js` has its own exercise.
+- A home that has become a farm can be walked into. `farmland.js` has the one map every land shares, with its pictures. `crops.js` has what grows and how a field is remembered. `vehicles.js` dresses the machines for each land. `farmjobs.js` has the job board, shop, pets and giant vegetable.
+- The farm games are `digger.js`, `watering.js` and `harvest.js`. They share `farmgame.js`. In each one the question is the job, there is one short exercise (`quick: 1` in `doExercise`), and nothing can be lost. How hard it is comes from `level()`, and `learned()` counts it like any other question.
+- A field is kept as five small values, so all eleven farms together stay under 5,000 letters. Keep it that way. The six old planting spots in `kid.homes[place].plots` are separate, and are reached through the barn.
+- A plant needs watering once, then grows as the child does other jobs. It must never wilt, and no job may ever be locked behind waiting.
+- Painted pieces that don't change go through `sprite()`, which paints them once.
 - Dr. Donj's picture there is `sanctuary/donj.svg`, copied from `donj.js`. Her words use the device's voice, not her recorded one. A new file in `sanctuary/js` must be added to the list in `sanctuary/index.html`, or it can be out of date after a release.
 - The world is a canvas that moves, so the rule about not redrawing a whole picture does not apply there. Keep what is drawn each frame small.
 

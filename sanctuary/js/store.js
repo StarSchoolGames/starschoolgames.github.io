@@ -36,8 +36,14 @@ export const BADGES = [
   ['dragons', 'Dragon tamer', 'bolt', 'Befriend all 5 dragons', k => ['emberwing', 'mossywing', 'glittergulp', 'puddledrake', 'snorekel'].every(x => k.met[x] === 2)],
   ['maker', 'Toy maker', 'star', 'Make 3 toys', k => (k.did.toys || 0) >= 3],
   ['farmer', 'Green fingers', 'leaf', 'Harvest 3 crops', k => (k.did.crops || 0) >= 3],
+  ['digger', 'Big digger', 'hammer', 'Dig 5 patches on your farms', k => farmDid(k, 'dig') >= 5],
+  ['rain', 'Rainbow maker', 'leaf', 'Water 5 rows of plants', k => farmDid(k, 'water') >= 5],
+  ['driver', 'Tractor driver', 'star', 'Bring in 5 harvests', k => farmDid(k, 'pick') >= 5],
+  ['mud', 'Mud detective', 'scan', 'Find 6 things in the mud', k => Object.keys((k.farm || {}).mud || {}).length >= 6],
+  ['giant', 'Giant grower', 'heart', 'Pull up a giant vegetable', k => farmDid(k, 'giant') >= 1],
   ['everyone', 'Friend to the whole world', 'heart', 'Befriend all 51 kinds', k => kinds(k) >= 51]
 ];
+const farmDid = (k, x) => ((k.farm || {}).did || {})[x] || 0;
 export const settled = k => Object.values(k.pens).reduce((n, x) => n + x, 0);
 /* One balloon ticket for every 3 kinds of friend. The child chooses where to spend it */
 export const PER = 3;
