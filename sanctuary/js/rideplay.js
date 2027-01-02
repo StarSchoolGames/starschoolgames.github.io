@@ -1,143 +1,210 @@
-/* Having a go on the things from the farm shop. No points and no way to get it wrong: a big button for the main thing,
-   a second one for something silly, and stars, balloons and butterflies to catch while they ride.
-   STEP is what moves, PIC is what is drawn, DO is the big button and MORE is the second one. */
-import { el, put, sym, icon, calm, rnd, pick, confetti } from './ui.js';
+/* A go on each thing from the farm shop. Every one is a tiny game, 20 to 60 seconds long, with one clear goal and an end, and something to
+   work out: numbers, sums, spelling, sounds, reading, patterns or direction, as hard as this child's level. What to look for comes from tasks.js.
+   Nothing rewards pressing fast:
+   - press() makes a button that rests after each press. Mashing it only makes it rest for longer.
+   - spots() makes places to tap on the picture, with the same rule.
+   - goal(n) shows how many there are to get, and nothing can go past it. slip() notes a wrong answer. finish() ends the go.
+   - learn says which subject it counts towards. Misses never lose anything.
+   To add one: give it an entry in GAMES, which returns { draw(c, t, s, dt), start() }. The duck pond is submarine.js. */
+import { el, put, sym, icon, calm, rnd, pick, shuffle, confetti, stage as canvas } from './ui.js';
 import { ink, dot, blob } from './art.js';
-import { game, scenery, sky, helpers } from './farmgame.js';
+import { game, level, learned, scenery, sky, helpers, picture } from './farmgame.js';
 import { store, save } from './store.js';
-import { RIDES, rideName, drawRide, childRider, petRider, trackAt } from './rides.js';
+import { RIDES, rideName, drawRide, childRider, petRider, trackAt, RAIN } from './rides.js';
 import { CROW, crowOf, crowNo } from './funfair.js';
-import { windmill, treehouse, duck, farmOf } from './farmland.js';
-import { pondSwim } from './pondswim.js';
-import { TUNES } from './music.js';
-import { say } from './voice.js';
+import { windmill, treehouse, farmOf } from './farmland.js';
+import { CREATURES, byId } from './creatures.js';
+import { drawVeg, single, many } from './crops.js';
+import { submarine } from './submarine.js';
+import { task, drawItem, numberLine, wordFor, lettersFor, aloud } from './tasks.js';
+import { thirst } from './watering.js';
+import { say, fresh } from './voice.js';
 import { play, chime } from './sound.js';
 
-const BOX = { ducks: [200, 150], windmill: [220, 190], tree: [190, 180] }, STAND = ['bouncy', 'tree', 'windmill', 'ducks', 'tramp', 'stage', 'crow'];
-const SLIDES = [['Sitting down', 0], ['On your tummy', 1], ['Spinning round', 2], ['Arms up high', 3]];
+const BOX = { bouncy: [230, 212], coaster: [330, 226], swings: [220, 196], windmill: [220, 202], tree: [210, 190], slide: [200, 205] };
 const SPACE = [['the Moon', 'There is no wind on the Moon, so footprints stay there for a very long time.'], ['Mars', 'Mars looks red because its soil is rusty.'], ['Saturn', 'Saturn’s rings are made of ice and rock.']];
-const NOTES = [['#ff6f7d', 523.3], ['#ffa23f', 587.3], ['#ffd84d', 659.3], ['#6ccb5f', 784], ['#4fb4f0', 880], ['#9a78e8', 1046.5]];
-const SPY = ['the barn. It looks tiny', 'your tractor', 'the pond, all blue and sparkly', 'the fields in neat rows', 'the farm shop and its stripy roof', 'all the way to the hills', 'the gate where you came in'];
+const NOTES = [['#ff6f7d', 523.3], ['#ffa23f', 587.3], ['#ffd84d', 659.3], ['#6ccb5f', 784], ['#4fb4f0', 880]];
+const star = (c, x, y, r, col = '#ffd84d') => { c.save(); c.translate(x, y); ink(c, g => g.fill(col, c => { for (let i = 0; i < 10; i++) { const q = -1.571 + i * .6283, k = i % 2 ? r * .45 : r; c.lineTo(Math.cos(q) * k, Math.sin(q) * k); } c.closePath(); }), 1.8); c.restore(); };
+const at = (c, r, x, y, t, s = 1) => { if (!r) return; c.save(); c.translate(x, y); c.scale(s, s); r(c, t); c.restore(); };
+const jumpTo = (v, to, k) => v + (to - v) * Math.min(1, k);
+/* a number line, with the marker at pos. goal: also show where the right place was */
+const ruler = (c, L, x, y, w, pos, goal) => { ink(c, g => { g.line([[x, y], [x + w, y]], 9, '#fff6e6'); for (const [f] of L.labels) g.line([[x + w * f, y - 7], [x + w * f, y + 7]], 3, '#fff6e6'); if (goal) g.fill('#6ccb5f', dot(x + w * L.at, y, 9)); g.fill('#ff6f7d', c => { const X = x + w * pos; c.moveTo(X, y - 3); c.lineTo(X - 9, y - 21); c.lineTo(X + 9, y - 21); c.closePath(); }); }); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '400 13px "Titan One", sans-serif'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = '#33204d'; c.fillStyle = '#fff'; for (const [f, t] of L.labels) { c.strokeText(t, x + w * f, y + 17); c.fillText(t, x + w * f, y + 17); } };
+/* three different sums, or plain numbers for the youngest: [what it says, its answer] */
+const sums = (at, k = 3) => { const out = []; let n = 0; while (out.length < k && n++ < 200) { const [a, b] = at <= 5 ? (x => [x, x])(1 + rnd(at <= 4 ? 5 : 10)) : thirst(at); if (!out.some(o => o[1] === b)) out.push([String(a), b]); } return out; };
+const label = (c, text, x, y, size = 15, col = '#33204d') => { c.fillStyle = col; c.font = `400 ${size}px "Titan One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y); };
 
 export function haveAGo(place, id, pet, done) {
-  const name = rideName(id, place), still = calm(), pals = helpers(store.kid, place, 2, pet), box = (RIDES[id] || {}).box || BOX[id], kid = store.kid, F = farmOf(kid, place);
-  const back = scenery((c, w, h) => sky(c, w, h, place, .6));
-  let geo = { x: 0, y: 0, s: 1, w: 1, h: 1 }, n = 0, a = id === 'train' ? .9 : 0, v = 0, way = 1, up = 0, step = 0, going = 0, u = .06, atTop = false, clock = 0, wave = 0, style = 0, flip = 0, wet = 0, jet = .35, kite = 0, bell = 0, where = 0, fly = 0, pose = 0, left = 5, notes = [], auto = null, order = [0, 1, 2], caught = 0, flying = [], sparks = [];
-  const hops = [0, 0, 0], vy = [0, 0, 0], us = [0, null, null], crumbs = [], ducks = [[-40, 4], [10, 20], [45, -2]].map(([x, y]) => ({ x, y, hx: x, hy: y, flip: false, hop: 0 }));
-  const how = { sit: !STAND.includes(id) }, child = childRider(kid, how), cheer = childRider(kid, { ...how, up: true }), pets = pals.map(petRider);
-  const turned = (r, q, y = -26) => (c, t) => { c.save(); c.translate(0, y); c.rotate(q); c.translate(0, -y); r(c, t); c.restore(); };
-  const me = () => { const r = up > 0 ? cheer : child; if (id === 'slide' && us[0] > .5) return style === 1 ? turned(child, 1.25, -14) : style === 2 && !still ? turned(child, us[0] * 19, -22) : style === 3 ? cheer : r; return flip > 0 && !still ? turned(cheer, (1 - flip) * 6.283) : r; }, riders = () => { const all = [me(), ...pets]; return order.map(i => all[i]); };
-  const at = (c, r, x, y, t) => { if (!r) return; c.save(); c.translate(x, y); r(c, t); c.restore(); };
-
-  const G = game(name, place, (c, w, h, t, dt) => {
-    clock = t; up = Math.max(0, up - dt); wave = Math.max(0, wave - dt); flip = Math.max(0, flip - dt * 1.25); wet = Math.max(0, wet - dt * 1.3); bell = Math.max(0, bell - dt); back(c, w, h);
-    const s = Math.min(w / box[0], h * .94 / box[1]); geo = { x: w / 2, y: h * .93, s, w, h }; c.save(); c.translate(geo.x, geo.y); c.scale(s, s); STEP[id](dt); PIC[id](c, t, s); c.restore(); drift(c, w, h, t, dt);
+  if (id === 'ducks') return submarine(place, pet, done);
+  const kid = store.kid, F = farmOf(kid, place), age = level(kid), young = age <= 5, still = calm(), name = rideName(id, place), box = BOX[id] || (RIDES[id] || {}).box, back = scenery((c, w, h) => sky(c, w, h, place, .6));
+  const pals = (l => [...l, ...CREATURES.filter(k => k.place === place && !l.includes(k.id)).map(k => k.id)].slice(0, 3))(helpers(kid, place, 3, pet)), pets = pals.map(petRider), how = { sit: !['bouncy', 'tree', 'windmill', 'tramp', 'stage', 'crow'].includes(id) }, child = childRider(kid, how), cheer = childRider(kid, { ...how, up: true });
+  const geo = { x: 0, y: 0, s: 1, w: 1, h: 1 }; let up = 0, play_ = null, over = false, slips = 0, card = null, got = 0, most = 0, sparks = [], places = [], glow = null, rush = 0;
+  const X = {
+    kid, F, age, young, still, place, id, pals, pets, geo, me: () => up > 0 ? cheer : child, riders: () => [up > 0 ? cheer : child, pets[0], pets[1]], cheer(s = 1) { up = s; }, ride: (c, t, o) => drawRide(c, id, place, { t, scale: geo.s, riders: X.riders(), ...o })
+  };
+  const G = X.G = game(name, place, (c, w, h, t, dt) => {
+    up = Math.max(0, up - dt); rush = Math.max(0, rush - dt * .8); back(c, w, h); const s = Math.min(w / box[0], h * .94 / box[1]); Object.assign(geo, { x: w / 2, y: h * .93, s, w, h });
+    c.save(); c.translate(geo.x, geo.y); c.scale(s, s); if (play_) play_.draw(c, t, s, over ? 0 : dt, dt); sparks = sparks.filter(p => (p.t += dt) < .7); for (const p of sparks) for (let i = 0; i < 8; i++) star(c, p.x + Math.cos(i * .785) * p.t * 60, p.y + Math.sin(i * .785) * p.t * 60, 6 * (1 - p.t / .7), i % 2 ? '#fff' : '#ffd84d'); c.restore();
+    for (const q of places) { const x = geo.x + q.x * s, y = geo.y + q.y * s, r = Math.max(68, q.r * 2 * s), k = `${x | 0},${y | 0},${r | 0}`; if (q.k !== k) { q.k = k; Object.assign(q.b.style, { left: x + 'px', top: y + 'px', width: r + 'px', height: r + 'px' }); } }
+    if (glow) glow.b.classList.toggle('now', !over && !!glow.when());
   }, done);
+  const chip = put(el('div', 'chip'), icon('star'), el('b')), tell = el('div', 'chip tell big-tell'), layer = el('div', 'spots rides'); tell.hidden = true; G.box.append(put(el('div', 'chips'), chip, tell), layer);
 
-  /* ---- things to catch ---- */
-  const chips = el('div', 'chips'), stars = put(el('div', 'chip'), icon('star'), el('b', '', '0')), tally = put(el('div', 'chip tell'), icon('up'), el('b', '', '0')); tally.hidden = true; G.box.append(put(chips, stars, tally));
-  const COL = ['#ff6f7d', '#ffd84d', '#4fb4f0', '#9a78e8', '#6ccb5f', '#ff8fb8'];
-  function drift(c, w, h, t, dt) {
-    if (flying.length < 3 && Math.random() < dt * .8) { const side = rnd(2), kind = id === 'rocket' && fly > 1 ? 0 : rnd(3); flying.push({ kind, x: kind === 1 ? w * (.1 + Math.random() * .8) : side ? -30 : w + 30, y: kind === 1 ? h + 40 : h * (.14 + Math.random() * .5), vx: kind === 1 ? 0 : (side ? 1 : -1) * w / (still ? 16 : 9), vy: kind === 1 ? -h / (still ? 15 : 8) : 0, col: COL[rnd(6)], ph: Math.random() * 6 }); }
-    flying = flying.filter(f => { f.x += f.vx * dt; f.y += f.vy * dt; return f.x > -50 && f.x < w + 50 && f.y > -60; });
-    const k = Math.max(.9, Math.min(1.35, Math.min(w, h) / 380)); for (const f of flying) { c.save(); c.translate(f.x, f.y + (still || f.kind === 1 ? 0 : Math.sin(t * 2 + f.ph) * 12)); c.scale(k, k);
-      if (f.kind === 0) { c.rotate(Math.sin(t + f.ph) * .3); ink(c, g => g.fill('#ffd84d', c => { for (let i = 0; i < 10; i++) { const q = -1.571 + i * .6283, r = i % 2 ? 9 : 20; c.lineTo(Math.cos(q) * r, Math.sin(q) * r); } c.closePath(); })); }
-      if (f.kind === 1) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 20); c.quadraticCurveTo(6, 32, 0, 44); c.stroke(); ink(c, g => g.fill(f.col, dot(0, 0, 17, 21))); blob(c, 'rgba(255,255,255,.55)', -6, -8, 4, 6, .4); }
-      if (f.kind === 2) { const q = still ? .8 : .35 + Math.abs(Math.sin(t * 9 + f.ph)) * .65; ink(c, g => { for (const s of [-1, 1]) { g.fill(f.col, dot(s * 11 * q, -7, 11 * q, 12)); g.fill(f.col, dot(s * 8 * q, 9, 8 * q, 8)); } g.line([[0, -12], [0, 13]], 4, '#55486b'); }); }
-      c.restore(); }
-    sparks = sparks.filter(p => (p.t += dt) < .6); for (const p of sparks) for (let i = 0; i < 7; i++) blob(c, i % 2 ? '#fff' : p.col, p.x + Math.cos(i * .9) * p.t * 90, p.y + Math.sin(i * .9) * p.t * 90, 6 * (1 - p.t / .6));
-  }
-  G.box.addEventListener('pointerdown', e => {
-    const r = G.box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, f = flying.map(f => [f, Math.hypot(f.x - x, f.y - y)]).filter(f => f[1] < 54).sort((a, b) => a[1] - b[1])[0];
-    if (f) { flying.splice(flying.indexOf(f[0]), 1); sparks.push({ x: f[0].x, y: f[0].y, t: 0, col: f[0].col }); caught++; stars.lastChild.textContent = caught; play('pop'); if (caught % 10 === 0) { confetti(G.p); play('level'); say(`You have caught ${caught}! What quick hands.`); } return; }
-    const X = (x - geo.x) / geo.s, Y = (y - geo.y) / geo.s; if (id === 'ducks') { const d = ducks.find(d => Math.hypot(d.x - X, d.y - 54 - Y) < 24); if (d) { d.hop = .5; play('quack'); return say('Quack, quack!'); } if (Math.hypot(X / 84, (Y + 40) / 40) < 1) { crumbs.push({ x: X, y: Y + 40 }); play('plip'); } }
-  });
-
-  /* ---- what moves, every frame ---- */
-  const spin = dt => { a += v * way * dt; v *= Math.pow(.6, dt); }, fall = pull => dt => { for (let i = 0; i < 3; i++) if (hops[i] > 0 || vy[i] > 0) { hops[i] += vy[i] * dt; vy[i] -= pull * dt; if (hops[i] <= 0) { hops[i] = 0; vy[i] = 0; } } };
-  const pendulum = pull => dt => { for (let i = 0; i < 3; i++) { v -= Math.sin(a) * pull * dt / 3; a += v * dt / 3; } v *= Math.pow(.82, dt); };
-  const STEP = {
-    slide() { us.forEach((x, i) => { if (x == null) return; if (x > .5 || i) us[i] = x + .011 * (x > .5 ? 1.3 : .7); if (us[i] >= 1) { us[i] = i ? null : 0; if (!i) { step = 0; going = 0; play('boing'); } } }); pets.forEach((p, i) => { if (us[i + 1] == null && us[0] > .5 + i * .18 && going) us[i + 1] = .01; }); },
-    bouncy: fall(420), tramp: fall(380), stage: dt => { fall(420)(dt); notes = notes.filter(x => (x.t += dt) < 1.6); }, crow: () => {},
-    roundabout: spin, cups: spin, windmill: spin, wheel(dt) { spin(dt); const top = ((a % 6.283) + 6.283) % 6.283, here = Math.abs(top - 3.14) < .25; if (here && !atTop && v > .05) { say('You are at the top! You can see the whole farm.'); up = 1.5; } atTop = here; },
-    swings: pendulum(7), ship: pendulum(4.2), train(dt) { a += v * dt; v *= Math.pow(.86, dt); },
-    pool(dt) { for (let i = 0; i < 3; i++) if (hops[i] > 0 || vy[i] > 0) { hops[i] += vy[i] * dt; vy[i] -= 420 * dt; if (hops[i] <= 0) { hops[i] = 0; vy[i] = 0; wet = 1; play('splash'); } } jet += ((going ? 1.1 : .35) - jet) * Math.min(1, dt * 3); },
-    coaster(dt) { if (!going) return; const [, , slope] = trackAt(u); u += dt * (slope < -.15 ? .09 : slope > .15 ? .34 : .2); if (u >= 1.06) { going = 0; u = .06; play('win'); say('What a ride! Shall we go again?'); button(); } },
-    ducks(dt) { for (const d of ducks) { d.hop = Math.max(0, d.hop - dt); const food = crumbs[0], tx = food ? food.x : d.hx, ty = food ? food.y : d.hy, dx = tx - d.x, dy = ty - d.y, far = Math.hypot(dx, dy); if (far > 2) { d.x += dx / far * Math.min(far, 34 * dt); d.y += dy / far * Math.min(far, 34 * dt); d.flip = dx < 0; } else if (food) { crumbs.shift(); play('pop'); } } },
-    rocket(dt) { if (!fly) return; const was = fly; fly += dt; if (was < 2.4 && fly >= 2.4) { const s = SPACE[where]; say(`Look, it’s ${s[0]}! ${s[1]}`); up = 3; } if (was < 9.5 && fly >= 9.5) say('Time to fly home.'); if (fly > 12) { fly = 0; left = 5; play('win'); say('A perfect landing! Where shall we fly next?'); button(); } },
-    tree() {}
+  /* ---- the shared parts ---- */
+  X.goal = n => { most = n; got = 0; chip.lastChild.textContent = `0 of ${n}`; };
+  X.win = (x, y, words) => { if (got >= most) return; got++; chip.lastChild.textContent = `${got} of ${most}`; if (x != null) sparks.push({ x, y, t: 0 }); play('pop'); up = 1; if (words) say(words); };
+  X.slip = () => { slips++; play('nearly'); };
+  /* what to do, on a card in the corner. null takes it away */
+  X.card = (words, extra) => { if (card) card.remove(); card = words == null ? null : put(el('div', 'order ridecard'), extra, words && el('b', '', words)); if (card) G.box.append(card); };
+  X.got = () => got; X.full = () => got >= most; X.over = () => over; X.soon = (f, ms) => G.soon(() => over || f(), ms);
+  X.tell = words => { tell.hidden = words == null; if (words != null) tell.textContent = words; };
+  const slow = () => { rush += 1; if (rush > 3) { rush = -3; say(glow ? 'Slow down and watch. Wait for the button to glow.' : 'Slow down and have a good look first.'); } };
+  /* when(): is now a good time? It makes the button glow. f(good) is what a press does */
+  X.press = (pic, words, f, { when = null, rest = 900, cls = 'go' } = {}) => { let until = 0; const b = sym(cls, pic, words, () => { const now = performance.now(); if (over) return; if (now < until) { until = now + rest; return slow(); } until = now + rest; b.classList.add('resting'); const wake = () => { const d = until - performance.now(); d > 20 ? G.soon(wake, d) : b.classList.remove('resting'); }; G.soon(wake, rest); f(when ? !!when() : true); }); if (when) glow = { b, when }; return b; };
+  X.foot = (...x) => { G.foot_(...x); const b = G.foot.querySelector('button'); b && b.focus({ preventScroll: true }); };
+  X.ask = (words, all, right, face, then) => { let first = true; X.foot(el('h2', 'askline', words), put(el('div', 'stones'), ...all.map(x => { const b = (face ? picture : (d, l, on) => el('button', 'stone', String(x), on))(c => face(c, x), '', () => { if (over || b.disabled) return; if (x === right) { G.foot.querySelectorAll('button').forEach(k => { k.disabled = true; }); b.classList.add('yes'); return then(first); } first = false; b.disabled = true; b.classList.add('gone'); X.slip(); then(null, x); }); b.setAttribute('aria-label', typeof x === 'string' ? x : `Choice ${all.indexOf(x) + 1}`); return b; }))); };
+  /* places to tap on the picture. f(i) says whether it was a good tap */
+  X.spots = (list, f, label) => { let until = 0; places = list.map(([x, y, r = 20], i) => { const b = el('button', '', null, () => { const now = performance.now(); if (over) return; if (now < until) { until = now + 600; return slow(); } if (!f(i)) { until = now + 600; rush += .4; } }); b.setAttribute('aria-label', label ? label(i) : `Place ${i + 1}`); return { x, y, r, b }; }); layer.replaceChildren(...places.map(p => p.b)); return places; };
+  X.finish = (words, speak) => {
+    if (over) return; over = true; glow = null; places = []; layer.replaceChildren(); X.tell(null); up = 3; G.nudge(null); const all = got >= most; if (all) confetti(G.p); play('win'); const line = words || (all ? `You got all ${most}!` : `You got ${got} of ${most}!`);
+    const extra = X.learn && (got || slips) ? learned(G, X.learn, slips < 3 && got > most / 2) : []; X.card(null);
+    G.foot_(el('h2', 'askline', line), ...extra, put(el('div', 'pair'), sym('go', 'tick', 'All done', () => G.p.close()), sym('go also', 'turn', 'Play again', begin))); say(`${line} ${speak || fresh('ride')}`); G.soon(() => { const b = G.foot.querySelector('.go'); b && b.focus({ preventScroll: true }); }, 50);
   };
-  /* ---- what is drawn ---- */
-  const ride = (o = {}) => (c, t) => drawRide(c, id, place, { t, scale: geo.s, riders: riders(), ...(typeof o === 'function' ? o(t) : o) });
-  const PIC = {
-    slide: ride(() => ({ us })), bouncy: ride(() => ({ hops, squash: still ? 0 : hops[0] < 6 && n ? .4 : 0 })), tramp: ride(() => ({ hops, squash: still ? 0 : hops[0] < 6 && n ? .5 : 0 })), roundabout: ride(() => ({ a })), wheel: ride(() => ({ a })), coaster: ride(() => ({ u })),
-    swings: ride(() => ({ a })), ship: ride(() => ({ a })), cups: ride(() => ({ a })), train: ride(() => ({ a })), pool: ride(() => ({ hops, wet, jet })), stage: ride(() => ({ hops, notes })), crow: ride(() => ({ which: F.up.crow, pose, riders: riders() })),
-    rocket(c, t) {
-      const rise = fly < 2 ? fly * fly * 90 : fly < 9.8 ? 0 : 200 * Math.max(0, 1 - (fly - 9.8) / 1.9), space = fly > 1.6 && fly < 10, dark = fly > 1.1 && fly < 10.3 ? Math.min(1, (fly - 1.1) * 2, (10.3 - fly) * 2) : 0;
-      if (dark) { c.save(); c.globalAlpha = dark; c.fillStyle = '#16103a'; c.fillRect(-geo.w, -geo.h * 2, geo.w * 2, geo.h * 3); for (let i = 0; i < 40; i++) { const y = -((i * 47.3 - (still ? 0 : t * 26)) % 260 + 260) % 260; blob(c, '#fff', (i * 71.7 % 340) - 170, y, 1 + i % 3 * .6); }
-        const k = Math.min(1, Math.max(0, (fly - 1.8) / 1.5)), x = 62, y = -150 + (1 - k) * -90; if (where === 0) ink(c, g => { g.fill('#e9e4d4', dot(x, y, 34)); for (const [a, b, r] of [[-10, -8, 8], [12, 4, 6], [-4, 14, 5]]) g.top(c => blob(c, '#c9c2b0', x + a, y + b, r)); }); if (where === 1) ink(c, g => { g.fill('#e2703f', dot(x, y, 34)); g.top(c => { blob(c, '#c4552a', x - 8, y + 6, 17, 6, .3); blob(c, '#fff0e0', x, y - 30, 11, 4); }); }); if (where === 2) ink(c, g => { g.fill('#f2cf8a', dot(x, y, 27)); g.top(c => { c.strokeStyle = '#c99a5f'; c.lineWidth = 9; c.beginPath(); c.ellipse(x, y, 48, 12, -.3, -.5, 3.65); c.stroke(); c.strokeStyle = '#ffe9bd'; c.lineWidth = 3; c.stroke(); }); }); c.restore(); }
-      c.save(); if (space) { c.translate(-18 + (still ? 0 : Math.sin(t * 1.5) * 5), -18 + (still ? 0 : Math.sin(t * 2.1) * 4)); c.rotate(.16); c.scale(.82, .82); } else c.translate(0, -rise); drawRide(c, id, place, { t, riders: riders(), fly: fly > 0, pad: !fly }); c.restore();
-    },
-    ducks(c, t) {
-      ink(c, g => g.fill('#d9c07f', dot(0, -40, 96, 48))); ink(c, g => g.fill('#4db9df', dot(0, -40, 84, 40))); blob(c, '#8fe0ee', -20, -52, 40, 12);
-      for (const f of crumbs) blob(c, '#f3dca4', f.x, f.y - 40, 3.5);
-      [...ducks].sort((p, q) => p.y - q.y).forEach(d => { c.save(); c.translate(d.x, d.y - 40 + (still ? 0 : Math.sin(t * 3 + d.hx) * 1.5 - Math.sin(d.hop * 6.28) * 14)); duck(c, d.flip); c.restore(); });
-      at(c, up > 0 ? cheer : child, -74, 6, t); pets.forEach((p, i) => at(c, p, 62 + i * 26, 2 - i * 12, t + i));
-    },
-    windmill(c, t) {
-      c.save(); c.scale(1.25, 1.25); windmill(c, a / .9 + (still ? 0 : t * .2)); c.restore();
-      if (v > 5) for (let i = 0; i < 14; i++) { const k = (t * .5 + i * .17) % 1; blob(c, ['#ff9ec4', '#ffd84d', '#ffffff'][i % 3], -90 + k * 180, -150 + (i % 5) * 26 + Math.sin(k * 9 + i) * 12, 4, 3, k * 6); }
-      if (kite) { const s = still ? 0 : Math.sin(t * 1.6), x = -72 + s * 12, y = -96 - Math.min(40, v * 6) + Math.cos(t * 2.1) * 5; c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-52, -44); c.quadraticCurveTo(-52, -70, x, y + 16); c.stroke(); ink(c, g => g.at(x, y, .2 + s * .2, () => { g.fill('#ffd84d', c => { c.moveTo(0, -20); c.lineTo(15, 0); c.lineTo(0, 20); c.lineTo(-15, 0); c.closePath(); }); g.fill('#ff6f7d', dot(0, 0, 5)); for (const k of [27, 35]) g.fill('#4fb4f0', dot(Math.sin(t * 5 + k) * 3, k, 4, 2.5)); })); }
-      at(c, kite || up > 0 ? cheer : child, -62, 2, t); pets.forEach((p, i) => at(c, p, 50 + i * 30, 2, t + i));
-    },
-    tree(c, t) {
-      treehouse(c); const climbed = step / 4, x = climbed < 1 ? 22 : -8, y = -climbed * 58, jump = wave > 0 && !still ? Math.abs(Math.sin(t * 9)) * 7 : 0;
-      ink(c, g => { g.line([[44, -96], [58, -96]], 4, '#8a5a33'); g.at(56, -94, bell > 0 && !still ? Math.sin(t * 16) * .5 * bell : 0, () => { g.fill('#ffc93c', c => { c.moveTo(-9, 16); c.quadraticCurveTo(-7, 0, 0, 0); c.quadraticCurveTo(7, 0, 9, 16); c.closePath(); }); g.fill('#a5762d', dot(0, 17, 3.4)); }); });
-      at(c, wave > 0 ? cheer : child, x, y - (climbed < 1 ? 0 : jump), t);
-      pets.forEach((p, i) => climbed < 1 ? at(c, p, -44 - i * 26, 2, t + i) : at(c, p, i ? -34 : 30, -58 - jump, t + i));
-      if (climbed >= 1) ink(c, g => { g.line([[-46, -70], [46, -70]], 4, '#8a5a33'); for (let k = -46; k <= 46; k += 23) g.line([[k, -70], [k, -57]], 4, '#8a5a33'); });
-    }
-  };
-
-  /* ---- the buttons ---- how many is shown on the picture, and not said out loud */
-  const count = () => { n++; tally.hidden = false; tally.lastChild.textContent = n; if (n % 10 === 0) { say(`${n}! You are really good at this.`); play('level'); } }, show = (k, pic) => { tally.hidden = false; tally.lastChild.textContent = k; };
-  const push = (k, words) => { v = Math.min(k * 3.5, v + k); up = 1; play('go'); count(); if (v > k * 2.5) say(words); };
-  const jump = (i, speed) => { if (hops[i] > 0 || vy[i] > 0) return; vy[i] = speed; hops[i] = .01; }, friends = speed => pets.forEach((p, i) => G.soon(() => jump(i + 1, speed), 140 + i * 120));
-  const trick = speed => () => { if (hops[0] > 8) return; jump(0, speed); flip = 1; play('boing'); say(pick(['Wheee! Right over!', 'What a flip!', 'Upside down and back again!'])); friends(speed * .8); };
-  const shove = (k, words) => { const d = v < -.05 || v === 0 && a >= 0 && n % 2 ? -1 : 1, most = id === 'ship' ? 2.2 : 2; v = Math.max(-most, Math.min(most, v + d * k)); up = .8; play('go'); count(); if (Math.abs(v) > most * .8) say(words); };
-  const other = () => { way = -way; v = Math.max(v, 1.4); play('boing'); say('Now the other way round!'); }, toot = words => () => { play('toot'); up = 1.2; pets.forEach((p, i) => jump(i + 1, 90)); say(words); };
-  const ring = k => { const [col, f] = NOTES[k]; chime(f); notes.push({ x: -75 + k * 30, t: 0, col }); jump(0, 110); up = .5; friends(100); };
-  const look = (part, words) => () => { const o = crowOf(F.up.crow); o[part] = (o[part] + 1) % CROW[part]; F.up.crow = crowNo(o); save(); play('pop'); button(); say(words[o[part]]); };
-  const DO = {
-    slide: ['up', 'Climb up!', () => { if (going || step >= 4) return; step++; us[0] = step / 8; play('tip'); if (step < 4) return show(step); going = 1; us[0] = .51; up = 1.4; show(4); say('Wheee!'); }],
-    bouncy: ['up', 'Bounce!', () => { if (hops[0] > 8) return; jump(0, 210); up = .8; play('boing'); count(); friends(180); }], tramp: ['up', 'Bounce!', () => { if (hops[0] > 8) return; jump(0, 230); up = .8; play('boing'); count(); friends(200); }],
-    roundabout: ['bolt', 'Push!', () => push(1.6, 'Wheee! So fast!')], cups: ['bolt', 'Spin!', () => push(1.2, 'Round and round and round we go!')], wheel: ['bolt', 'Go round!', () => { v = Math.min(1.5, v + .7); play('go'); }],
-    coaster: ['play', 'Go!', () => { if (going) { up = 2; play('boing'); return say('Arms up!'); } going = 1; u = .07; play('go'); say('Here we go! Press again to put your arms up.'); button(); }],
-    ducks: ['heart', 'Feed them', () => { if (crumbs.length > 5) return say('The ducks are still munching.'); crumbs.push({ x: rnd(120) - 60, y: rnd(40) - 18 }); up = .8; play('plip'); count(); }],
-    windmill: ['bolt', 'Blow!', () => { v = Math.min(9, v + 2.2); up = .6; play('splash'); say(v > 5 ? 'Whoosh! Look at it spin!' : 'Blow again!'); }],
-    tree: ['up', 'Climb!', () => { if (step < 4) { step++; play('tip'); show(step); if (step === 4) { say('You are at the top. Give everyone a wave!'); button(); } return; } wave = 2.5; play('win'); say('Hello, farm!'); }],
-    swings: ['bolt', 'Push!', () => shove(.9, 'So high! Can you touch the clouds?')], ship: ['bolt', 'Swing!', () => shove(.75, 'Hold on tight! What big waves!')], train: ['play', 'Go faster!', () => { v = Math.min(3, v + .8); play('chug'); up = .8; say(v > 2.4 ? 'Full speed ahead!' : 'Chuff, chuff, chuff!'); }],
-    pool: ['drop', 'Jump in!', () => { if (hops[0] > 4) return; jump(0, 200); up = .9; play('boing'); count(); if (n % 3 === 0) friends(170); }],
-    rocket: ['bolt', 'Count down', () => { if (fly) return; if (left > 1) { show(left); say(String(left), { caption: `${left}!` }); play('tick'); left--; return; } show(1); say('1! Blast off!'); left = 0; fly = .01; play('blast'); button(); }],
-    crow: ['star', 'Change the hat', look('hat', ['A straw hat for a sunny day.', 'A wizard hat! Abracadabra.', 'A crown! Hello, your majesty.', 'A woolly hat for the snow.', 'A hat made of flowers.'])], stage: null
-  };
-  const MORE = {
-    slide: ['turn', SLIDES[0][0], () => { style = (style + 1) % 4; play('pop'); button(); say(`${SLIDES[style][0]}! Now climb up.`); }], bouncy: ['turn', 'Do a flip', trick(280)], tramp: ['turn', 'Do a flip', trick(310)], roundabout: ['turn', 'Other way', other], cups: ['turn', 'Other way', other],
-    wheel: ['scan', 'What can you see?', () => { play('scan'); up = 1; say(`I can see ${pick(SPY)}!`); }], coaster: ['note', 'Toot the horn', toot('Toot toot! Coming through!')], ducks: ['drop', 'Go for a swim', () => pondSwim(place, pet, () => G.live() && G.tune('garden'))],
-    windmill: ['star', 'Fly a kite', () => { kite = kite ? 0 : 1; v = Math.max(v, 3); play('go'); button(); say(kite ? 'Up it goes! Blow hard to lift it higher.' : 'Down it comes.'); }], tree: ['note', 'Ring the bell', () => { bell = 1.6; play('bell'); say('Ding dong! Snacks are ready!'); wave = Math.max(wave, 1); }],
-    swings: ['turn', 'Swap places', () => { order = [order[2], order[0], order[1]]; play('pop'); say('All change!'); }], ship: ['note', 'Shout ahoy!', toot('Ahoy there! I can see land!')], train: ['note', 'Toot toot!', toot('Toot toot! All aboard!')],
-    pool: ['up', 'Big fountain', () => { going = going ? 0 : 1; play('splash'); button(); say(going ? 'Whoosh! Everybody is getting wet!' : 'The fountain is little again.'); }],
-    rocket: ['star', 'Go to the Moon', () => { if (fly) { up = 2; play('boing'); return say('Wave to everyone back at the farm!'); } where = (where + 1) % 3; play('pop'); button(); say(`Let’s fly to ${SPACE[where][0]}.`); }],
-    crow: ['heart', 'Change the top', look('top', ['Stripes!', 'Spots!', 'A big sunflower.', 'A rainbow top.'])],
-    stage: ['note', 'Play a tune', () => { if (auto) return; const L = TUNES.fair.lead.slice(0, 24); let k = 0; say('Dance along!'); auto = 1; const go = () => { if (k >= L.length) { auto = null; return; } const m = L[k++]; if (m) { const i = [0, 1, 2, 3, 4, 5][[72, 74, 76, 79, 81, 84].reduce((b, x, j, all) => Math.abs(x - m) < Math.abs(all[b] - m) ? j : b, 0)]; ring(i); } G.soon(go, 215); }; go(); }]
-  };
-  function button() {
-    const face = { coaster: going && 'Arms up!', tree: step >= 4 && 'Wave!', rocket: fly && 'Flying!' }, other = { slide: SLIDES[style][0], windmill: kite ? 'Bring the kite down' : 'Fly a kite', pool: going ? 'Little fountain' : 'Big fountain', rocket: fly ? 'Wave' : `Go to ${SPACE[where][0]}` };
-    const first = DO[id] && sym('go', DO[id][0], face[id] || DO[id][1], DO[id][2]), [pic, words, f] = MORE[id], second = sym(first ? 'go also' : 'go', pic, other[id] || words, f), had = document.activeElement && document.activeElement.classList.contains('also');
-    const third = id === 'crow' && sym('go also', 'hand', 'Silly pose', () => { pose++; play('boing'); up = 1; if (pose % 2) { const o = crowOf(F.up.crow); o.face = (o.face + 1) % CROW.face; F.up.crow = crowNo(o); save(); } say('Can you do this pose too?'); });
-    const keys = id === 'stage' && put(el('div', 'keys'), ...NOTES.map(([col], i) => { const b = el('button', '', String(i + 1)); b.style.background = col; b.setAttribute('aria-label', `Chime bar ${i + 1}`); b.onpointerdown = e => { e.preventDefault(); ring(i); count(); }; b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); ring(i); count(); } }; return b; }));
-    G.foot_(keys, put(el('div', 'pair three'), first, second, third, sym('go also quiet-go', 'tick', 'All done', () => G.p.close()))); (had ? second : first || second).focus({ preventScroll: true });
-  }
-  button(); if (id !== 'stage') G.tune(id === 'ducks' || id === 'crow' ? 'garden' : 'fair');
-  const hello = id === 'stage' ? 'The music stage! Tap the coloured bars to play a tune, and your pets will dance.' : id === 'crow' ? 'Your scarecrow would like some new clothes. Press Change the hat.' : id === 'ducks' ? 'The duck pond! Feed the ducks, or go for a swim and look for treasure.' : `${name}! Press ${DO[id][1].replace('!', '')}.`; say(hello); G.nudge(() => say(caught ? hello : 'You can tap the stars, balloons and butterflies to catch them, too.'));
+  X.hello = words => { say(words); G.nudge(() => say(words)); };
+  function begin() { over = false; slips = 0; X.learn = null; X.card(null); rush = 0; up = 0; glow = null; places = []; layer.replaceChildren(); X.tell(null); play_ = GAMES[id](X); play_.start(); }
+  begin(); if (id !== 'stage') G.tune(['crow', 'tree', 'bouncy'].includes(id) ? 'garden' : 'fair');
 }
+
+const GAMES = {
+  /* ---- numbers hang over the track. Put your hands up to grab the ones that fit */
+  coaster(X) {
+    const T = task(X.kid, X.age <= 4 && rnd(2) ? 'literacy' : 'maths'), at_ = [.2, .335, .5, .765, .9], win = X.young ? .06 : .045; let u = .03, go = 0, hands = 0, lap = 0, list = [];
+    const hang = () => { const ok = shuffle([1, 1, 1, 0, 0]); list = at_.map((u, i) => { let x, n = 0; do x = ok[i] ? T.good() : T.bad(); while (list.some(q => q.tag === x.tag) && ++n < 5); return { ...x, ok: ok[i], u }; }); }, near = () => list.find(q => !q.gone && Math.abs(q.u - u % 1) < win);
+    hang(); return { start() { X.learn = T.subject; X.goal(5); X.card(T.text); X.foot(X.press('up', 'Grab it!', () => { hands = .45; X.cheer(.6); }, { when: near, rest: 750 })); X.hello(`${T.say} Press Grab when you are under one.`); X.soon(() => { go = 1; play('go'); }, 4200); },
+      draw(c, t, s, dt) {
+        if (go) { const slope = trackAt(u)[2]; u += dt * (slope < -.15 ? .085 : slope > .15 ? .17 : .125) * (X.young ? .8 : 1); } hands = Math.max(0, hands - dt); if (Math.floor(u) > lap && u % 1 > .01) { lap = Math.floor(u); if (lap < 4 && !X.full()) hang(); }
+        const n = near(), pos = q => { const [x, y] = trackAt(q.u); return [x, y - 74]; }; if (hands && n) { hands = 0; n.gone = 1; if (n.ok) X.win(...pos(n)); else { X.slip(); say(T.no(n)); } } if (go && (X.full() || u > 4)) { go = 0; X.soon(() => X.finish(), 900); }
+        X.ride(c, t, { u }); for (const q of list) if (!q.gone) { const [x, y] = pos(q); c.save(); c.translate(x, y + (X.still ? 0 : Math.sin(t * 3 + q.u * 9) * 2)); const k = (n === q ? 1.05 : .85); c.scale(k, k); drawItem(c, q, { on: n === q }); c.restore(); }
+      } };
+  },
+  /* ---- each friend has a number or a sum. Stop when the seat with the answer is in front */
+  roundabout(X) {
+    let a = .6, on = 0, halt = 0, last = 0; const v = X.young ? .7 : .95, win = X.young ? .44 : .36, Q = sums(X.age), seat = [null, ...shuffle(Q.map(q => q[1]))], off = i => { const q = ((a + i * 1.5708) % 6.2832 + 6.2832) % 6.2832; return Math.min(q, 6.2832 - q); }, taken = {}, front = () => [1, 2, 3].find(i => !taken[i] && off(i) < win);
+    const ghost = i => c => { ink(c, g => g.fill(off(i) < win ? '#ffd84d' : '#fff6e6', c => c.roundRect(-17, -32, 34, 28, 9))); label(c, seat[i], 0, -17, seat[i] > 99 ? 13 : 18); }, ask = () => { const q = Q[on][0]; X.card(X.age <= 5 ? `Stop at ${q}` : q); const words = `${byId[X.pals[on]].name} wants seat ${X.age <= 5 ? q : aloud(q)}. Press Stop when it is in front.`; say(words); G_(X, () => say(words)); };
+    return { start() { X.learn = 'maths'; X.goal(3); X.foot(X.press('hand', 'Stop!', () => { const i = front(); if (!i) { halt = .5; return play('nearly'); } if (seat[i] !== Q[on][1]) { halt = 1.2; X.slip(); return say(`That is seat ${seat[i]}. ${X.age <= 5 ? `We need ${Q[on][1]}.` : `Work out ${aloud(Q[on][0])} again.`}`); } taken[i] = X.pets[on]; on++; halt = 1.1; X.win(0, -30, `Yes! ${byId[X.pals[on - 1]].name} hopped on.`); if (on === 3) { last = 1; X.card(null); X.soon(() => X.finish('Everybody had a ride!'), 3000); } else X.soon(ask, 1900); }, { when: () => !last && !halt && front(), rest: 1000 })); ask(); },
+      draw(c, t, s, dt, real) { halt = Math.max(0, halt - real); a += (halt ? 0 : last ? 3.4 : v) * real; X.ride(c, t, { a, riders: [X.me(), ...[1, 2, 3].map(i => taken[i] || ghost(i))] }); for (let i = on; i < 3; i++) at(c, X.pets[i], i === on ? 38 : 68 + (i - on) * 12, 14 + (i === on ? 0 : 4), t + i, i === on ? 1 : .8); } };
+  },
+  /* ---- work out which cup the star is in, then follow that cup while they spin */
+  cups(X) {
+    let a = 0, from = 0, to = 0, T = 9, hid = 0, round = 0, phase = 'show', names = 0, Q = []; const R = 3, plain = X.age >= 7; const where = i => { const q = a + i * 2.094 + 1.571; return [Math.cos(q) * 64, -22 + Math.sin(q) * 19]; };
+    const turn = () => { phase = 'show'; Q = sums(X.age); hid = rnd(3); names = 1; X.spots([], () => 0); const q = Q[hid][0], words = X.age <= 5 ? `The star is in cup number ${q}.` : `The star is in the cup that says ${aloud(q)}.`; X.card(X.age <= 5 ? `Cup ${q}` : q); X.foot(el('p', 'say', 'Find the cup, then keep your eyes on it.')); say(`${words} Find it, and keep your eyes on it!`); X.soon(() => { names = 0; play('drop'); }, X.young ? 4200 : 5200); X.soon(() => { phase = 'spin'; from = a; to = a + (rnd(2) ? 1 : -1) * (2.5 + round * 1.3 + (X.young ? 0 : 1.6) + Math.random() * 2); T = 0; play('go'); }, X.young ? 4700 : 5700); };
+    const choose = () => { phase = 'pick'; say('Which cup is the star in?'); X.foot(el('p', 'say', 'Tap the cup with the star in.')); X.spots([0, 1, 2].map(i => [where(i)[0], where(i)[1] - 20, 27]), i => { if (phase !== 'pick') return false; phase = 'open'; names = 1; if (i === hid) X.win(where(i)[0], where(i)[1] - 60, fresh('right')); else { X.slip(); say(`It was in this one. ${X.age <= 5 ? '' : `${aloud(Q[hid][0])} is ${Q[hid][1]}.`}`); } round++; X.soon(() => round < R ? turn() : X.finish(), 2600); return true; }, i => `Cup ${i + 1}`); };
+    return { start() { X.learn = 'maths'; X.goal(R); G_(X, () => phase === 'pick' && say('Which cup is the star in?')); turn(); },
+      draw(c, t, s, dt) { if (phase === 'spin') { T += dt / (X.young ? 3 : 2.5); const e = T < .5 ? 2 * T * T : 1 - Math.pow(-2 * T + 2, 2) / 2; a = from + (to - from) * Math.min(1, e); if (T >= 1) choose(); } X.ride(c, t, { a, plain, riders: [] }); at(c, X.me(), -98, 14, t, .9); at(c, X.pets[0], 100, 12, t, .9); if (names) Q.forEach((q, i) => { const [x, y] = where(i); ink(c, g => g.fill('#fff6e6', c => c.roundRect(x - 17, y - 25, 34, 24, 8))); label(c, q[1], x, y - 12.5, 16); }); if (phase === 'open') { const [x, y] = where(hid); star(c, x, y - 54, 13); } } };
+  },
+  /* ---- go up, look down, and remember what you saw */
+  wheel(X) {
+    const all = ['carrot', 'tomato', 'pumpkin', 'sunflower', 'broccoli', 'strawberry', 'sweetcorn', 'beetroot', 'mushroom']; let a = 0, to = 0, round = 0, seen = [], see = 0; const words_ = level(X.kid, 'literacy') >= 6, n = X.age <= 4 ? 2 : X.age <= 6 ? 3 : X.age <= 8 ? 4 : 5, R = 3;
+    const climb = () => { to = Math.PI + round * 6.2832; X.foot(el('p', 'say', 'Up we go!')); play('go'); X.soon(top, 2700); };
+    const top = () => { seen = shuffle(all).slice(0, n); see = 1; X.cheer(1); X.foot(el('p', 'say', 'Look carefully!')); say('Look down at the farm. What can you see?', { caption: 'Look carefully!' }); X.soon(() => { see = 0; const right = pick(seen), others = shuffle(all.filter(x => !seen.includes(x))).slice(0, X.age <= 5 ? 2 : 3); say('Which one did you see?'); G_(X, () => say('Which one did you see?')); X.ask('Which one did you see?', shuffle(words_ ? [right, ...others].map(single) : [right, ...others]), words_ ? single(right) : right, words_ ? null : (c, x) => drawVeg(c, x), (first, bad) => { if (first == null) return say(`No ${words_ ? bad : many(bad)} this time. Have another think.`); play('right'); if (first) X.win(0, -190, 'Yes! What a good memory.'); else say('That’s the one.'); round++; X.soon(() => round < R ? climb() : X.finish(), 1700); }); }, 1900 + n * 700); };
+    return { start() { X.learn = words_ ? 'literacy' : null; X.goal(R); say('Look down from the top, and remember what you see.'); X.foot(el('p', 'say', 'Look down from the top, and remember what you see.')); X.soon(climb, 2200); },
+      draw(c, t, s, dt) { a = jumpTo(a, to, dt * 1.7); X.ride(c, t, { a }); if (see) seen.forEach((v, i) => { const x = (i - (n - 1) / 2) * (n > 4 ? 40 : 46), y = -58; c.save(); c.translate(x, y); ink(c, g => g.fill('#fff6e6', dot(0, 0, 20))); c.scale(.85, .85); drawVeg(c, v); c.restore(); }); } };
+  },
+  /* ---- stop the marker at the right place on the number line. Three goes */
+  slide(X) {
+    let L = numberLine(X.age), pos = 0, dir = 1, phase = 'aim', us = [.5, null, null], tries = 0, good = false, trick = 0; const speed = X.age <= 4 ? .3 : X.age <= 6 ? .24 : .3;
+    const aim = () => { phase = 'aim'; us = [.5, null, null]; if (tries) L = numberLine(X.age); pos = 0; dir = 1; const g = L.show(L.goal), words = `Stop the arrow at ${aloud(g)} for a super slide!`; X.card(`Stop at ${g}`); say(words); G_(X, () => say(words)); X.foot(X.press('bolt', 'Slide!', () => { if (phase !== 'aim') return; good = Math.abs(pos - L.at) <= L.near; phase = 'go'; us[0] = .51; tries++; trick = 1 + rnd(3); play('go'); if (good) { X.cheer(2); say(pick(['Super slide!', 'Whoosh! Just right!', 'You found it!'])); } else { X.slip(); say(`Wheee! ${g} is where the green dot is.`); } }, { rest: 1000 })); };
+    return { start() { X.learn = 'maths'; X.goal(3); aim(); },
+      draw(c, t, s, dt) {
+        if (phase === 'aim') { pos += dir * speed * dt; if (pos > 1) { pos = 1; dir = -1; } if (pos < 0) { pos = 0; dir = 1; } } else if (us[0] != null && phase === 'go') { us[0] += dt * (good ? .5 : .28); if (us[0] >= 1) { us[0] = 1; phase = 'end'; play('boing'); if (good) X.win(66, -40); X.soon(() => tries < 3 ? aim() : X.finish(got_(X, 3, 'super slide')), 1300); } }
+        const r = X.me(), me = good && phase === 'go' && !X.still ? (c, t) => { const q = trick === 1 ? us[0] * 19 : trick === 2 ? 1.25 : 0; c.translate(0, -20); c.rotate(q); c.translate(0, 20); r(c, t); } : r; X.ride(c, t, { riders: [me], us }); at(c, X.pets[0], -84, 4, t, .8); ruler(c, L, -84, -172, 168, pos, phase !== 'aim');
+      } };
+  },
+  /* ---- bounce up to the letters and spell a word. Older children look at it first, then it is covered */
+  bouncy(X) {
+    const at_ = level(X.kid, 'literacy'), see = at_ <= 5, R = at_ <= 7 ? 2 : 1, P3 = [-62, 0, 62]; let word = '', k = 0, opts = [], round = 0, used = [], x = 0, tx = 0, h = 0, v = 0, busy = true, hide = false, grab = null;
+    const show = () => X.card(hide ? [...word].map((l, i) => i < k ? l : '_').join(' ') : word), next = () => { opts = lettersFor(word, k); busy = false; X.spots(P3.map(x => [x, -150, 20]), i => { if (busy) return true; if (opts[i] !== word[k]) { X.slip(); say(see ? `We need ${word[k]}. Look at the word.` : k ? `Say it slowly: ${word}. What comes after ${word.slice(0, k)}?` : `Say it slowly: ${word}. What sound does it start with?`, { caption: see ? null : 'Say it slowly. Listen to the next sound.' }); return false; } busy = true; grab = i; tx = P3[i]; h = 0; v = 290; play('boing'); return true; }, i => `Letter ${opts[i]}`); };
+    const begin = () => { do word = wordFor(at_); while (used.includes(word)); used.push(word); k = 0; busy = true; hide = false; opts = []; X.goal(word.length); show(); X.spots([], () => 0); const line = see ? `Spell ${word}. Tap the letters in order.` : `Look at the word: ${word}. I am going to cover it up!`; say(line, { caption: see ? `Spell ${word}. Tap the letters in order.` : 'Look carefully. I am going to cover it up!' }); G_(X, () => say(`Spell ${word}.`, { caption: 'Tap the next letter.' })); X.soon(() => { hide = !see; show(); next(); }, see ? 2200 : 3800); };
+    return { start() { X.learn = 'literacy'; X.foot(sym('go also', 'sound', 'Hear the word', () => word && say(word, { caption: 'Tap the next letter.' }))); begin(); },
+      draw(c, t, s, dt, real) { x = jumpTo(x, tx, real * 7); if (v || h > 0) { h += v * real; v -= 520 * real; if (grab != null && v < 40) { const i = grab; grab = null; k++; opts = []; X.win(P3[i], -150); say(word[k - 1]); show(); if (k === word.length) { round++; X.soon(() => { say(`${word}! You spelt it.`); play('level'); }, 500); X.soon(() => round < R ? begin() : X.finish(`You spelt ${word}!`), 2400); } else X.soon(next, 650); } if (h <= 0) { h = 0; v = 0; } } else tx = 0;
+        const r = X.me(); X.ride(c, t, { riders: [(c, t) => { c.translate(x, 0); r(c, t); }, X.pets[0], X.pets[1]], hops: [Math.max(0, h), Math.abs(Math.sin(t * 2.4)) * 10, Math.abs(Math.sin(t * 2.4 + 1)) * 10], squash: h < 5 && !X.still ? .3 : 0 }); opts.forEach((l, i) => { c.save(); c.translate(P3[i], -150 + (X.still ? 0 : Math.sin(t * 2 + i) * 2.5)); ink(c, g => g.fill(['#ffd84d', '#ff9ec4', '#9fd8f5'][i], dot(0, 0, 19))); label(c, l, 0, 0, 24); c.restore(); }); } };
+  },
+  /* ---- count the bounces, and flip on the right one */
+  tramp(X) {
+    let h = 0, v = 0, n = 0, ask = 3, flip = 0, round = 0, missed = 0, did = false; const R = 3, g = X.young ? 130 : 170, top = 62, next = () => { const k = X.young ? 2 + rnd(3) : 3 + rnd(4), b = 1 + rnd(k - 1); ask = k; n = 0; did = false; words = X.age >= 6 ? `bounce ${k - b} + ${b}` : `bounce ${k}`; line.textContent = `Flip on ${words}`; say(`Do a flip on bounce number ${X.age >= 6 ? `${k - b} add ${b}` : k}. Count them!`); }; let words = '', line = el('h2', 'askline', '');
+    const fly = () => { v = Math.sqrt(2 * g * top); h = .01; n++; play('boing'); if (X.young) X.tell(n); };
+    return { start() { X.learn = 'maths'; X.goal(R); X.foot(line, X.press('turn', 'Flip!', () => { if (did || h < 3) return play('nearly'); did = true; flip = 1; if (n === ask) X.win(0, -110, 'Right on time!'); else { X.slip(); say(`That was bounce ${n}. We wanted ${ask}.`); } round++; X.soon(() => round < R ? next() : X.finish(got_(X, R, 'flip')), 2000); }, { rest: 1100 })); next(); G_(X, () => say(`Flip on ${words}. Count them!`)); X.soon(fly, 1900); },
+      draw(c, t, s, dt) { flip = Math.max(0, flip - dt * 1.2); if (n || v) { h += v * dt; v -= g * dt; if (h <= 0 && dt) { if (!did && n > ask) { did = true; say(`Whoops, that was ${ask}! Let’s count again.`); if (++missed > 1) { missed = 0; round++; } X.soon(() => round < R ? next() : X.finish(got_(X, R, 'flip')), 1600); } fly(); } } const r = X.me(), me = flip && !X.still ? (c, t) => { c.translate(0, -26); c.rotate((1 - flip) * 6.283); c.translate(0, 26); r(c, t); } : r; X.ride(c, t, { riders: [me, X.pets[0], X.pets[1]], hops: [Math.max(0, h), 0, 0], squash: h < 5 && !X.still ? .6 : 0 }); } };
+  },
+  /* ---- every time the swing comes back there is a new card. Push only if it fits. Five good pushes reach the bell */
+  swings(X) {
+    const T = task(X.kid, pick(['literacy', 'maths'])), w = 6.2832 / (X.young ? 4.2 : X.age <= 8 ? 3.8 : 3.4); let q = 0, amp = .2, good_ = 0, n = 0, bell = 0, item = null, ok = false, done = false, last = -1, dry = 0, go = 0; const N = 16;
+    const deal = () => { if (item && ok && !done) X.slip(); n++; ok = dry > 0 || Math.random() < .5; dry = ok ? 0 : 1; let x, k = 0; do x = ok ? T.good() : T.bad(); while (item && x.tag && x.tag === item.tag && ++k < 5); item = x; done = false; };
+    return { start() { X.learn = T.subject; X.goal(5); X.card(T.text); X.foot(X.press('hand', 'Push!', () => { if (!item || done) return; done = true; if (!ok) { X.slip(); return say(T.no(item)); } good_++; play('go'); X.win(-60, -120); if (X.full()) { bell = 2.4; X.soon(() => play('bell'), 900); X.soon(() => X.finish('Ding! You reached the bell!'), 2300); } }, { rest: 900 })); X.hello(`${T.say} Push only when the card fits.`); X.soon(() => { go = 1; }, 3600); },
+      draw(c, t, s, dt, real) { q += real; bell = Math.max(0, bell - real); amp = jumpTo(amp, .2 + good_ * .13, real * 1.4); const k = Math.floor(q * w / 6.2832 + .5); if (go && k !== last && !X.full()) { last = k; if (n >= N) { go = 0; X.finish(); } else if (!X.over()) deal(); } X.ride(c, t, { a: -amp * Math.cos(q * w) }); at(c, X.pets[2], -96, 6, t, .9); if (item && !X.full()) { c.save(); c.translate(0, -164); c.scale(1.15, 1.15); if (done) c.globalAlpha = .35; drawItem(c, item); c.restore(); } ink(c, g => g.at(88, -84, bell && !X.still ? Math.sin(t * 18) * .4 : 0, () => { g.line([[0, -14], [0, -4]], 4, '#8a5a33'); g.fill('#ffc93c', c => { c.moveTo(-12, 18); c.quadraticCurveTo(-10, -5, 0, -5); c.quadraticCurveTo(10, -5, 12, 18); c.closePath(); }); g.fill('#a5762d', dot(0, 20, 4)); })); } };
+  },
+  /* ---- left or right? Older children choose the side with the bigger answer */
+  ship(X) {
+    const big = X.age >= 6, N = big ? 7 : 8, wait = X.young ? 2.8 : X.age <= 8 ? 9 : 11; let side = 0, T = 0, n = 0, open = false, two = [];
+    const pop = () => { if (n >= N || X.full()) return X.soon(() => X.finish(), 500); n++; if (big) { two = sums(X.age, 2); side = two[1][1] > two[0][1] ? 1 : -1; } else side = rnd(2) ? 1 : -1; T = 0; open = true; play('plip'); }, choose = d => { if (!open) return play('nearly'); open = false; if (d === side) X.win(side * 116, -80); else { X.slip(); say(big ? `${aloud(two[0][0])} is ${two[0][1]}, and ${aloud(two[1][0])} is ${two[1][1]}.` : side < 0 ? 'It was on the left.' : 'It was on the right.'); } X.soon(pop, d === side ? 1000 : big ? 3000 : 1500); };
+    return { start() { X.learn = big ? 'maths' : null; X.goal(6); X.card(big ? 'Which is bigger?' : 'Left or right?'); X.foot(put(el('div', 'pair'), X.press('back', 'Left', () => choose(-1), { rest: 600 }), X.press('play', 'Right', () => choose(1), { rest: 600 }))); X.hello(big ? 'Ahoy! Two treasures. Choose the side with the bigger answer, left or right.' : 'Ahoy! Treasure is jumping out of the sea. Is it on the left or the right?'); X.soon(pop, 3000); },
+      draw(c, t, s, dt) { if (open && (T += dt) > wait) { open = false; X.soon(pop, 500); } X.ride(c, t, { a: X.still ? 0 : Math.sin(t * 1.25) * (big ? .2 : .34) }); for (const d of [-1, 1]) for (let i = 0; i < 2; i++) { c.strokeStyle = '#4db9df'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); for (let x = 0; x <= 60; x += 6) { const px = d * 122 - 30 + x, py = -6 + i * 9 + Math.sin(x * .22 + t * 3 + i) * 3; x ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); } if (!open) return; const k = Math.min(1, T * 3); for (const d of big ? [-1, 1] : [side]) { const y = big ? -30 - k * 62 : -18 - Math.sin(Math.min(1, T / wait) * 3.14) * 72 * k, r = big ? 30 : 17; ink(c, g => { g.fill('#ffc93c', dot(d * 118, y, r)); g.top(c => { c.strokeStyle = '#b57f0b'; c.lineWidth = 3; c.beginPath(); c.arc(d * 118, y, r - 5, 0, 7); c.stroke(); }); }); if (big) { const q = two[d < 0 ? 0 : 1][0]; label(c, q, d * 118, y, q.length > 7 ? 9 : q.length > 5 ? 11 : 15); } } } };
+  },
+  /* ---- what comes next in the line of wagons? */
+  train(X) {
+    let a = .9, v = .3, row = [], round = 0, hide = true; const R = 3, KIND = X.age <= 4 ? ['ab'] : X.age <= 6 ? ['ab', 'aab', 'abb'] : ['abc', 'aabb', 'abac', 'abbc'], food = ['carrot', 'tomato', 'pumpkin', 'broccoli', 'sweetcorn', 'beetroot'];
+    const turn = () => { const p = pick(KIND), f = shuffle(food), full = Array.from({ length: p.length > 2 ? p.length + 2 + rnd(2) : 5 }, (_, i) => f['abc'.indexOf(p[i % p.length])]), right = full[full.length - 1]; row = full; hide = true; const used = [...new Set(full)], others = [...used, ...f.slice(3)].filter((x, i, l) => x !== right && l.indexOf(x) === i).slice(0, 2), words = `${full.slice(0, -1).map(x => single(x)).join(', ')}. What comes next?`; say(words, { caption: 'What comes next?' }); G_(X, () => say(words, { caption: 'What comes next?' }));
+      X.ask('What goes in the last wagon?', shuffle([right, ...others]), right, (c, x) => drawVeg(c, x), (first, bad) => { if (first == null) return say(`Not the ${single(bad)}. Say the pattern out loud: ${full.slice(0, -1).map(single).join(', ')}.`); hide = false; play('toot'); v = 2.4; if (first) X.win(0, -120, 'Toot toot! That fits the pattern.'); else say('Toot toot! That’s it.'); round++; X.soon(() => { v = .3; round < R ? turn() : X.finish('The train is loaded!'); }, 2400); }); };
+    return { start() { X.learn = 'maths'; X.goal(R); turn(); }, draw(c, t, s, dt, real) { a += v * real; X.ride(c, t, { a }); const k = Math.min(1, 7 / row.length) * .98; c.save(); c.translate(0, -128); c.scale(k, k); row.forEach((f, i) => { const x = (i - (row.length - 1) / 2) * 42, last = i === row.length - 1; ink(c, g => { if (i) g.line([[x - 24, 10], [x - 16, 10]], 4, '#55486b'); g.fill(last && hide ? '#ffc93c' : '#4fb4f0', c => c.roundRect(x - 18, -2, 36, 18, 4)); for (const d of [-9, 9]) g.fill('#55486b', dot(x + d, 18, 5)); }); if (last && hide) { c.fillStyle = '#33204d'; c.font = '400 26px "Titan One", sans-serif'; c.textAlign = 'center'; c.fillText('?', x, -6); } else { c.save(); c.translate(x, -14); c.scale(.72, .72); drawVeg(c, f); c.restore(); } }); c.restore(); } };
+  },
+  /* ---- tap the numbers in order */
+  pool(X) {
+    const step = X.age <= 5 ? 1 : X.age === 6 ? 2 : X.age === 7 ? pick([5, 10]) : pick([3, 4, 6, 7]), first = X.age <= 4 ? 1 : X.age === 5 ? 1 + rnd(5) : step, list = Array.from({ length: 5 }, (_, i) => first + i * step), P5 = [[-66, -34], [-30, -14], [26, -12], [68, -32], [34, -50]], order = shuffle(list); let at_ = 0, wet = 0, hop = 0; const gone = {};
+    return { start() { X.learn = 'maths'; X.goal(5); const words = step === 1 ? `Pop the balls in order. Start with ${first}.` : `Count in ${step}s. Start with ${first}.`; X.foot(el('h2', 'askline', step === 1 ? `In order, from ${first}` : `Count in ${step}s`)); X.hello(words); G_(X, () => say(at_ ? `You are on ${list[at_ - 1]}. What comes next?` : words)); X.spots(P5.map(([x, y]) => [x, y, 19]), i => { if (gone[i]) return true; if (order[i] !== list[at_]) { X.slip(); say(at_ ? `After ${list[at_ - 1]} comes…?` : `Find number ${first} first.`); return false; } gone[i] = 1; at_++; wet = 1; hop = 1; play('splash'); X.win(...P5[i]); if (X.full()) X.soon(() => X.finish('Splish, splash, splosh! All in order.'), 1100); return true; }, i => `Ball ${order[i]}`); },
+      draw(c, t, s, dt, real) { wet = Math.max(0, wet - real * 1.4); hop = Math.max(0, hop - real * 1.6); X.ride(c, t, { riders: [], wet, jet: .35 + X.got() * .15 }); at(c, X.me(), -94, 10 - Math.sin(hop * 3.14) * 16, t, .95); at(c, X.pets[0], 98, 8 - Math.sin(hop * 3.14) * 10, t, .9); P5.forEach(([x, y], i) => { if (gone[i]) return; const Y = y + (X.still ? 0 : Math.sin(t * 2 + i * 2) * 2); ink(c, g => { g.fill(RAIN[i], dot(x, Y, 17)); g.fill('#fff', dot(x, Y, 11.5)); }); c.fillStyle = '#33204d'; c.font = `400 ${order[i] > 9 ? 12 : 16}px "Titan One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(order[i], x, Y + .5); }); } };
+  },
+  /* ---- listen, then play it back */
+  stage(X) {
+    const R = 3, n0 = X.young ? 2 : 3, bars = X.age <= 4 ? 3 : X.age <= 6 ? 4 : 5; let round = 0, seq = [], at_ = 0, mine = false, tries = 0, notes = [], hop = 0, keys = []; const ring = k => { const [col, f] = NOTES[k]; chime(f); notes.push({ x: (k - (bars - 1) / 2) * 34, t: 0, col }); hop = 1; keys[k].classList.remove('lit'); void keys[k].offsetWidth; keys[k].classList.add('lit'); };
+    const show = () => { mine = false; line.textContent = 'Listen…'; keys.forEach(k => { k.disabled = true; }); seq.forEach((k, i) => X.soon(() => ring(k), 700 + i * 620)); X.soon(() => { mine = true; at_ = 0; line.textContent = 'Your turn!'; keys.forEach(k => { k.disabled = false; }); }, 800 + seq.length * 620); }, turn = () => { tries = 0; seq = Array.from({ length: n0 + round }, () => rnd(bars)); show(); }, line = el('h2', 'askline', 'Listen…');
+    const tap = k => { if (!mine) return; ring(k); if (k !== seq[at_]) { mine = false; line.textContent = 'Nearly…'; tries++; X.soon(() => { play('nearly'); if (tries > 2) { round++; say('That was a tricky one. Here is another.'); return X.soon(() => round < R ? turn() : X.finish(), 1700); } say('Nearly! Listen again.'); X.soon(show, 1100); }, 500); return; } if (++at_ === seq.length) { mine = false; line.textContent = 'That’s the tune!'; round++; X.soon(() => X.win(0, -100, fresh('right')), 450); X.soon(() => round < R ? turn() : X.finish('What a concert!'), 2000); } };
+    return { start() { X.goal(R); keys = NOTES.slice(0, bars).map(([col], i) => { const b = el('button', '', String(i + 1)); b.style.background = col; b.setAttribute('aria-label', `Chime bar ${i + 1}`); b.onclick = () => tap(i); return b; }); X.foot(line, put(el('div', 'keys'), ...keys)); say('Listen to the tune, then play it back to me.'); G_(X, () => mine && say('Your turn! Play the tune back.')); X.soon(turn, 2300); },
+      draw(c, t, s, dt, real) { notes = notes.filter(x => (x.t += real) < 1.6); hop = Math.max(0, hop - real * 2.4); const j = Math.sin(hop * 3.14) * 12; X.ride(c, t, { hops: [j, j * .8, j * .6], notes }); } };
+  },
+  /* ---- count down in the right order, then fly */
+  rocket(X) {
+    const step = X.age <= 5 ? 1 : X.age === 6 ? 2 : X.age === 7 ? pick([5, 10]) : pick([3, 4, 25]), list = [5, 4, 3, 2, 1].map(n => n * step), all = shuffle(list), where = rnd(3); let n = 0, fly = 0;
+    return { start() { X.learn = 'maths'; X.goal(5); const words = `Count down${step > 1 ? ` in ${step}s` : ''} to blast off. Start with the biggest number.`; X.hello(words); let until = 0; const row = el('div', 'stones nums'); all.forEach(k => { const b = el('button', 'stone', String(k), () => { const now = performance.now(); if (b.disabled) return; if (now < until) { until = now + 700; return; } if (k !== list[n]) { until = now + 700; X.slip(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return say(n ? `We are on ${list[n - 1]}. What comes before it?` : 'Which is the biggest?'); } b.disabled = true; b.classList.add('yes'); n++; X.win(0, -60); say(String(k), { caption: `${k}!` }); play('tick'); if (n === 5) X.soon(() => { say('Blast off!'); play('blast'); fly = .01; X.foot(el('p', 'say', 'Hold on tight!')); }, 900); }); row.append(b); }); X.foot(el('h2', 'askline', `Count down${step > 1 ? ` in ${step}s` : ''}`), row); },
+      draw(c, t, s, dt) {
+        const { geo, still } = X; if (fly) { const was = fly; fly += dt; if (was < 2.2 && fly >= 2.2) { X.cheer(3); say(`Look, it’s ${SPACE[where][0]}!`); } if (fly > 7.6) { fly = 7.6; if (!X.over()) X.finish('A perfect landing!', SPACE[where][1]); } }
+        const going = fly && fly < 7.6, rise = !going ? 0 : fly < 2 ? fly * fly * 90 : fly < 5.8 ? 0 : 200 * Math.max(0, 1 - (fly - 5.8) / 1.7), space = going && fly > 1.6 && fly < 5.9, dark = going && fly > 1.1 && fly < 6.2 ? Math.min(1, (fly - 1.1) * 2, (6.2 - fly) * 2) : 0;
+        if (dark) { c.save(); c.globalAlpha = dark; c.fillStyle = '#16103a'; c.fillRect(-geo.w, -geo.h * 2, geo.w * 2, geo.h * 3); for (let i = 0; i < 40; i++) { const y = -((i * 47.3 - (still ? 0 : t * 26)) % 260 + 260) % 260; blob(c, '#fff', (i * 71.7 % 340) - 170, y, 1 + i % 3 * .6); }
+          const k = Math.min(1, Math.max(0, (fly - 1.8) / 1.2)), x = 50, y = -138 + (1 - k) * -90; if (where === 0) ink(c, g => { g.fill('#e9e4d4', dot(x, y, 32)); for (const [a, b, r] of [[-10, -8, 8], [12, 4, 6], [-4, 14, 5]]) g.top(c => blob(c, '#c9c2b0', x + a, y + b, r)); }); if (where === 1) ink(c, g => { g.fill('#e2703f', dot(x, y, 32)); g.top(c => { blob(c, '#c4552a', x - 8, y + 6, 17, 6, .3); blob(c, '#fff0e0', x, y - 28, 11, 4); }); }); if (where === 2) ink(c, g => { g.fill('#f2cf8a', dot(x, y, 24)); g.top(c => { c.strokeStyle = '#c99a5f'; c.lineWidth = 9; c.beginPath(); c.ellipse(x, y, 42, 11, -.3, -.5, 3.65); c.stroke(); c.strokeStyle = '#ffe9bd'; c.lineWidth = 3; c.stroke(); }); }); c.restore(); }
+        c.save(); if (space) { c.translate(-22 + (still ? 0 : Math.sin(t * 1.5) * 5), -14 + (still ? 0 : Math.sin(t * 2.1) * 4)); c.rotate(.16); c.scale(.8, .8); } else c.translate(0, -rise); X.ride(c, t, { fly: !!going, pad: !going }); c.restore();
+      } };
+  },
+  /* ---- dress it to match the picture, or read what it wants to wear */
+  crow(X) {
+    const { F } = X, reads = level(X.kid, 'literacy') >= 6, start = crowOf(F.up.crow), parts = X.age <= 4 ? ['hat', 'top'] : ['hat', 'top', 'face'], want = { ...start }; do for (const p of parts) want[p] = rnd(CROW[p]); while (parts.some(p => want[p] === start[p])); let pose = 0;
+    const now = () => crowOf(F.up.crow), SAY = { hat: ['a straw hat', 'a wizard hat', 'a golden crown', 'a woolly hat', 'a hat of flowers'], top: ['a stripy top', 'a spotty top', 'a sunflower top', 'a rainbow top'], face: ['a smiling face', 'a wobbly mouth', 'a tongue sticking out', 'sleepy eyes'] }, list = parts.map(p => SAY[p][want[p]]), words = `The scarecrow wants ${list.slice(0, -1).join(', ')} and ${list.at(-1)}.`;
+    const turn = part => () => { const o = now(); o[part] = (o[part] + 1) % CROW[part]; F.up.crow = crowNo(o); save(); play('tip'); };
+    return { start() { X.learn = reads ? 'literacy' : null; X.goal(parts.length); reads ? X.card(`${words}`) : X.card('', canvas('shape tall', (c, w, h) => { const k = Math.min(w / 110, h / 150); c.translate(w / 2, h * .98); c.scale(k, k); drawRide(c, 'crow', X.place, { t: 0, which: crowNo(want), riders: [] }); }, true));
+      const check = () => { const o = now(), bad = parts.filter(p => o[p] !== want[p]); if (bad.length) { X.slip(); return say(reads ? `Read it again. It wants ${SAY[bad[0]][want[bad[0]]]}.` : `Look at the ${bad[0]} again. It should be ${SAY[bad[0]][want[bad[0]]]}.`, { caption: reads ? 'Not quite. Read it again carefully.' : undefined }); } pose = 3; for (const p of parts) X.win(0, -90); X.card(null); X.soon(() => X.finish('Exactly right!', 'Your scarecrow looks fantastic.'), 900); };
+      X.foot(put(el('div', 'pair three'), ...parts.map(p => X.press({ hat: 'star', top: 'heart', face: 'paw' }[p], { hat: 'Hat', top: 'Top', face: 'Face' }[p], turn(p), { rest: 260, cls: 'go also' })), X.press('tick', 'Ready!', check, { rest: 900 }))); X.hello(reads ? 'Read the card, and dress the scarecrow to match.' : `Make it match the picture. ${words}`); },
+      draw(c, t) { X.ride(c, t, { which: F.up.crow, pose }); } };
+  },
+  /* ---- hold to blow the arrow along the number line, and let go at the right place. Three goes */
+  windmill(X) {
+    let L = numberLine(X.age), f = 0, hold = false, a = 0, v = 0, tries = 0, wait = 0; const next = () => { if (tries) L = numberLine(X.age); f = 0; wait = 0; const g = L.show(L.goal), words = `Hold the button to blow. Let go at ${aloud(g)}!`; X.card(`Blow to ${g}`); say(words); G_(X, () => say(words)); };
+    return { start() { X.learn = 'maths'; X.goal(3); const b = sym('go hold', 'bolt', 'Hold to blow', null), on = e => { if (wait || X.over()) return; hold = true; b.classList.add('down'); play('scrub'); e && e.preventDefault(); }, off = () => { if (!hold) return; hold = false; b.classList.remove('down'); if (f < .06) { f = 0; return say('Keep holding it down for longer.'); } wait = 1; tries++; const ok = Math.abs(f - L.at) <= L.near; v = f * (ok ? 9 : 4); if (ok) { X.win(0, -120, 'Whoosh! Just right.'); play('splash'); } else { X.slip(); say(`${f < L.at ? 'Not quite far enough' : 'A bit too far'}. ${aloud(L.show(L.goal))} is where the green dot is.`); } X.soon(() => tries < 3 ? next() : X.finish(got_(X, 3, 'perfect puff')), 2600); };
+      b.onpointerdown = e => { try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine without */ } on(e); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = b.onblur = off; b.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) on(e); }; b.onkeyup = e => { if (e.key === ' ' || e.key === 'Enter') off(); }; b.oncontextmenu = e => e.preventDefault(); X.foot(b); next(); },
+      draw(c, t, s, dt, real) { if (hold) f = Math.min(1, f + dt / (X.age <= 6 ? 4.2 : 3.4)); a += v * real; v *= Math.pow(.55, real); c.save(); c.scale(1.18, 1.18); windmill(c, a / .9 + (X.still ? 0 : t * .15)); c.restore(); if (v > 2.5 && !X.still) for (let i = 0; i < 12; i++) { const k = (t * .6 + i * .17) % 1; blob(c, ['#ff9ec4', '#ffd84d', '#ffffff'][i % 3], -90 + k * 180, -130 + (i % 5) * 24 + Math.sin(k * 9 + i) * 12, 4, 3, k * 6); } at(c, X.me(), -66, 2, t); at(c, X.pets[0], 62, 2, t); ruler(c, L, -92, -166, 184, f, wait); } };
+  },
+  /* ---- hide and seek. Each pet that peeps out is holding a card. Tap it only if the card fits */
+  tree(X) {
+    const T = task(X.kid, pick(['literacy', 'maths'])), P6 = [[-74, -14], [74, -14], [-58, -84], [58, -84], [-36, -138], [36, -138]], stay = X.young ? 3.2 : X.age <= 8 ? 3.4 : 3, N = 14; let who = -1, S = 0, n = 0, out = false, found = 0, pal = 0, item = null, ok = false, dry = 0;
+    const pop = () => { if (X.full() || n >= N) return X.soon(() => X.finish(), 500); n++; let k; do k = rnd(6); while (k === who); who = k; pal = rnd(3); ok = dry > 0 || Math.random() < .55; dry = ok ? 0 : 1; item = ok ? T.good() : T.bad(); S = 0; out = true; found = 0; play('plip'); };
+    return { start() { X.learn = T.subject; X.goal(5); X.card(T.text); X.foot(el('p', 'say', `${T.say.split('. ')[0].replace(/\.$/, '')}.`)); X.hello(`Hide and seek! ${T.say} Tap a pet only if its card fits.`); X.spots(P6.map(([x, y]) => [x, y, 24]), i => { if (!out || i !== who) return false; out = false; if (!ok) { X.slip(); say(T.no(item)); X.soon(pop, 2200); return false; } found = .9; X.win(P6[i][0], P6[i][1] - 10); X.soon(pop, 1000); return true; }, i => ['Left bush', 'Right bush', 'Left leaves', 'Right leaves', 'Top left leaves', 'Top right leaves'][i]); X.soon(pop, 4200); },
+      draw(c, t, s, dt, real) { found = Math.max(0, found - real); if (out && (S += dt) > stay) { out = false; X.soon(pop, 500); } c.save(); c.scale(1.12, 1.12); treehouse(c); c.restore(); at(c, X.me(), 6, -66, t, .78); const show = out ? Math.min(1, S * 5, (stay - S) * 5) : found ? 1 : 0; P6.forEach(([x, y], i) => { if (i === who && show > 0) at(c, X.pets[pal], x, y + 14 - show * 20 - (found ? Math.sin(found * 7) * 5 : 0), t, .82); ink(c, g => { for (const [a, b, r] of [[-15, 16, 13], [15, 16, 13], [0, 11, 14]]) g.fill(i < 2 ? '#58ab48' : '#3f9650', dot(x + a, y + b, r)); }); if (i === who && show > .6 && item) { c.save(); c.translate(x, y + 15); c.scale(.82, .82); drawItem(c, item, { on: !!found }); c.restore(); } }); } };
+  },
+};
+const G_ = (X, f) => X.G.nudge(() => X.over() || f()), got_ = (X, n, what) => `${X.got()} ${what}${X.got() === 1 ? '' : 's'} out of ${n}!`;

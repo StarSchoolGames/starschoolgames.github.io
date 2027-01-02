@@ -86,7 +86,7 @@ export function bigDigger(place, field, pet, done) {
   let extra = [];
   function deep(first) {
     extra = learned(G, 'maths', first); over = true; jobDone(G.kid, place, 'dig'); phase = 'deep'; const words = 'The ground is hard underneath. Let’s power up the digger and dig deep!';
-    const go = () => doExercise({ quick: 1, make() {}, id: 'dig', move: 'squats', place, name: 'Big Digger', problem: 'Down to scoop, up to lift!', how: 'Your squats power the digger’s arm.', won: 'What a deep hole!', pic: (c, d, t, cycle) => { const a = (1 - Math.cos(cycle * 6.283)) / 2; c.translate(-10, 0); c.scale(.84, .84); ink(c, g => g.fill('#7a4a2c', dot(50, 4, 34, 6 + d * 8))); blob(c, '#3a2118', 50, 6, 28, 3 + d * 8); ink(c, g => g.fill('#8a5636', dot(-58, 0, 8 + d * 26, 6 + d * 24))); drawDigger(c, G.L, { kid: G.kid, arm: a * .9, mud: a < .5 && cycle > .5 ? 1 : 0 }); } }, treasure);
+    const go = () => doExercise({ quick: 1, make() {}, id: 'dig', move: 'turn', place, name: 'Big Digger', problem: 'The digger needs your muscle power!', how: 'Your squats power the digger’s arm.', won: 'What a deep hole!', pic: (c, d, t, cycle) => { const a = (1 - Math.cos(cycle * 6.283)) / 2; c.translate(-10, 0); c.scale(.84, .84); ink(c, g => g.fill('#7a4a2c', dot(50, 4, 34, 6 + d * 8))); blob(c, '#3a2118', 50, 6, 28, 3 + d * 8); ink(c, g => g.fill('#8a5636', dot(-58, 0, 8 + d * 26, 6 + d * 24))); drawDigger(c, G.L, { kid: G.kid, arm: a * .9, mud: a < .5 && cycle > .5 ? 1 : 0 }); } }, treasure);
     G.foot_(sym('go', 'bolt', 'Dig deep', go)); say(words); G.nudge(() => say(words));
   }
   function treasure() {

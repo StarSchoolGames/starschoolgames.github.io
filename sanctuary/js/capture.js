@@ -4,12 +4,12 @@ import { el, put, sym, round, panel, stage, calm, icon } from './ui.js';
 import { backdrop, shadow } from './art.js';
 import { byId, creature } from './creatures.js';
 import { guide, winnings, cheer } from './guide.js';
-import { nextQuestion, marked, SUBJECTS, levelIn } from './questions.js';
+import { askOne } from './ask.js';
 import { FOODS, drawFood } from './food.js';
 import { foodPic } from './forage.js';
 import { say, hush, fresh } from './voice.js';
 import { play } from './sound.js';
-import { store, save, reward, addEnergy, PARTY } from './store.js';
+import { store, save, reward, PARTY } from './store.js';
 
 /* A pet has to be fed first. If there is no food yet, Dr. Donj says what it likes and offers to lead the way. */
 export function meet(w, { made, goHome, find }) {
@@ -43,22 +43,7 @@ export function meet(w, { made, goHome, find }) {
   }
   side.querySelector('.go').focus({ preventScroll: true });
 
-  function ask() {
-    const q = nextQuestion(kid); let first = true;
-    const list = el('div', 'answers' + (q.choices.every(x => x.length < 9) ? ' short' : '')), hint = el('p', 'hint'); hint.hidden = true;
-    const read = () => say(`${q.q.replace(/_+/g, 'something')} ${q.choices.join('. ')}`, { caption: null });
-    q.choices.forEach(a => { const b = el('button', 'stone', a, () => {
-      if (b.classList.contains('gone')) return;
-      if (a === q.a) {
-        list.querySelectorAll('button').forEach(x => x.disabled = true); b.classList.add('yes'); b.prepend(icon('tick')); hearts++; draw(); hop = clock; play('right'); addEnergy(1); const up = marked(kid, q, first); if (up) { play('level'); hint.hidden = false; hint.classList.add('up'); hint.textContent = `${SUBJECTS[q.subject] || 'Your questions'}: level ${levelIn(kid, q.subject)}!`; say(`You have moved up to level ${levelIn(kid, q.subject)}! The questions will stretch you a bit more now.`); } else say(fresh('right')); save();
-        setTimeout(() => p.isConnected && (hearts >= need ? friend() : next()), up ? 3400 : 1300);
-      } else { first = false; b.classList.add('gone'); b.disabled = true; play('nearly'); const t = q.hint || 'Read what is left, then try again.'; hint.textContent = t; hint.hidden = false; const l = fresh('retry'); say(l + ' ' + t, { caption: l }); (list.querySelector('button:not(:disabled)')).focus({ preventScroll: true }); }
-    }); list.append(b); });
-    const pics = q.pic && el('div', 'qpic' + ([...q.pic].length > 6 ? ' many' : ''), q.pic);
-    show(pics, put(el('div', 'ask'), el('h2', '', q.q), round('sound', 'Read it to me', read)), list, hint);
-    talk.querySelector('.words').textContent = hearts ? 'One more to go. Take your time.' : 'Take your time.'; if (hearts && need - hearts > 1) talk.querySelector('.words').textContent = 'Keep going, they like you.'; read(); side.scrollTop = 0; list.firstChild.focus({ preventScroll: true });
-  }
-  const next = ask;
+  function ask() { askOne({ p, side, talk, lead: !hearts ? 'Take your time.' : need - hearts > 1 ? 'Keep going, they like you.' : 'One more to go. Take your time.', right() { hearts++; draw(); hop = clock; }, then: () => hearts >= need ? friend() : ask() }); }
   function friend() {
     happy = true; hop = clock; const isNew = kid.met[k.id] !== 2; kid.met[k.id] = 2; kid.party.push(k.id); const won = reward(isNew ? 30 : 15); made(w);
     show(el('h2', 'goal', `${k.name} is your friend!`), winnings(won), facts([['Did you know?', k.fact]]), sym('go', 'play', 'Carry on', () => p.close())); cheer(p, 'friend'); side.querySelector('.go').focus({ preventScroll: true });

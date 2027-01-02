@@ -42,6 +42,7 @@ const LINES = {
   made: ['You made that with your own hard work.', 'The pets are going to love this.', 'Look what you built!', 'What a busy workshop.'],
   grew: ['You grew that yourself.', 'Fresh from your own garden.', 'All that moving and thinking helped it grow.', 'The pets will be so pleased.'],
   farm: ['What a helpful farmer you are.', 'The farm looks better already.', 'You got that job done yourself.', 'Good farm work. Look what has changed.', 'You stuck at it, just like a real farmer.', 'The pets were watching you work.'],
+  ride: ['That was fun to watch.', 'You watched so carefully.', 'Good waiting, and good timing.', 'You took your time, and it worked.', 'Your friends loved that.', 'What sharp eyes you have.'],
   grown: ['Look at it perk up!', 'That is just right.', 'Ahh, lovely.', 'It is smiling at you.', 'You counted that carefully.'],
   home: ['They love it here.', 'Safe and cosy.', 'What a happy new home.', 'They are settling in already.']
 };

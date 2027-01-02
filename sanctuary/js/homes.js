@@ -6,6 +6,7 @@ import { guide, winnings, cheer } from './guide.js';
 import { store, save, reward } from './store.js';
 import { doExercise } from './exercise.js';
 import { MOVES } from './scaling.js';
+import { roundsLeft, turnFor } from './rounds.js';
 import { TOYS, drawToy, drawMaking } from './toys.js';
 import { LEVELS, homeOf, stageOf, leftToGo, canPlant, drawCrop, drawBarn } from './farm.js';
 import { FOODS, MOST, known } from './food.js';
@@ -79,7 +80,7 @@ export function workshop(changed) {
   function draw() {
     const stock = Object.keys(TOYS).filter(t => kid.toys[t]);
     body.replaceChildren(talk, ...(stock.length ? [el('h2', '', 'Ready to give'), put(el('div', 'grid plots'), ...stock.map(t => put(el('button', 'tile toy spare', null, () => give(t)), toyPic(t), el('b', '', TOYS[t].name), el('small', '', `You have ${kid.toys[t]}. Give it`))))] : []),
-      el('h2', '', 'Make a toy'), put(el('div', 'grid plots'), ...Object.entries(TOYS).map(([t, T]) => put(el('button', 'tile toy', null, () => make(t)), toyPic(t), el('b', '', T.name), el('small', '', MOVES[T.move].name[0].toUpperCase() + MOVES[T.move].name.slice(1))))));
+      el('h2', '', 'Make a toy'), put(el('div', 'grid plots'), ...Object.entries(TOYS).map(([t, T]) => put(el('button', 'tile toy', null, () => make(t)), toyPic(t), el('b', '', T.name), el('small', '', !roundsLeft(kid) ? 'Dance or questions' : (n => n[0].toUpperCase() + n.slice(1))(MOVES[turnFor(kid, T.move)].name))))));
   }
   function make(t) {
     const T = TOYS[t]; doExercise({ id: 'toy', move: T.move, place: 'hub', name: T.name, problem: `Let’s make a ${T.name.toLowerCase()}!`, how: T.how, won: `You made a ${T.name.toLowerCase()}!`, pic: (c, d, s) => drawMaking(c, t, d, calm() ? 0 : s), make: () => { kid.toys[t] = (kid.toys[t] || 0) + 1; kid.did.toys = (kid.did.toys || 0) + 1; } }, () => { save(); draw(); body.scrollTop = 0; });
@@ -89,5 +90,5 @@ export function workshop(changed) {
     put(q, pageTop(q, 'Who is it for?'), put(el('div', 'inner'), g, put(el('div', 'grid homes'), ...list.map(z => { const h = homeOf(kid, z), full = h.toys.length >= LEVELS[h.lv].toys; return put(el('button', 'tile toy' + (full ? ' full' : ''), null, () => { if (full) { play('nearly'); return say('That home has no more room for toys. Make the home bigger, or choose another one.'); } kid.toys[t]--; h.toys.push(t); save(); q.close(); draw(); cheer(p, 'made'); homeView(z, draw); }), stage('', (c, w, hh, s) => { c.translate(w / 2, hh * .92); c.scale(hh / 88, hh / 88); creature(c, living(kid, z)[0], calm() ? 0 : s, { land: true }); }), el('b', '', PLACES[z]), el('small', '', full ? 'No room' : 'Give it')); }))));
     say(list.length ? `Who would like the ${TOYS[t].name.toLowerCase()}?` : 'Bring some friends home first. Then you can give them toys.'); q.querySelector('button').focus({ preventScroll: true });
   }
-  draw(); say('Choose a toy to make. Each one needs a different exercise.'); p.querySelector('button').focus({ preventScroll: true });
+  draw(); say('Choose a toy to make.'); p.querySelector('button').focus({ preventScroll: true });
 }

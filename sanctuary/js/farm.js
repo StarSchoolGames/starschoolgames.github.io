@@ -5,8 +5,8 @@ import { drawFood, FOODS } from './food.js';
 import { energy } from './store.js';
 export const LEVELS = [
   { name: 'Pen', plots: 0, toys: 2 },
-  { name: 'Garden', plots: 3, toys: 4, need: 1, move: 'squats', title: 'Dig the garden', how: 'Every squat digs up another bit of soil.', won: 'Your garden is ready to plant!' },
-  { name: 'Farm', plots: 6, toys: 6, need: 3, crops: 1, move: 'pressUps', title: 'Build the farm', how: 'Every push lifts another piece of the barn.', won: 'You built a whole farm!' }
+  { name: 'Garden', plots: 3, toys: 4, need: 1, move: 'turn', title: 'Dig the garden', how: 'Every squat digs up another bit of soil.', won: 'Your garden is ready to plant!' },
+  { name: 'Farm', plots: 6, toys: 6, need: 3, crops: 1, move: 'turn', title: 'Build the farm', how: 'Every push lifts another piece of the barn.', won: 'You built a whole farm!' }
 ];
 export const GROW = 5;                                                 // how much moving and answering one crop needs
 export const homeOf = (k, place) => k.homes[place] = k.homes[place] || { lv: 0, toys: [], plots: [], crops: 0 };

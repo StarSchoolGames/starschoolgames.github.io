@@ -5,7 +5,6 @@ import { ink, dot, blob, explorer, INK } from './art.js';
 import { P } from './pets.js';
 import { game, scenery, helpers, petAt } from './farmgame.js';
 import { barnOf } from './farmland.js';
-import { doExercise } from './exercise.js';
 import { store, save } from './store.js';
 import { say } from './voice.js';
 import { play } from './sound.js';
@@ -34,7 +33,7 @@ const treasure = have => { const some = list => { const fresh = shuffle(list.fil
 const HIDE = [[.14, .86, 'weed'], [.38, .9, 'rock'], [.63, .84, 'log'], [.87, .9, 'weed'], [.5, .6, 'lily']];
 
 export function pondSwim(place, pet, done) {
-  const kid = store.kid, B = barnOf(kid), still = calm(); B.pond = B.pond || {}; let things = [], me = { x: .5, y: .3, tx: .5, ty: .3, flip: 1, go: null, kick: 0 }, phase = 'dive', shown = null, got = 0, size = [1, 1];
+  const kid = store.kid, B = barnOf(kid), still = calm(); B.pond = B.pond || {}; let things = [], me = { x: .5, y: .3, tx: .5, ty: .3, flip: 1, go: null, kick: 0 }, phase = 'swim', shown = null, got = 0, size = [1, 1];
   const pals = helpers(kid, place, 1, pet), back = scenery((c, w, h) => {
     const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#9fe8f2'); g.addColorStop(.25, '#4fc0de'); g.addColorStop(1, '#1d6f9e'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.13)'; for (const x of [.1, .36, .7]) { c.beginPath(); c.moveTo(w * x, 0); c.lineTo(w * (x + .09), 0); c.lineTo(w * (x - .06), h); c.lineTo(w * (x - .24), h); c.fill(); }
     c.fillStyle = '#c9ab70'; c.beginPath(); c.moveTo(0, h); c.lineTo(0, h * .88); c.quadraticCurveTo(w * .25, h * .8, w * .5, h * .9); c.quadraticCurveTo(w * .75, h * .97, w, h * .86); c.lineTo(w, h); c.fill(); for (let i = 0; i < 26; i++) blob(c, i % 3 ? '#b59459' : '#e9d596', w * (i * .137 % 1), h * (.93 + i * .029 % .07), 5, 3);
@@ -77,6 +76,5 @@ export function pondSwim(place, pet, done) {
     phase = 'done'; spots.replaceChildren(); const n = Object.keys(B.pond).length, all = Object.keys(POND).length; play('win'); confetti(G.p);
     G.foot_(el('h2', 'askline', `You found ${n} of the ${all} pond secrets`), put(el('div', 'pair'), sym('go', 'drop', 'Dive again', begin), sym('go also', 'tick', 'Climb out', () => G.p.close()))); say(`What a swim! You know ${n} of the ${all} pond secrets. ${n < all ? 'Dive again to look for more.' : 'That is every single one!'} And remember, in a real pond, only ever swim with a grown-up.`); G.foot.querySelector('.go').focus({ preventScroll: true });
   }
-  const dive = () => doExercise({ quick: 1, make() {}, id: 'swim', move: 'swims', place, name: 'Pond swim', problem: 'Goggles on! Show me your best swimming arms.', how: 'Every stroke takes you deeper.', won: 'Splash! In you go!', pic(c, d, t) { ink(c, g => g.fill('#d9c07f', dot(0, -12, 62, 26))); ink(c, g => g.fill('#4db9df', dot(0, -12, 53, 20))); blob(c, '#8fe0ee', -12, -18, 24, 6); c.save(); c.translate(6, -22 - Math.sin(t * 2) * 2); c.scale(.5 + d * .5, .5 + d * .5); drawPond(c, 'coins'); c.restore(); } }, begin);
-  G.foot_(sym('go', 'drop', 'Jump in', dive)); dive();
+  begin();
 }

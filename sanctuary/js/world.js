@@ -26,9 +26,9 @@ let BLOCKS = [                                                       // hedges, 
 ];
 /* To add an obstacle: give it squares to block, a middle to stand near, and one of the exercises. */
 export let OBSTACLES = [
-  { id: 'log', mid: [30.4, 23.9], flat: 0, cells: [30, 23, 32, 24], at: [30.6, 24], move: 'starJumps', place: 'river', name: 'Fallen log', verb: 'Chop the log', problem: 'A fallen log is stuck on the bank. Let’s chop it loose and make a bridge.', how: 'Every star jump is one big chop.', won: 'Chop, chop, splash! You made a bridge.' },
-  { id: 'bramble', mid: [25, 13.7], flat: 15.1, cells: [24, 12, 25, 14], at: [25, 14.2], move: 'plank', place: 'lane', name: 'Bramble tunnel', verb: 'Open the tunnel', problem: 'Brambles are blocking the lane. Hold strong and we can push a tunnel through.', how: 'The brambles lift while you hold still.', won: 'You held strong! The tunnel is open.' },
-  { id: 'boulder', after: ['bramble'], mid: [19.8, 6.9], flat: 6, cells: [18, 6, 20, 7], at: [20.4, 7], move: 'pressUps', place: 'crags', name: 'Big boulder', verb: 'Move the boulder', problem: 'A boulder has rolled across the path. It needs strong arms to shift it.', how: 'Each push rolls it a bit further.', won: 'It rolled away! The crags are open.' }
+  { id: 'log', mid: [30.4, 23.9], flat: 0, cells: [30, 23, 32, 24], at: [30.6, 24], move: 'turn', place: 'river', name: 'Fallen log', verb: 'Chop the log', problem: 'A fallen log is stuck on the bank. Let’s chop it loose and make a bridge.', how: 'Every star jump is one big chop.', won: 'Chop, chop, splash! You made a bridge.' },
+  { id: 'bramble', mid: [25, 13.7], flat: 15.1, cells: [24, 12, 25, 14], at: [25, 14.2], move: 'turn', place: 'lane', name: 'Bramble tunnel', verb: 'Open the tunnel', problem: 'Brambles are blocking the lane. Hold strong and we can push a tunnel through.', how: 'The brambles lift while you hold still.', won: 'You held strong! The tunnel is open.' },
+  { id: 'boulder', after: ['bramble'], mid: [19.8, 6.9], flat: 6, cells: [18, 6, 20, 7], at: [20.4, 7], move: 'turn', place: 'crags', name: 'Big boulder', verb: 'Move the boulder', problem: 'A boulder has rolled across the path. It needs strong arms to shift it.', how: 'Each push rolls it a bit further.', won: 'It rolled away! The crags are open.' }
 ];
 let PENS = [['meadow', 2, 21, 5, 23], ['river', 12, 21, 15, 23], ['lane', 2, 28, 5, 30], ['crags', 12, 28, 15, 30]];
 let HOUSE = { x: 9, y: 21, id: 'house' };

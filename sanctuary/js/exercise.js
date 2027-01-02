@@ -12,10 +12,27 @@ import { gate } from './grownups.js';
 import { today } from './ui.js';
 import { addEnergy } from './store.js';
 import { music, hushMusic } from './music.js';
+import { LIMIT, DANCES, roundsLeft, turnFor, roundDone, nextDance } from './rounds.js';
+import { askOne } from './ask.js';
 import './moves.js';
 
 const WAYS = { full: 'Full', gentle: 'Standing', seated: 'Seated' };
+/* o.move: 'turn' takes the next of the five in rounds.js. A dance or a story exercise is used as it is */
 export function doExercise(o, cleared) {
+  const kid = store.kid; if (DANCES.includes(o.move)) return run(o, cleared); if (!roundsLeft(kid)) return rest(o, cleared);
+  const move = turnFor(kid, o.move), how = move === o.move ? o.how : move === 'plank' || move === 'chair' ? 'Hold still and strong until the job is done.' : `Every ${{ starJumps: 'star jump', pressUps: 'press-up', kicks: 'kick', squats: 'squat' }[move]} gets a bit more of the job done.`; run({ ...o, move, how }, cleared);
+}
+/* they have done enough for this hour: a dance or two questions does the job instead */
+function rest(o, cleared) {
+  const kid = store.kid; let part = 0, shown = 0, over = false; const p = panel('move', () => p.close()); p.setAttribute('aria-label', 'Time for a rest'); const side = el('div', 'side'), talk = guide(p), was = p.onclosed; p.onclosed = () => { was && was(); hush(); if (over) cleared(); };
+  const pic = stage('scene', (c, w, h, t) => { shown += (part - shown) * .1; backdrop(c, w, h, o.place, .62); const s = Math.min(w / 215, h / 128), y = h * .88; c.save(); c.translate(w / 2 + 50 * s, y); c.scale(s * .74, s * .74); o.pic ? o.pic(c, shown, t, 0) : obstacle(c, o.id, shown, calm() ? 0 : t); c.restore(); c.save(); c.translate(w / 2 - 38 * s, y); c.scale(s, s); shadow(c, 0, 0, 20); explorer(c, kid.look, over ? cheering(t * .9 % 1) : standing(t * .4 % 1, 'front', 0, { wheels: kid.look.wheels })); c.restore(); });
+  const x = round('back', 'Back', () => p.close(), 'corner'); put(p, put(el('div', 'split'), put(el('div', 'pic'), pic, x), side)); const show = (...a) => side.replaceChildren(talk, ...a.filter(Boolean));
+  const done = () => { over = true; part = 1; x.remove(); addEnergy(2); if (o.make) o.make(); else kid.cleared[o.id] = today(); const won = reward(15); show(el('h2', 'goal', o.won), winnings(won), sym('go', 'play', 'Carry on', () => p.close())); cheer(p, 'done'); side.querySelector('.go').focus({ preventScroll: true }); };
+  const ask = n => askOne({ p, side, talk, lead: n ? 'One more to go. Take your time.' : 'Two questions will do this job.', right() { part = (n + 1) / 2; }, then: () => n ? done() : ask(1) });
+  show(el('h2', 'goal', 'Time to rest your legs'), sym('go', 'note', 'Do a dance', () => { p.close(); run({ ...o, move: nextDance(kid), how: 'Dance along with me.' }, cleared); }), sym('go also', 'book', 'Answer 2 questions', () => ask(0)));
+  say(`You have done ${LIMIT} exercises, so your body needs a rest. Would you like to do a dance, or answer two questions?`); side.querySelector('.go').focus({ preventScroll: true });
+}
+function run(o, cleared) {
   const kid = store.kid, unit = MOVES[o.move].unit, want = target(o.move, kid), goal = EXERCISES[o.move].full.steps && want > 4 ? want - want % 4 : want, beat = pace(o.move, kid.age), total = unit === 'secs' ? goal : goal * beat;
   let way = kid.look.wheels ? 'seated' : kid.moves, turn = () => ex().beat || MOVES[o.move].beat || 3, phase = 'brief', at = 0, last = 0, reps = 0, paused = false, timer, shown = 0;
   const ex = () => EXERCISES[o.move][way], BAR = 4;                  // BAR: how long each move of a dance lasts
@@ -54,6 +71,7 @@ export function doExercise(o, cleared) {
     if (all) later(() => phase === 'demo' && (i < s.length - 1 ? teach(i + 1, true) : (say('Now you know all four! Press I’m ready and the music will start. I will tell you when to change.', { caption: 'Press I’m ready and the music will start!' }))), (i ? 5200 : 8600));
   }
   const grown = () => sym('quiet', 'tick', 'Grown-up: mark as done', () => { const was = paused; paused = true; gate(() => { at = total; finish(true); }, () => { paused = was; }); });
+  const which = () => !DANCES.includes(o.move) && el('p', 'rounds', `Exercise ${LIMIT - roundsLeft(kid) + 1} of ${LIMIT} this hour`);
   const show = (...stuff) => { side.replaceChildren(talk, ...stuff.filter(Boolean)); };
 
   function ways() {
@@ -63,14 +81,14 @@ export function doExercise(o, cleared) {
   }
   function brief(again) {
     phase = 'brief'; big.textContent = '';
-    show(el('h2', 'goal', amount()), ways(), sym('go', 'play', 'Show me how', demo), grown());
+    show(el('h2', 'goal', amount()), which(), ways(), sym('go', 'play', 'Show me how', demo), grown());
     say(again ? `${amount()}. ${o.how}` : `${o.problem} ${o.how}`);
   }
   function demo() {
     if (ex().steps) return lessons();
     phase = 'demo'; const list = el('ol', 'cues'), li = ex().cues.map(t => { const l = el('li', '', t); list.append(l); return l; });
     light = i => li.forEach((l, n) => l.classList.toggle('on', n === i));
-    show(el('h2', 'goal', amount()), list, ways(), sym('go', 'play', 'I’m ready', count), grown());
+    show(el('h2', 'goal', amount()), which(), list, ways(), sym('go', 'play', 'I’m ready', count), grown());
     const words = (o.quick ? `${o.problem} ` : '') + 'Find some space around you. ' + ex().cues.join(' '); say(words, { caption: 'Find some space. Stop if anything hurts.' });
   }
   function lessons() {
@@ -109,7 +127,7 @@ export function doExercise(o, cleared) {
     show(sym('go', 'tick', 'I did it!', () => finish(false)), sym('go also', 'play', 'Try again', () => { shown = 0; count(); }));
   }
   function finish() {
-    if (phase === 'won') return; clearTimeout(timer); hushMusic(); scene.classList.remove('soon'); big.className = 'big'; phase = 'won'; big.textContent = ''; kid.did[o.move] = (kid.did[o.move] || 0) + goal; kid.did.moves = (kid.did.moves || 0) + 1; addEnergy(2); if (o.make) o.make(); else kid.cleared[o.id] = today(); const won = reward(20 + goal);
+    if (phase === 'won') return; clearTimeout(timer); hushMusic(); scene.classList.remove('soon'); big.className = 'big'; phase = 'won'; big.textContent = ''; kid.did[o.move] = (kid.did[o.move] || 0) + goal; kid.did.moves = (kid.did.moves || 0) + 1; addEnergy(2); roundDone(kid, o.move); if (o.make) o.make(); else kid.cleared[o.id] = today(); const won = reward(20 + goal);
     x.remove(); cheer(p, 'done');
     if (o.quick) { const was = p.onclosed; p.onclosed = () => { was(); cleared(); }; show(el('h2', 'goal', o.won), winnings(won)); return later(leave, won.badges.length || won.levels ? 3200 : 2000); }
     show(el('h2', 'goal', o.won), winnings(won), sym('go', 'play', 'Carry on', leave)); cleared(); side.querySelector('.go').focus();
