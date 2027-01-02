@@ -11,16 +11,18 @@ import { store, reward } from './store.js';
 import { gate } from './grownups.js';
 import { today } from './ui.js';
 import { addEnergy } from './store.js';
+import { music, hushMusic } from './music.js';
 import './moves.js';
 
 const WAYS = { full: 'Full', gentle: 'Standing', seated: 'Seated' };
 export function doExercise(o, cleared) {
-  const kid = store.kid, unit = MOVES[o.move].unit, goal = target(o.move, kid), beat = pace(o.move, kid.age), total = unit === 'secs' ? goal : goal * beat;
+  const kid = store.kid, unit = MOVES[o.move].unit, want = target(o.move, kid), goal = EXERCISES[o.move].full.steps && want > 4 ? want - want % 4 : want, beat = pace(o.move, kid.age), total = unit === 'secs' ? goal : goal * beat;
   let way = kid.look.wheels ? 'seated' : kid.moves, turn = () => ex().beat || MOVES[o.move].beat || 3, phase = 'brief', at = 0, last = 0, reps = 0, paused = false, timer, shown = 0;
-  const ex = () => EXERCISES[o.move][way];
+  const ex = () => EXERCISES[o.move][way], BAR = 4;                  // BAR: how long each move of a dance lasts
+  let lesson = 0, since = 0, called = -1;
   const amount = () => unit === 'secs' ? (ex().beat || MOVES[o.move].beat ? `${ex().name.replace(/^a /, '').replace(/^./, x => x.toUpperCase())} for ${goal} seconds` : `Hold ${ex().name} for ${goal} seconds`) : `${goal} ${goal === 1 ? ex().name.replace(/es$|s$/, '') : ex().name}`;
   const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); };
-  const p = panel('move', () => leave()); p.setAttribute('aria-label', o.name); p.onclosed = () => { clearTimeout(timer); hush(); };
+  const p = panel('move', () => leave()); p.setAttribute('aria-label', o.name); p.onclosed = () => { clearTimeout(timer); hush(); hushMusic(); };
   const leave = () => p.close();
 
   /* the picture: the child's own explorer, with the obstacle giving way as they go */
@@ -37,13 +39,20 @@ export function doExercise(o, cleared) {
     c.save(); c.translate(x, y); c.scale(s, s);
     if (e.wall && phase !== 'won' && phase !== 'ask') { c.fillStyle = '#7b4a2e'; c.fillRect(e.wall - 1, -92, 10, 94); c.fillStyle = '#d9a35f'; c.fillRect(e.wall - 1, -92, 5, 94); }
     shadow(c, 0, 0, (phase === 'demo' || phase === 'count' || phase === 'go') && e.pose(0).flat ? 46 : 20);
-    const pose = phase === 'won' || phase === 'ask' ? (kid.look.wheels || way === 'seated' ? { ...EXERCISES.starJumps.seated.pose(.35 + Math.sin(t * 5) * .1) } : cheering(t * .9 % 1)) : phase === 'brief' ? standing(t * .4 % 1, 'front', 0, { wheels: kid.look.wheels }) : phase === 'count' ? e.pose(0) : e.pose(cycle % 1, Math.floor(cycle));
+    const pose = phase === 'won' || phase === 'ask' ? (kid.look.wheels || way === 'seated' ? { ...EXERCISES.starJumps.seated.pose(.35 + Math.sin(t * 5) * .1) } : cheering(t * .9 % 1)) : phase === 'brief' ? standing(t * .4 % 1, 'front', 0, { wheels: kid.look.wheels }) : phase === 'count' ? e.pose(0) : e.steps ? danceTo(e, phase === 'go' ? at : (since += dt), dt) : e.pose(cycle % 1, Math.floor(cycle));
     explorer(c, kid.look, pose); c.restore();
-    if (phase === 'demo') light(Math.min(2, Math.floor((cycle % 1) * 3)));
+    if (phase === 'demo' && !e.steps) light(Math.min(2, Math.floor((cycle % 1) * 3)));
   });
   const big = el('div', 'big'), scene = put(el('div', 'pic'), pic, big), side = el('div', 'side'), talk = guide(p);
   const x = round('back', o.make ? 'Back' : 'Back to the map', leave, 'corner'); put(p, put(el('div', 'split'), put(scene, x), side));
   let light = () => {};
+  /* a dance: which move they are on, and how far through it */
+  const danceTo = (e, s) => { const m = e.steps[phase === 'go' ? Math.floor(Math.min(s, total - .01) / BAR) % e.steps.length : lesson]; return m.pose(s / m.turn % 1); };
+  /* teach the moves one at a time, slowly. Any of them can be tapped to see it again */
+  function teach(i, all) {
+    const s = ex().steps; lesson = i; since = 0; light(i); big.className = 'big call'; big.textContent = s[i].call; say(`${all && !i ? (o.quick ? o.problem + ' ' : '') + 'Find some space, and learn the moves with me. ' : ''}${s[i].call}. ${s[i].cue}`, { caption: s[i].cue });
+    if (all) later(() => phase === 'demo' && (i < s.length - 1 ? teach(i + 1, true) : (say('Now you know all four! Press I’m ready and the music will start. I will tell you when to change.', { caption: 'Press I’m ready and the music will start!' }))), (i ? 5200 : 8600));
+  }
   const grown = () => sym('quiet', 'tick', 'Grown-up: mark as done', () => { const was = paused; paused = true; gate(() => { at = total; finish(true); }, () => { paused = was; }); });
   const show = (...stuff) => { side.replaceChildren(talk, ...stuff.filter(Boolean)); };
 
@@ -58,23 +67,35 @@ export function doExercise(o, cleared) {
     say(again ? `${amount()}. ${o.how}` : `${o.problem} ${o.how}`);
   }
   function demo() {
+    if (ex().steps) return lessons();
     phase = 'demo'; const list = el('ol', 'cues'), li = ex().cues.map(t => { const l = el('li', '', t); list.append(l); return l; });
     light = i => li.forEach((l, n) => l.classList.toggle('on', n === i));
     show(el('h2', 'goal', amount()), list, ways(), sym('go', 'play', 'I’m ready', count), grown());
     const words = (o.quick ? `${o.problem} ` : '') + 'Find some space around you. ' + ex().cues.join(' '); say(words, { caption: 'Find some space. Stop if anything hurts.' });
   }
+  function lessons() {
+    phase = 'demo'; clearTimeout(timer); const list = el('div', 'moves'), b = ex().steps.map((s, i) => { const x = put(el('button', '', null, () => { play('tap'); teach(i); }), el('i', '', i + 1), put(el('span'), el('b', '', s.call), el('small', '', s.cue))); list.append(x); return x; });
+    light = i => b.forEach((x, n) => x.classList.toggle('on', n === i)); show(list, sym('go', 'play', 'I’m ready', count), ways(), grown()); teach(0, true);
+  }
   function count() {
-    phase = 'count'; at = 0; reps = 0; paused = false; let n = 3; show(el('h2', 'goal', amount()), grown());
+    clearTimeout(timer); big.className = 'big'; called = -1; hushMusic(); phase = 'count'; at = 0; reps = 0; paused = false; let n = 3; show(el('h2', 'goal', amount()), grown());
     const next = () => { if (n) { big.textContent = n; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); play('tick'); say(String(n), { caption: 'Get ready…' }); n--; later(next, 1000); } else { big.textContent = 'Go!'; play('go'); say('Go!'); later(go, 650); } };
     next();
   }
   let bar, praised;
   function go() {
-    phase = 'go'; praised = {}; big.textContent = unit === 'secs' ? goal : '0'; bar = el('i'); const pause = sym('go also', 'pause', 'Pause', () => { paused = !paused; pause.replaceChildren(...sym('', paused ? 'play' : 'pause', paused ? 'Carry on' : 'Pause').childNodes); if (paused) say('Have a rest. Carry on when you are ready.'); });
-    const meter = put(el('div', 'meter'), bar); meter.setAttribute('role', 'progressbar'); show(el('h2', 'goal', amount()), meter, pause, grown());
+    phase = 'go'; praised = {}; big.textContent = unit === 'secs' ? goal : '0'; bar = el('i'); const pause = sym('go also', 'pause', 'Pause', () => { paused = !paused; pause.replaceChildren(...sym('', paused ? 'play' : 'pause', paused ? 'Carry on' : 'Pause').childNodes); if (ex().steps) paused ? hushMusic() : music(ex().tune, { from: at }); if (paused) say('Have a rest. Carry on when you are ready.'); });
+    const meter = put(el('div', 'meter'), bar); meter.setAttribute('role', 'progressbar');
+    if (ex().steps) { const row = put(el('div', 'moves now'), ...ex().steps.map((s, i) => put(el('div'), el('i', '', i + 1), put(el('span'), el('b', '', s.call), el('small', '', s.cue))))); light = i => [...row.children].forEach((x, n) => x.classList.toggle('on', n === i)); big.className = 'big call'; big.textContent = ''; show(row, meter, pause, grown()); return music(ex().tune); }
+    show(el('h2', 'goal', amount()), meter, pause, grown());
   }
   function tick() {
     bar.style.transform = `scaleX(${Math.min(1, at / total)})`;
+    if (ex().steps) {                                                   // call out each move as it starts, and warn them just before it changes
+      const s = ex().steps, k = Math.floor(at / BAR), left = BAR - at % BAR, next = at < total - BAR && left < 1.1;
+      if (k !== called && at < total) { called = k; const m = s[k % s.length]; light(k % s.length); big.textContent = m.call + '!'; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); say(m.call + '!', { caption: m.cue }); }
+      scene.classList.toggle('soon', next); scene.dataset.next = next ? `Next: ${s[(k + 1) % s.length].call}` : ''; if (at >= total) { scene.classList.remove('soon'); big.className = 'big'; hushMusic(); ask(); } return;
+    }
     const n = unit === 'secs' ? Math.floor(at) : Math.floor(at / beat + .5);              // counted at the hard part of each move
     if (n > reps && n <= goal) {
       reps = n; const left = goal - n; big.textContent = unit === 'secs' ? left : n;
@@ -88,7 +109,7 @@ export function doExercise(o, cleared) {
     show(sym('go', 'tick', 'I did it!', () => finish(false)), sym('go also', 'play', 'Try again', () => { shown = 0; count(); }));
   }
   function finish() {
-    if (phase === 'won') return; clearTimeout(timer); phase = 'won'; big.textContent = ''; kid.did[o.move] = (kid.did[o.move] || 0) + goal; kid.did.moves = (kid.did.moves || 0) + 1; addEnergy(2); if (o.make) o.make(); else kid.cleared[o.id] = today(); const won = reward(20 + goal);
+    if (phase === 'won') return; clearTimeout(timer); hushMusic(); scene.classList.remove('soon'); big.className = 'big'; phase = 'won'; big.textContent = ''; kid.did[o.move] = (kid.did[o.move] || 0) + goal; kid.did.moves = (kid.did.moves || 0) + 1; addEnergy(2); if (o.make) o.make(); else kid.cleared[o.id] = today(); const won = reward(20 + goal);
     x.remove(); cheer(p, 'done');
     if (o.quick) { const was = p.onclosed; p.onclosed = () => { was(); cleared(); }; show(el('h2', 'goal', o.won), winnings(won)); return later(leave, won.badges.length || won.levels ? 3200 : 2000); }
     show(el('h2', 'goal', o.won), winnings(won), sym('go', 'play', 'Carry on', leave)); cleared(); side.querySelector('.go').focus();

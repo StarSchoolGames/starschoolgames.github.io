@@ -8,7 +8,7 @@ import { creature } from './creatures.js';
 import { sprite } from './crops.js';
 import { calm } from './ui.js';
 
-const RAIN = ['#ff6f7d', '#ffa23f', '#ffd84d', '#6ccb5f', '#4fb4f0', '#9a78e8'];
+export const RAIN = ['#ff6f7d', '#ffa23f', '#ffd84d', '#6ccb5f', '#4fb4f0', '#9a78e8'];
 /* a: main colour, b: second colour, word: what goes in front of the name */
 const DRESS = {
   meadow: { word: 'Sunflower', a: '#6cbf55', b: '#ffc93c' }, river: { word: 'Duckling', a: '#3f8cf0', b: '#ffe27a' }, lane: { word: 'Hedgehog', a: '#8250bd', b: '#f2cfa4' },
@@ -21,8 +21,8 @@ export const RIDES = {
   slide: { thing: 'slide', box: [200, 190] }, bouncy: { thing: 'bouncy castle', box: [200, 190] }, roundabout: { thing: 'roundabout', box: [200, 180] },
   wheel: { thing: 'Ferris wheel', box: [220, 240] }, coaster: { thing: 'roller coaster', box: [330, 200] }
 };
-export const rideName = (id, place) => id === 'ducks' ? 'Duck pond' : id === 'windmill' ? 'Windmill' : id === 'tree' ? 'Treehouse' : `${DRESS[place].word} ${RIDES[id].thing}`;
-const dress = place => DRESS[place] || DRESS.meadow;
+export const rideName = (id, place) => id === 'ducks' ? 'Duck pond' : id === 'windmill' ? 'Windmill' : id === 'tree' ? 'Treehouse' : RIDES[id].name ? RIDES[id].name : `${DRESS[place].word} ${RIDES[id].thing}`;
+export const dress = place => DRESS[place] || DRESS.meadow;
 
 /* who sits on top of each land's things. About 34 tall, neck at 0,0 */
 const OWN = {
@@ -42,8 +42,8 @@ export const childRider = (kid, { sit = true, up = false } = {}) => (c, t) => {
   c.save(); c.scale(.72, .72); explorer(c, kid.look, up ? { ...base, arms: cheering(t).arms, armsOver: true } : base); c.restore();
 };
 export const petRider = id => (c, t) => { c.save(); c.scale(.62, .62); creature(c, id, calm() ? 0 : t, { land: true }); c.restore(); };
-const sit = (c, r, x, y, t, s = 1) => { if (!r) return; c.save(); c.translate(x, y); c.scale(s, s); r(c, t); c.restore(); };
-const band = (c, D, i) => D.rain ? RAIN[i % 6] : i % 2 ? D.b : D.a;
+export const sit = (c, r, x, y, t, s = 1) => { if (!r) return; c.save(); c.translate(x, y); c.scale(s, s); r(c, t); c.restore(); };
+export const band = (c, D, i) => D.rain ? RAIN[i % 6] : i % 2 ? D.b : D.a;
 
 /* ---- slide. us: one number for each rider, 0 at the foot of the ladder, .5 at the top, 1 at the bottom of the slide */
 const bez = (p, u) => { const v = 1 - u; return [0, 1].map(k => v * v * v * p[0][k] + 3 * v * v * u * p[1][k] + 3 * v * u * u * p[2][k] + u * u * u * p[3][k]); };
@@ -106,12 +106,15 @@ function coaster(c, place, { t = 0, u = .06, riders = [], scale = 1 }) {
   for (let i = 2; i >= 0; i--) { const [x, y, a] = trackAt(u - i * .115); c.save(); c.translate(x, y - 7); c.rotate(a * .8); sit(c, riders[i], 0, -4, t + i, .85);
     ink(c, g => { g.fill(D.rain ? RAIN[i * 2] : i % 2 ? D.b : D.a, y => y.roundRect(-18, -20, 36, 20, 8)); for (const w of [-10, 10]) g.fill('#55486b', dot(w, 1, 5)); }); if (!i) mascot(c, place, 14, -4, .52); c.restore(); }
 }
-const DRAW = { slide, bouncy, roundabout, wheel, coaster };
+/* funfair.js adds more to these three */
+export const IDLE = {};
+export const DRAW = { slide, bouncy, roundabout, wheel, coaster };
 export const drawRide = (c, id, place, o = {}) => DRAW[id](c, place, o);
 
 /* on the farm: pets playing by themselves, or just the picture for the shop */
-export function idle(c, id, place, pets, time, scale) {
-  const t = calm() ? 0 : time, riders = pets.map(petRider), o = { t, riders, scale };
+export function idle(c, id, place, pets, time, scale, which) {
+  const t = calm() ? 0 : time, riders = pets.map(petRider), o = { t, riders, scale, which };
+  if (IDLE[id]) Object.assign(o, IDLE[id](t, riders));
   if (id === 'slide') o.us = riders.map((r, i) => t ? (t * .16 + i * .5) % 1 : .5 + i * .45);
   if (id === 'bouncy') o.hops = riders.map((r, i) => Math.abs(Math.sin(t * 3 + i * 1.4)) * 26);
   if (id === 'roundabout' || id === 'wheel') o.a = t * (id === 'wheel' ? .35 : 1.1);

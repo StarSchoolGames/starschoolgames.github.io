@@ -10,14 +10,18 @@ import { farmOf, barnOf, GIANT } from './farmland.js';
 import { look } from './vehicles.js';
 import { say, hush, fresh } from './voice.js';
 import { play } from './sound.js';
+import { music, hushMusic } from './music.js';
 
 /* draw(ctx, w, h, seconds, dt) paints the picture. left() is called when they go, finished or not */
 export function game(name, place, draw, left) {
   const p = panel('farmgame', () => p.close()), box = el('div', 'field'), foot = el('div', 'foot'), talk = guide(p), kid = store.kid; let last = 0, live = true, idle = 0, nudge = null, later = new Set();
-  p.setAttribute('aria-label', name); const was = p.onclosed; p.onclosed = () => { was && was(); live = false; later.forEach(clearTimeout); hush(); left && left(); };
+  p.setAttribute('aria-label', name); const was = p.onclosed; p.onclosed = () => { was && was(); live = false; later.forEach(clearTimeout); hush(); hushMusic(); left && left(); };
   const pic = stage('scene', (c, w, h, t) => { const dt = Math.min(.2, t - last > 0 ? t - last : .03); last = t; if (!p.inert && nudge && (idle += dt) > 9) { idle = 0; nudge(); } draw(c, w, h, t, p.inert ? 0 : dt); });
   put(p, put(el('header', 'gamebar'), round('back', 'Back to the farm', () => p.close()), talk), put(box, pic), foot); p.addEventListener('pointerdown', () => { idle = 0; }); p.addEventListener('keydown', () => { idle = 0; });
+  let tune = null, note = null;
   const G = {
+    /* music while they play, with a button to turn it off. Turning it off is remembered */
+    tune(name) { tune = name; if (!note) { note = round('note', '', () => { kid.quietTunes = kid.quietTunes ? 0 : 1; save(); set(); }); p.querySelector('.gamebar').append(note); } const set = () => { const on = !kid.quietTunes; note.classList.toggle('off', !on); note.setAttribute('aria-label', on ? 'Turn the music off' : 'Turn the music on'); note.title = note.getAttribute('aria-label'); on ? music(tune) : hushMusic(); }; set(); },
     p, box, foot, kid, place, L: look(place, farmOf(kid, place).up.paint), live: () => live,
     /* do this in a moment, unless they have gone */
     soon(f, ms) { const id = setTimeout(() => { later.delete(id); live && f(); }, ms); later.add(id); return id; },
@@ -46,3 +50,7 @@ export const sky = (c, w, h, place, ground) => backdrop(c, w, h, place, ground);
 /* up to n pets from this farm, the one following the child first */
 export const helpers = (kid, place, n, first) => { const all = Object.keys(kid.pens).filter(id => kid.pens[id] && byId[id] && byId[id].place === place && id !== first); return [...(first ? [first] : []), ...shuffle(all)].slice(0, n); };
 export const petAt = (c, id, x, y, s, t, o = {}) => { c.save(); c.translate(x, y); c.scale(s, s); creature(c, id, calm() ? 0 : t, { land: true, ...o }); c.restore(); };
+/* a picture button for the tray at the bottom: a food, a tool or a spare part */
+export const picture = (draw, label, on, cls = '') => { const b = put(el('button', 'stone pick ' + cls, null, on), stage('food', (c, w, h) => { c.translate(w / 2, h / 2); c.scale(w / 52, w / 52); draw(c); }, true), label && el('span', '', label)); if (label) b.setAttribute('aria-label', label); return b; };
+/* three or four different whole numbers close to the right one */
+export const nearby = (n, k) => { const s = new Set(); for (let d = 1; s.size < k && d < 40; d++) for (const x of shuffle([n - d, n + d])) if (x > 0 && s.size < k) s.add(x); return [...s]; };

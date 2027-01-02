@@ -11,7 +11,7 @@ export const MOVES = {
   sways:     { unit: 'reps', from: 3, to: 8,  grow: .4, top5: 8,  top12: 16, pace: [3.8, 3.2], name: 'reed sways' },
   fastFeet:  { unit: 'secs', from: 8, to: 20, grow: 1,  top5: 20, top12: 45, pace: [1, 1], beat: .6, name: 'fast feet' },
   bear:      { unit: 'secs', from: 8, to: 18, grow: .8, top5: 18, top12: 40, pace: [1, 1], beat: 1.3, name: 'bear crawl' },
-  reaches:   { unit: 'reps', from: 5, to: 10, grow: .4, top5: 12, top12: 20, pace: [2.6, 2.2], name: 'giraffe reaches' },
+  chair:     { unit: 'secs', from: 8, to: 20, grow: .8, top5: 18, top12: 45, pace: [1, 1],     name: 'chair hold' },
   squats:    { unit: 'reps', from: 4, to: 10, grow: .5, top5: 10, top12: 24, pace: [2.8, 2.3], name: 'elephant squats' },
   stomps:    { unit: 'reps', from: 5, to: 12, grow: .5, top5: 12, top12: 24, pace: [1.5, 1.2], name: 'dinosaur stomps' },
   lunges:    { unit: 'reps', from: 3, to: 8,  grow: .4, top5: 8,  top12: 16, pace: [3.4, 2.8], name: 'giant steps' },
@@ -21,7 +21,8 @@ export const MOVES = {
   breaths:   { unit: 'reps', from: 3, to: 5,  grow: .1, top5: 4,  top12: 7,  pace: [6, 7],     name: 'dragon breaths' },
   /* the farm */
   pumps:     { unit: 'reps', from: 5, to: 12, grow: .5, top5: 12, top12: 24, pace: [2.2, 1.8], name: 'big pumps' },
-  rainDance: { unit: 'secs', from: 10, to: 20, grow: .6, top5: 20, top12: 40, pace: [1, 1], beat: 1.3, name: 'rain dance' },
+  rainDance: { unit: 'secs', from: 16, to: 32, grow: .6, top5: 24, top12: 48, pace: [1, 1], beat: 1, name: 'rain dance' },
+  wiggle:    { unit: 'secs', from: 16, to: 32, grow: .6, top5: 24, top12: 48, pace: [1, 1], beat: 1, name: 'wiggle dance' },
   bounces:   { unit: 'reps', from: 6, to: 14, grow: .6, top5: 14, top12: 30, pace: [1.2, 1],  name: 'tractor bounces' }
 };
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));

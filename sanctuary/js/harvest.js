@@ -101,4 +101,6 @@ export function tractorHarvest(place, field, pet, done) {
   if (window.sanctuary) window.sanctuary.round = () => ({ items, lane, got, n: O.n, O });              // handy when testing
   tally(); steer(); say(`${O.say} Slide your finger up and down to steer.`, { caption: `${O.see || O.say} Slide up and down to steer.` });
 }
+/* a crate just won, for the end of a job */
+export const crateWon = (n, crop = 'carrot') => put(el('div', 'xp crate'), canvas('food', (c, w, h) => { c.translate(w / 2, h * .9); c.scale(w / 60, w / 60); drawCrate(c, crop); }, true), el('b', '', `+${n} ${n === 1 ? 'crate' : 'crates'}`));
 export function drawCrate(c, v) { c.save(); for (const [x, y] of [[-14, -26], [2, -29], [16, -25]]) { c.save(); c.translate(x, y); c.scale(.72, .72); drawVeg(c, v); c.restore(); } c.restore(); ink(c, g => { g.fill('#e0a05c', c => c.roundRect(-27, -23, 54, 23, 3)); g.top(c => { c.strokeStyle = '#a5683d'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-26, -12); c.lineTo(26, -12); for (const x of [-18, 18]) { c.moveTo(x, -22); c.lineTo(x, -1); } c.stroke(); }); }); }

@@ -50,7 +50,7 @@ export function wateringTime(place, field, pet, done) {
     const warm = G.L.drop === 'warm drop', words = q ? 'The plants are thirsty! Shall we pump some water, or dance for a rain cloud?' : 'The flowers would like a drink. Shall we pump some water, or dance for a rain cloud?';
     const go = (move, name, problem, how, won, pic) => doExercise({ quick: 1, make() {}, id: 'water', move, place, name, problem, how, won, pic }, filling);
     G.foot_(put(el('div', 'pair'), sym('go', 'drop', 'Pump the water', () => go('pumps', 'Pump the water', 'Big pumps, up and down!', 'Every pump brings up more water.', warm ? 'The warm water is ready!' : 'Gush! Plenty of water.', (c, d, t, cycle) => { const a = (1 - Math.cos(cycle * 6.283)) / 2; c.save(); c.translate(-14, 0); bigPump(c, 1 - a * 1.7); if (cycle && a > .35) { c.strokeStyle = warm ? '#ff9d3c' : '#4db9df'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(26, -28); c.lineTo(28, -10); c.stroke(); } c.restore(); ink(c, g => g.fill('#c98242', P('M-6 -22 L36 -22 L31 4 L-1 4Z'))); blob(c, '#3a2118', 15, -21, 18, 4); c.save(); c.beginPath(); c.rect(-8, -2 - d * 20, 48, 26); c.clip(); blob(c, warm ? '#ff9d3c' : '#4db9df', 15, -18 - d * 2, 18, 4.5); c.restore(); })),
-      sym('go also', 'star', 'Do a rain dance', () => go('rainDance', 'Rain dance', 'Dance for the rain cloud!', 'The cloud loves to watch you dance.', 'Here comes the rain!', (c, d, t, cycle) => { cloud(c, 0 - (1 - d) * 30, -92 + Math.sin(t * 2) * 3, .95, d > .3, t); ink(c, g => g.fill('#c98242', P('M-26 -22 L26 -22 L21 4 L-21 4Z'))); blob(c, '#3a2118', 0, -21, 22, 4); if (d > .35) blob(c, warm ? '#ff9d3c' : '#4db9df', 0, -19, 20, 4.5); }))));
+      sym('go also', 'star', 'Do a rain dance', () => go('rainDance', 'Rain dance', 'Let’s dance to wake the rain cloud!', 'The cloud loves to watch you dance.', 'Here comes the rain!', (c, d, t, cycle) => { const hop = i => still || !cycle ? 0 : -Math.abs(Math.sin((cycle + i * .5) * 3.1416)) * 12; pals.slice(0, 2).forEach((id, i) => petAt(c, id, i ? -152 : 52, hop(i) + 2, .78, t + i, { flip: !i })); cloud(c, 0 - (1 - d) * 30, -92 + Math.sin(t * 2) * 3, .95, d > .3, t); ink(c, g => g.fill('#c98242', P('M-26 -22 L26 -22 L21 4 L-21 4Z'))); blob(c, '#3a2118', 0, -21, 22, 4); if (d > .35) blob(c, warm ? '#ff9d3c' : '#4db9df', 0, -19, 20, 4.5); }))));
     say(words); G.nudge(() => say(words));
   }
 
@@ -85,7 +85,7 @@ export function wateringTime(place, field, pet, done) {
       const puddle = p.wet ? Math.min(1, (2.2 - p.wet) * 4) : 0; if (puddle) { ink(c, g => g.fill(G.L.drop === 'warm drop' ? '#ffb13d' : '#6fd0f0', dot(x, y + 2, 42 * s * puddle, 13 * s * puddle))); for (let d = 0; d < 5; d++) blob(c, '#bfeeff', x + (d - 2) * 17 * s, y - Math.abs(Math.sin(p.wet * 5 + d)) * 22 * s, 3.5 * s); }
       c.save(); c.translate(x, y); const pop = 1 + Math.sin(Math.min(1, p.grow) * 3.14) * .25; c.scale(s * 1.22 * pop, s * 1.22 * pop); if (!p.ok && !still) c.rotate(Math.sin(t * 1.5 + i) * .03); plant(c, crop, p.ok ? 3 : 0, 2); face(c, p); c.restore();
       if (p.fall < .5) { c.save(); c.translate(x, y - (150 - p.fall / .5 * 120) * s * .8); c.scale(s * 1.1, s * 1.1); drawDrop(c, G.L); c.restore(); }
-      ask(c, x, y - 92 * s, s, p); });
+      ask(c, x, y - 92 * s, s, p); counter(c, x + 30 * s, y - 34 * s, s, p, dt); });
     const g = geo[can.to] || [w / 2, h * .3, 0, 1]; can.x += (Math.max(42 * g[3] * .78, g[0] - 34 * g[3]) - can.x) * Math.min(1, dt * 9); can.y += (g[1] - 126 * g[3] - can.y) * Math.min(1, dt * 9); can.tilt += ((phase === 'row' && row[can.to] && row[can.to].fall < .45 ? .6 : .05) - can.tilt) * Math.min(1, dt * 14);
     if (phase === 'row') { c.save(); c.translate(can.x, can.y); c.scale(g[3] * .78, g[3] * .78); drawCan(c, G.L, { tilt: can.tilt }); c.restore(); }
   }
@@ -98,15 +98,17 @@ export function wateringTime(place, field, pet, done) {
     else { c.fillStyle = '#33204d'; c.font = `400 ${p.ask.length > 3 ? 17 : 24}px "Titan One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.ask, 0, -1); }
     c.restore();
   }
+  /* how many it has had so far, shown and not said out loud */
+  function counter(c, x, y, s, p, dt) { if (!p.got) return; p.bump = Math.max(0, (p.bump || 0) - dt); const k = s * (1 + (still ? 0 : p.bump * 1.4)); c.save(); c.translate(x, y); c.scale(k, k); ink(c, g => g.fill(p.ok ? '#9be36a' : '#ffc93c', dot(0, 0, 16))); c.fillStyle = '#2b1c05'; c.font = `400 ${p.got > 9 ? 17 : 21}px "Titan One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.got, 0, 1.5); c.restore(); }
   let wrong = 0;
   function row_() {
-    phase = 'row'; const words = at <= 5 ? `Now give each plant its ${lookDrop()}s. Tap a plant to water it.` : at === 6 ? `Each plant says how many ${lookDrop()}s it wants. Tap it that many times.` : `Work out how many ${lookDrop()}s each plant wants, then tap it that many times.`;
+    phase = 'row'; G.tune('garden'); const words = at <= 5 ? `Now give each plant its ${lookDrop()}s. Tap a plant to water it.` : at === 6 ? `Each plant says how many ${lookDrop()}s it wants. Tap it that many times.` : `Work out how many ${lookDrop()}s each plant wants, then tap it that many times.`;
     G.box.append(beds); beds.style.inset = 0; row.forEach((p, i) => { const b = el('button', '', null, () => give(i)); b.setAttribute('aria-label', `Plant ${i + 1} wants ${p.ask} ${lookDrop()}s`); const place_ = () => { const g = geo[i]; if (!g) return G.soon(place_, 60); Object.assign(b.style, { position: 'absolute', left: g[0] - g[2] / 2 + 3 + 'px', width: g[2] - 6 + 'px', top: g[1] - 118 * g[3] + 'px', height: 128 * g[3] + 'px' }); }; G.soon(place_, 80); p.b = b; p.lay = place_; beds.append(b); });
     addEventListener('resize', relay); G.foot_(el('p', 'say', at <= 5 ? `Tap a plant to give it a ${lookDrop()}.` : 'Tap once for each drop. Stop when it has enough.')); say(words); G.nudge(() => { const p = row.find(p => !p.ok); if (p) { can.to = row.indexOf(p); say(at <= 5 ? `This one would like ${drop(p.n)}.` : `This plant wants ${p.ask}. Tap it to water it.`); } });
   }
   const relay = () => { if (!G.live()) return removeEventListener('resize', relay); G.soon(() => row.forEach(p => p.lay && p.lay()), 250); };
   function give(i) {
-    const p = row[i]; if (phase !== 'row' || p.wet) return; if (p.ok) return say('That one is happy now.'); if (timer && can.to !== i) judge(can.to); if (phase !== 'row') return; can.to = i; p.got++; p.fall = 0; play('drop'); say(String(p.got), { caption: at <= 5 ? `${p.got}!` : null }); clearTimeout(timer); timer = null; if (at <= 5 && p.got >= p.n) return judge(i); timer = G.soon(() => judge(i), at <= 5 ? 1500 : 1250);
+    const p = row[i]; if (phase !== 'row' || p.wet) return; if (p.ok) return say('That one is happy now.'); if (timer && can.to !== i) judge(can.to); if (phase !== 'row') return; can.to = i; p.got++; p.fall = 0; play('plip'); p.bump = .25; p.b.setAttribute('aria-label', `Plant ${i + 1} wants ${p.ask} ${lookDrop()}s. It has had ${p.got}`); clearTimeout(timer); timer = null; if (at <= 5 && p.got >= p.n) return judge(i); timer = G.soon(() => judge(i), at <= 5 ? 3200 : 2200);
   }
   function judge(i) {
     const p = row[i]; clearTimeout(timer); timer = null; if (p.ok || p.wet || !p.got) return;

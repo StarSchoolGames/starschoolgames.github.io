@@ -41,6 +41,11 @@ export const BADGES = [
   ['driver', 'Tractor driver', 'star', 'Bring in 5 harvests', k => farmDid(k, 'pick') >= 5],
   ['mud', 'Mud detective', 'scan', 'Find 6 things in the mud', k => Object.keys((k.farm || {}).mud || {}).length >= 6],
   ['giant', 'Giant grower', 'heart', 'Pull up a giant vegetable', k => farmDid(k, 'giant') >= 1],
+  ['fixer', 'Fix-it hero', 'spanner', 'Mend 3 machines', k => farmDid(k, 'fix') >= 3],
+  ['chef', 'Dinner time', 'bowl', 'Feed the animals 3 times', k => farmDid(k, 'feast') >= 3],
+  ['carer', 'Kind carer', 'heart', 'Look after 3 pets', k => farmDid(k, 'care') >= 3],
+  ['shaker', 'Wiggle champion', 'note', 'Shake a fruit tree 3 times', k => farmDid(k, 'shake') >= 3],
+  ['diver', 'Pond explorer', 'drop', 'Find 7 things in the pond', k => Object.keys((k.farm || {}).pond || {}).length >= 7],
   ['everyone', 'Friend to the whole world', 'heart', 'Befriend all 51 kinds', k => kinds(k) >= 51]
 ];
 const farmDid = (k, x) => ((k.farm || {}).did || {})[x] || 0;

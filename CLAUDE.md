@@ -76,6 +76,13 @@ Every new or changed screen follows these. The level screen (`levels`), subject 
 - Homes grow from pen to garden to farm (`farm.js`, `homes.js`). Crops and toys come from moving and answering, never from waiting or paying. Every toy in `toys.js` has its own exercise.
 - A home that has become a farm can be walked into. `farmland.js` has the one map every land shares, with its pictures. `crops.js` has what grows and how a field is remembered. `vehicles.js` dresses the machines for each land. `farmjobs.js` has the job board, shop, pets and giant vegetable.
 - `rides.js` draws the things to play on (slide, bouncy castle, roundabout, Ferris wheel, roller coaster), dressed per land with its `DRESS` line, and `rideplay.js` is having a go on them. They are free to play once bought: no questions, points or way to get it wrong.
+- `funfair.js` has more of them, drawn the same way. Nothing in the shop costs more than 6 crates, and everything bought must be something a child can play with. Each has a big button, a second silly one, and things to catch. Counts on them are shown (`.chip`), not spoken.
+- The pond is for swimming too (`pondswim.js`). Finds are kept in `kid.farm.pond`, and it always reminds children to swim with a grown-up.
+- `orchard.js` is three fruit trees a farm (`farm.t`), with pictures in `fruit.js`. `fixit.js`, `feeding.js` and `petcare.js` are the other jobs. Each gives a crate. The job board puts what the fields need first, then whatever has been done least.
+- Music is `music.js`, made by the browser, and every tune is our own. Games start it with `G.tune()`, which adds the button to turn it off. It stops by itself when a game closes.
+- A dance is an exercise with `steps` in `moves.js`. Each move lasts 4 seconds, is taught first, and is called out to the music.
+- There are no arm stretch exercises: the children found them dull. Don't bring `reaches` back.
+- When a child taps to count (drops on a plant, food in a bowl), show the number and keep the voice quiet.
 - The farm games are `digger.js`, `watering.js` and `harvest.js`. They share `farmgame.js`. In each one the question is the job, there is one short exercise (`quick: 1` in `doExercise`), and nothing can be lost. How hard it is comes from `level()`, and `learned()` counts it like any other question.
 - A field is kept as five small values, so all eleven farms together stay under 5,000 letters. Keep it that way. The six old planting spots in `kid.homes[place].plots` are separate, and are reached through the barn.
 - A plant needs watering once, and that grows it fully, ready to harvest. It must never wilt, and no job may ever be locked behind waiting.
